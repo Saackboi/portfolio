@@ -3,7 +3,7 @@ import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 type SocialLink = {
   label: string;
   href: string;
-  icon: string;
+  icon: 'github' | 'linkedin' | 'instagram';
   tone: 'dark' | 'secondary' | 'accent';
   tilt: 'left' | 'right' | 'neutral';
 };
@@ -20,21 +20,21 @@ export class SocialBoardComponent {
     {
       label: 'GITHUB',
       href: 'https://github.com/Saackboi',
-      icon: 'fab fa-github',
+      icon: 'github',
       tone: 'dark',
       tilt: 'left'
     },
     {
       label: 'LINKEDIN',
       href: 'https://www.linkedin.com/in/kevinsanchez06',
-      icon: 'fab fa-linkedin-in',
+      icon: 'linkedin',
       tone: 'secondary',
       tilt: 'right'
     },
     {
       label: 'INSTAGRAM',
       href: 'https://www.instagram.com/code.koji/',
-      icon: 'fab fa-instagram',
+      icon: 'instagram',
       tone: 'accent',
       tilt: 'neutral'
     }

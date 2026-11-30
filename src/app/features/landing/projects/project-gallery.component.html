@@ -11,99 +11,115 @@
     </div>
 
     <!-- Continuous Sliding Carousel Stage -->
-    <div class="projects__stage">
-      <!-- Navigation Arrow Left -->
-      <button
-        type="button"
-        class="projects__nav-btn projects__nav-btn--prev"
-        (click)="prev($event)"
-        aria-label="Proyecto anterior"
-      >
-        <span class="material-symbols-outlined">chevron_left</span>
-      </button>
-
-      <!-- Carousel Viewport & Track -->
-      <div class="projects__viewport">
-        <div
-          class="projects__track"
-          [style.--active-index]="selectedIndex()"
+    @if (isLoading()) {
+      <div class="projects__status" role="status" aria-live="polite">
+        <p class="projects__status-title">Cargando proyectos...</p>
+        <p class="projects__status-text">Sincronizando catálogo del portafolio.</p>
+      </div>
+    } @else if (loadError()) {
+      <div class="projects__status" role="status" aria-live="polite">
+        <p class="projects__status-title">Catálogo no disponible</p>
+        <p class="projects__status-text">{{ loadError() }}</p>
+      </div>
+    } @else if (projects().length === 0) {
+      <div class="projects__status" role="status" aria-live="polite">
+        <p class="projects__status-title">Sin proyectos</p>
+        <p class="projects__status-text">No hay proyectos disponibles para mostrar.</p>
+      </div>
+    } @else {
+      <div class="projects__stage">
+        <!-- Navigation Arrow Left -->
+        <button
+          type="button"
+          class="projects__nav-btn projects__nav-btn--prev"
+          (click)="prev($event)"
+          aria-label="Proyecto anterior"
         >
-          @for (p of projects(); track p.title; let i = $index) {
-            <article
-              class="polaroid-frame"
-              [class.polaroid-frame--active]="i === selectedIndex()"
-              [class.polaroid-frame--left]="i < selectedIndex()"
-              [class.polaroid-frame--right]="i > selectedIndex()"
-              [class.polaroid-frame--opening]="isOpening() && p.slug === openingSlug()"
-              (click)="i === selectedIndex() ? openProject(p.slug, $event) : selectProject(i, i > selectedIndex() ? 1 : -1, $event)"
-              [attr.aria-label]="p.title"
-            >
-              <!-- Masking Tape Top-Left -->
-              <div class="polaroid-frame__tape polaroid-frame__tape--tl" [class]="tapeClass(p.tapeTone)"></div>
+          <span class="material-symbols-outlined">chevron_left</span>
+        </button>
 
-              <!-- Masking Tape Bottom-Right -->
-              <div class="polaroid-frame__tape polaroid-frame__tape--br" [class]="tapeClass(p.tapeTone)"></div>
+        <!-- Carousel Viewport & Track -->
+        <div class="projects__viewport">
+          <div
+            class="projects__track"
+            [style.--active-index]="selectedIndex()"
+          >
+            @for (p of projects(); track p.title; let i = $index) {
+              <article
+                class="polaroid-frame"
+                [class.polaroid-frame--active]="i === selectedIndex()"
+                [class.polaroid-frame--left]="i < selectedIndex()"
+                [class.polaroid-frame--right]="i > selectedIndex()"
+                [class.polaroid-frame--opening]="isOpening() && p.slug === openingSlug()"
+                (click)="i === selectedIndex() ? openProject(p.slug, $event) : selectProject(i, i > selectedIndex() ? 1 : -1, $event)"
+                [attr.aria-label]="p.title"
+              >
+                <!-- Masking Tape Top-Left -->
+                <div class="polaroid-frame__tape polaroid-frame__tape--tl" [class]="tapeClass(p.tapeTone)"></div>
 
-              <!-- Inner Photo Frame -->
-              <div class="polaroid-frame__photo-box">
-                <img
-                  [alt]="p.title"
-                  class="polaroid-frame__photo"
-                  [ngSrc]="p.image"
-                  fill
-                  [priority]="i === 0"
-                  sizes="(min-width: 1024px) 38vw, (min-width: 768px) 55vw, 84vw"
-                />
-                <div class="polaroid-frame__photo-glare"></div>
-              </div>
+                <!-- Masking Tape Bottom-Right -->
+                <div class="polaroid-frame__tape polaroid-frame__tape--br" [class]="tapeClass(p.tapeTone)"></div>
 
-              <!-- Iconic Polaroid Bottom Chin -->
-              <div class="polaroid-frame__chin">
-                <div class="polaroid-frame__meta">
-                  <h3 class="polaroid-frame__title">{{ p.title }}</h3>
-                  @if (p.description) {
-                    <p class="polaroid-frame__description">{{ p.description }}</p>
-                  }
-                  <span class="polaroid-frame__code">{{ p.code }} • {{ p.year }}</span>
+                <!-- Inner Photo Frame -->
+                <div class="polaroid-frame__photo-box">
+                  <img
+                    [alt]="p.title"
+                    class="polaroid-frame__photo"
+                    [ngSrc]="p.image"
+                    fill
+                    sizes="(min-width: 1024px) 38vw, (min-width: 768px) 55vw, 84vw"
+                  />
+                  <div class="polaroid-frame__photo-glare"></div>
                 </div>
 
-                @if (i === selectedIndex()) {
-                  <button
-                    type="button"
-                    class="polaroid-frame__cta"
-                    (click)="openProject(p.slug, $event)"
-                    [attr.aria-label]="'Ver proyecto ' + p.title"
-                  >
-                    VER PROYECTO →
-                  </button>
-                }
-              </div>
-            </article>
-          }
+                <!-- Iconic Polaroid Bottom Chin -->
+                <div class="polaroid-frame__chin">
+                  <div class="polaroid-frame__meta">
+                    <h3 class="polaroid-frame__title">{{ p.title }}</h3>
+                    @if (p.description) {
+                      <p class="polaroid-frame__description">{{ p.description }}</p>
+                    }
+                    <span class="polaroid-frame__code">{{ p.code }} • {{ p.year }}</span>
+                  </div>
+
+                  @if (i === selectedIndex()) {
+                    <button
+                      type="button"
+                      class="polaroid-frame__cta"
+                      (click)="openProject(p.slug, $event)"
+                      [attr.aria-label]="'Ver proyecto ' + p.title"
+                    >
+                      VER PROYECTO →
+                    </button>
+                  }
+                </div>
+              </article>
+            }
+          </div>
         </div>
+
+        <!-- Navigation Arrow Right -->
+        <button
+          type="button"
+          class="projects__nav-btn projects__nav-btn--next"
+          (click)="next($event)"
+          aria-label="Proyecto siguiente"
+        >
+          <span class="material-symbols-outlined">chevron_right</span>
+        </button>
       </div>
 
-      <!-- Navigation Arrow Right -->
-      <button
-        type="button"
-        class="projects__nav-btn projects__nav-btn--next"
-        (click)="next($event)"
-        aria-label="Proyecto siguiente"
-      >
-        <span class="material-symbols-outlined">chevron_right</span>
-      </button>
-    </div>
-
-    <!-- HUD Counter & Progress Bar -->
-    <div class="projects__hud">
-      <span class="projects__hud-counter">
-        <strong>{{ formattedIndex() }}</strong> / {{ formattedTotal() }}
-      </span>
-      <div class="projects__hud-track">
-        <div class="projects__hud-bar" [style.width.%]="progressPercent()"></div>
+      <!-- HUD Counter & Progress Bar -->
+      <div class="projects__hud">
+        <span class="projects__hud-counter">
+          <strong>{{ formattedIndex() }}</strong> / {{ formattedTotal() }}
+        </span>
+        <div class="projects__hud-track">
+          <div class="projects__hud-bar" [style.width.%]="progressPercent()"></div>
+        </div>
+        <span class="projects__hud-percent">{{ progressPercent() }}%</span>
       </div>
-      <span class="projects__hud-percent">{{ progressPercent() }}%</span>
-    </div>
+    }
   </div>
 
   <!-- Cinematic Blackout Flash Overlay -->

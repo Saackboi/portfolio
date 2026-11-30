@@ -1,16 +1,15 @@
-import { Component, OnInit, effect, inject, signal } from '@angular/core';
+import { Component, OnInit, inject, signal } from '@angular/core';
 import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { filter } from 'rxjs';
 import { DOCUMENT } from '@angular/common';
 
 import { PortfolioContentService } from '../../services/portfolio-content.service';
-import { LoadingSketchComponent } from '../../../shared/loading-sketch/loading-sketch.component';
 import { TopNavComponent } from '../top-nav/top-nav.component';
 
 @Component({
   selector: 'app-shell',
   standalone: true,
-  imports: [RouterOutlet, TopNavComponent, LoadingSketchComponent],
+  imports: [RouterOutlet, TopNavComponent],
   templateUrl: './shell.component.html',
   styleUrl: './shell.component.css'
 })
@@ -21,14 +20,6 @@ export class ShellComponent implements OnInit {
   private readonly router = inject(Router);
 
   protected readonly isDetailRoute = signal(false);
-
-  protected readonly isLoading = this.portfolioContent.loading;
-
-  constructor() {
-    effect(() => {
-      this.document.body.style.overflow = this.isLoading() ? 'hidden' : '';
-    });
-  }
 
   ngOnInit(): void {
     void this.portfolioContent.load(0);

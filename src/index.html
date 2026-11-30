@@ -45,9 +45,29 @@
   <meta name="twitter:description" content="Desarrollador Full-Stack especializado en .NET y Angular. Construyo sistemas completos y escalables de inicio a fin, combinando arquitectura sólida, automatización y buenas prácticas de infraestructura.">
   <meta name="twitter:image" content="https://kojidev.me/og-image.jpg?v=2">
 
-  <!-- Fonts & Icons -->
-  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
-  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+  <!-- Preconnect & Preload Critical LCP Image -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    rel="preload"
+    as="image"
+    href="assets/shared/hero-escenario-800w.webp"
+    imagesrcset="assets/shared/hero-escenario-800w.webp 800w, assets/shared/hero-escenario-1440w.webp 1440w"
+    imagesizes="(min-width: 1024px) 80vw, (min-width: 768px) 85vw, 100vw"
+    fetchpriority="high"
+  >
+
+  <!-- Fonts & Icons (consolidated, non-blocking icon font) -->
+  <link href="https://fonts.googleapis.com/css2?family=Permanent+Marker&family=Special+Elite&display=swap" rel="stylesheet">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
+    rel="stylesheet"
+    media="print"
+    onload="this.media='all'"
+  >
+  <noscript>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+  </noscript>
 </head>
 <body class="bg-background-light dark:bg-background-dark text-gray-900 dark:text-gray-100 transition-colors duration-300 overflow-x-hidden">
   <app-root></app-root>

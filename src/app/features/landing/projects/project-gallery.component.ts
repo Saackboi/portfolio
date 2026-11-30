@@ -64,6 +64,8 @@ export class ProjectGalleryComponent {
   }
 
   protected readonly projects = this.portfolioContent.projects;
+  protected readonly isLoading = this.portfolioContent.loading;
+  protected readonly loadError = this.portfolioContent.error;
   protected readonly selectedIndex = signal<number>(0);
   protected readonly isOpening = signal<boolean>(false);
   protected readonly openingSlug = signal<string>('');

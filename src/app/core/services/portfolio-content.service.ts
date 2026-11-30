@@ -14,6 +14,8 @@ export class PortfolioContentService {
   private readonly data = signal<PortfolioPayload>(this.emptyPayload);
   private readonly loadingState = signal(true);
   private readonly loadedState = signal(false);
+  private readonly errorState = signal<string | null>(null);
+  private loadPromise: Promise<void> | null = null;
 
   readonly projects = computed(() =>
     this.data().projects
@@ -27,18 +29,39 @@ export class PortfolioContentService {
     this.loadingState()
   );
 
+  readonly error = computed(() =>
+    this.errorState()
+  );
+
   async load(minDurationMs = 0): Promise<void> {
     if (this.loadedState()) {
       return;
     }
+    if (this.loadPromise) {
+      return this.loadPromise;
+    }
 
+    this.loadPromise = this.executeLoad(minDurationMs);
+    try {
+      await this.loadPromise;
+    } finally {
+      this.loadPromise = null;
+    }
+  }
+
+  private async executeLoad(minDurationMs: number): Promise<void> {
     this.loadingState.set(true);
+    this.errorState.set(null);
     const start = Date.now();
 
     try {
-      // 1. Obtener proyectos ordenados
       const projectsQuery = query(collection(this.db, 'projects'), orderBy('order', 'asc'));
-      const projectsSnap = await getDocs(projectsQuery);
+      const techQuery = query(collection(this.db, 'techStack'), orderBy('order', 'asc'));
+
+      const [projectsSnap, techSnap] = await Promise.all([
+        getDocs(projectsQuery),
+        getDocs(techQuery)
+      ]);
 
       const toWebp = (url?: string) => {
         if (!url) return '';
@@ -59,9 +82,6 @@ export class PortfolioContentService {
         };
       });
 
-      // 2. Obtener stack tecnológico ordenado
-      const techQuery = query(collection(this.db, 'techStack'), orderBy('order', 'asc'));
-      const techSnap = await getDocs(techQuery);
       const techStack = techSnap.docs.map(doc => doc.data() as TechCategory);
 
       this.data.set({
@@ -70,6 +90,7 @@ export class PortfolioContentService {
       });
     } catch (error) {
       console.error('Error al cargar contenido desde Firestore:', error);
+      this.errorState.set('No se pudo conectar con el catálogo de proyectos.');
       this.data.set(this.emptyPayload);
     } finally {
       if (minDurationMs > 0) {

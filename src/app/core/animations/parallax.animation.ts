@@ -42,11 +42,15 @@ export function setupParallax(container: HTMLElement, layers: ParallaxLayer[]): 
       };
     });
 
-  let rect = container.getBoundingClientRect();
+  let rect: DOMRect | null = null;
   let hasMotion = false;
 
   const updateRect = () => {
     rect = container.getBoundingClientRect();
+  };
+
+  const invalidateRect = () => {
+    rect = null;
   };
 
   const applyParallax = (relX: number, relY: number) => {
@@ -63,6 +67,9 @@ export function setupParallax(container: HTMLElement, layers: ParallaxLayer[]): 
 
   // Mouse move handler for desktop
   const onMouseMove = (event: MouseEvent) => {
+    if (!rect) {
+      rect = container.getBoundingClientRect();
+    }
     const width = rect.width || 1;
     const height = rect.height || 1;
     const relX = (event.clientX - rect.left) / width - 0.5;
@@ -74,8 +81,8 @@ export function setupParallax(container: HTMLElement, layers: ParallaxLayer[]): 
   const onTouchMove = (event: TouchEvent) => {
     if (event.touches.length === 0) return;
     const touch = event.touches[0];
-    const width = window.innerWidth || rect.width || 1;
-    const height = window.innerHeight || rect.height || 1;
+    const width = window.innerWidth || rect?.width || 1;
+    const height = window.innerHeight || rect?.height || 1;
     const relX = (touch.clientX - width / 2) / (width / 2);
     const relY = (touch.clientY - height / 2) / (height / 2);
     applyParallax(relX * 0.9, relY * 0.9);
@@ -161,7 +168,7 @@ export function setupParallax(container: HTMLElement, layers: ParallaxLayer[]): 
   container.addEventListener('mouseleave', onMouseLeave, { passive: true });
   container.addEventListener('touchstart', requestSensorsPermission, { passive: true, once: true });
   container.addEventListener('touchmove', onTouchMove, { passive: true });
-  window.addEventListener('resize', updateRect, { passive: true });
+  window.addEventListener('resize', invalidateRect, { passive: true });
 
   // Direct sensor attachment
   if (typeof window !== 'undefined') {
@@ -175,7 +182,7 @@ export function setupParallax(container: HTMLElement, layers: ParallaxLayer[]): 
     container.removeEventListener('mouseleave', onMouseLeave);
     container.removeEventListener('touchstart', requestSensorsPermission);
     container.removeEventListener('touchmove', onTouchMove);
-    window.removeEventListener('resize', updateRect);
+    window.removeEventListener('resize', invalidateRect);
     if (typeof window !== 'undefined') {
       window.removeEventListener('deviceorientation', onDeviceOrientation);
       window.removeEventListener('devicemotion', onDeviceMotion);

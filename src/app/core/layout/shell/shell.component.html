@@ -1,14 +1,8 @@
-<!-- Global shell keeps navigation persistent across routes. -->
-@if (isLoading()) {
-  <app-loading-sketch />
+<!-- Global shell keeps navigation persistent across routes without blocking initial render on CMS data. -->
+@if (!isDetailRoute()) {
+  <app-top-nav />
 }
-
-@if (!isLoading()) {
-  @if (!isDetailRoute()) {
-    <app-top-nav />
-  }
-  <main [class.pt-16]="!isDetailRoute()" [class.md:pt-18]="!isDetailRoute()" class="bg-[#1a1a1a] h-dvh max-h-dvh overflow-hidden flex flex-col">
-    <!-- Feature routes render here. -->
-    <router-outlet />
-  </main>
-}
+<main [class.pt-16]="!isDetailRoute()" [class.md:pt-18]="!isDetailRoute()" class="bg-[#1a1a1a] h-dvh max-h-dvh overflow-hidden flex flex-col">
+  <!-- Feature routes render here. -->
+  <router-outlet />
+</main>
