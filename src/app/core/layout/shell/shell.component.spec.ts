@@ -4,7 +4,7 @@ import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 
 import { PortfolioContentService } from '../../services/portfolio-content.service';
-import { BRAND_INTRO_DURATION_MS, ShellComponent } from './shell.component';
+import { INITIAL_SKETCH_MIN_DURATION_MS, ShellComponent } from './shell.component';
 
 @Component({ standalone: true, template: '<p>dummy</p>' })
 class DummyRouteComponent {}
@@ -15,6 +15,7 @@ describe('ShellComponent', () => {
   afterEach(() => {
     vi.useRealTimers();
     vi.restoreAllMocks();
+    document.getElementById('initial-loading-sketch')?.remove();
     Object.defineProperty(window, 'matchMedia', {
       configurable: true,
       writable: true,
@@ -39,8 +40,27 @@ describe('ShellComponent', () => {
     });
   }
 
-  async function setup(options?: { reducedMotion?: boolean; cmsLoading?: boolean }) {
+  function appendInitialSketch(): HTMLElement {
+    document.getElementById('initial-loading-sketch')?.remove();
+    const el = document.createElement('div');
+    el.id = 'initial-loading-sketch';
+    document.body.appendChild(el);
+    return el;
+  }
+
+  async function setup(options?: {
+    reducedMotion?: boolean;
+    cmsLoading?: boolean;
+    perfNow?: number;
+    withInitialSketch?: boolean;
+  }) {
     mockReducedMotion(options?.reducedMotion ?? false);
+    if (options?.perfNow !== undefined) {
+      vi.spyOn(performance, 'now').mockReturnValue(options.perfNow);
+    }
+    if (options?.withInitialSketch) {
+      appendInitialSketch();
+    }
 
     const loadingSignal = signal(options?.cmsLoading ?? true);
     const mockPortfolioContent = {
@@ -69,53 +89,70 @@ describe('ShellComponent', () => {
     return { fixture, router, loadingSignal, mockPortfolioContent };
   }
 
-  it('shows original LoadingSketch intro before shell/hero capped at 900ms and reveals app even while CMS is still loading', async () => {
-    vi.useFakeTimers();
-    expect(BRAND_INTRO_DURATION_MS).toBeLessThanOrEqual(900);
-
-    const { fixture, mockPortfolioContent } = await setup({ cmsLoading: true, reducedMotion: false });
+  it('renders top-nav and main outlet immediately without duplicate app-loading-sketch while CMS loads', async () => {
+    const { fixture, mockPortfolioContent } = await setup({ cmsLoading: true });
     const el = fixture.nativeElement as HTMLElement;
 
     expect(mockPortfolioContent.load).toHaveBeenCalledWith(0);
-    expect(el.querySelector('app-loading-sketch')).toBeTruthy();
-    expect(el.querySelector('app-top-nav')).toBeNull();
-    expect(el.querySelector('main router-outlet')).toBeNull();
-
-    vi.advanceTimersByTime(BRAND_INTRO_DURATION_MS);
-    fixture.detectChanges();
-
     expect(el.querySelector('app-loading-sketch')).toBeNull();
     expect(el.querySelector('app-top-nav')).toBeTruthy();
     expect(el.querySelector('main router-outlet')).toBeTruthy();
   });
 
-  it('does not restart LoadingSketch intro on internal route changes while shell persists', async () => {
+  it('hands off from static initial-loading-sketch after route activation and remaining 900ms from navigation start', async () => {
     vi.useFakeTimers();
+    expect(INITIAL_SKETCH_MIN_DURATION_MS).toBe(900);
 
-    const { fixture, router } = await setup({ reducedMotion: false });
-    const el = fixture.nativeElement as HTMLElement;
+    const { fixture, router } = await setup({
+      cmsLoading: true,
+      reducedMotion: false,
+      perfNow: 200,
+      withInitialSketch: true
+    });
 
-    expect(el.querySelector('app-loading-sketch')).toBeTruthy();
+    expect(document.getElementById('initial-loading-sketch')).toBeTruthy();
 
-    vi.advanceTimersByTime(BRAND_INTRO_DURATION_MS);
+    await router.navigateByUrl('/');
     fixture.detectChanges();
-    expect(el.querySelector('app-loading-sketch')).toBeNull();
+    await fixture.whenStable();
 
+    // 900 - 200 = 700ms remaining; still visible at 650ms
+    vi.advanceTimersByTime(650);
+    expect(document.getElementById('initial-loading-sketch')).toBeTruthy();
+
+    // Removed once remaining 700ms completes without waiting for CMS
+    vi.advanceTimersByTime(50);
+    expect(document.getElementById('initial-loading-sketch')).toBeNull();
+  });
+
+  it('removes static initial-loading-sketch immediately on route activation when elapsed >= 900ms', async () => {
+    const { fixture, router } = await setup({
+      cmsLoading: true,
+      reducedMotion: false,
+      perfNow: 1100,
+      withInitialSketch: true
+    });
+
+    await router.navigateByUrl('/');
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    expect(document.getElementById('initial-loading-sketch')).toBeNull();
+
+    // Navigating again does not re-create or fail
     await router.navigateByUrl('/other');
     fixture.detectChanges();
-
-    expect(el.querySelector('app-loading-sketch')).toBeNull();
-    expect(el.querySelector('app-top-nav')).toBeTruthy();
-    expect(el.querySelector('main router-outlet')).toBeTruthy();
+    expect(document.getElementById('initial-loading-sketch')).toBeNull();
   });
 
-  it('skips LoadingSketch intro immediately when prefers-reduced-motion is active', async () => {
-    const { fixture, mockPortfolioContent } = await setup({ reducedMotion: true, cmsLoading: true });
-    const el = fixture.nativeElement as HTMLElement;
+  it('removes static initial-loading-sketch immediately when prefers-reduced-motion is active', async () => {
+    await setup({
+      cmsLoading: true,
+      reducedMotion: true,
+      perfNow: 50,
+      withInitialSketch: true
+    });
 
-    expect(mockPortfolioContent.load).toHaveBeenCalledWith(0);
-    expect(el.querySelector('app-loading-sketch')).toBeNull();
-    expect(el.querySelector('app-top-nav')).toBeTruthy();
-    expect(el.querySelector('main router-outlet')).toBeTruthy();
+    expect(document.getElementById('initial-loading-sketch')).toBeNull();
   });
 });

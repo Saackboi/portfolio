@@ -1,19 +1,18 @@
-import { Component, DestroyRef, OnInit, effect, inject, signal } from '@angular/core';
+import { Component, DestroyRef, Injector, OnInit, afterNextRender, inject, signal } from '@angular/core';
 import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { filter } from 'rxjs';
 import { DOCUMENT } from '@angular/common';
 
 import { isReducedMotion } from '../../animations/reduced-motion';
 import { PortfolioContentService } from '../../services/portfolio-content.service';
-import { LoadingSketchComponent } from '../../../shared/loading-sketch/loading-sketch.component';
 import { TopNavComponent } from '../top-nav/top-nav.component';
 
-export const BRAND_INTRO_DURATION_MS = 900;
+export const INITIAL_SKETCH_MIN_DURATION_MS = 900;
 
 @Component({
   selector: 'app-shell',
   standalone: true,
-  imports: [RouterOutlet, TopNavComponent, LoadingSketchComponent],
+  imports: [RouterOutlet, TopNavComponent],
   templateUrl: './shell.component.html',
   styleUrl: './shell.component.css'
 })
@@ -22,23 +21,17 @@ export class ShellComponent implements OnInit {
   private readonly portfolioContent = inject(PortfolioContentService);
   private readonly document = inject(DOCUMENT);
   private readonly router = inject(Router);
+  private readonly injector = inject(Injector);
   private readonly destroyRef = inject(DestroyRef);
 
-  private hasStartedIntro = false;
+  private hasCompletedInitialHandoff = false;
 
   protected readonly isDetailRoute = signal(false);
-  protected readonly showIntro = signal(false);
 
   constructor() {
-    this.startIntroOnce();
-
-    effect(() => {
-      this.document.body.style.overflow = this.showIntro() ? 'hidden' : '';
-    });
-
-    this.destroyRef.onDestroy(() => {
-      this.document.body.style.overflow = '';
-    });
+    if (isReducedMotion()) {
+      this.removeInitialSketch();
+    }
   }
 
   ngOnInit(): void {
@@ -54,19 +47,38 @@ export class ShellComponent implements OnInit {
     });
   }
 
-  private startIntroOnce(): void {
-    if (this.hasStartedIntro || isReducedMotion()) {
+  protected onRouteActivate(): void {
+    if (this.hasCompletedInitialHandoff) {
       return;
     }
+    this.hasCompletedInitialHandoff = true;
 
-    this.hasStartedIntro = true;
-    this.showIntro.set(true);
+    afterNextRender(
+      () => {
+        if (isReducedMotion()) {
+          this.removeInitialSketch();
+          return;
+        }
 
-    const timerId = setTimeout(() => {
-      this.showIntro.set(false);
-    }, BRAND_INTRO_DURATION_MS);
+        const elapsed = this.document.defaultView?.performance?.now?.() ?? 0;
+        const remainingMs = Math.max(0, INITIAL_SKETCH_MIN_DURATION_MS - elapsed);
+        if (remainingMs === 0) {
+          this.removeInitialSketch();
+          return;
+        }
 
-    this.destroyRef.onDestroy(() => clearTimeout(timerId));
+        const timerId = setTimeout(() => {
+          this.removeInitialSketch();
+        }, remainingMs);
+
+        this.destroyRef.onDestroy(() => clearTimeout(timerId));
+      },
+      { injector: this.injector }
+    );
+  }
+
+  private removeInitialSketch(): void {
+    this.document.getElementById('initial-loading-sketch')?.remove();
   }
 
   protected routeAnimation(outlet: RouterOutlet): string {

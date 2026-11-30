@@ -1,12 +1,8 @@
-<!-- Global shell plays the original LoadingSketch intro once without waiting on CMS data, then reveals the app. -->
-@if (showIntro()) {
-  <app-loading-sketch />
-} @else {
-  @if (!isDetailRoute()) {
-    <app-top-nav />
-  }
-  <main [class.pt-16]="!isDetailRoute()" [class.md:pt-18]="!isDetailRoute()" class="bg-[#1a1a1a] h-dvh max-h-dvh overflow-hidden flex flex-col">
-    <!-- Feature routes render here. -->
-    <router-outlet />
-  </main>
+<!-- Global shell keeps navigation persistent across routes and hands off from the static pre-bootstrap sketch once the initial route renders. -->
+@if (!isDetailRoute()) {
+  <app-top-nav />
 }
+<main [class.pt-16]="!isDetailRoute()" [class.md:pt-18]="!isDetailRoute()" class="bg-[#1a1a1a] h-dvh max-h-dvh overflow-hidden flex flex-col">
+  <!-- Feature routes render here. -->
+  <router-outlet (activate)="onRouteActivate()" />
+</main>
