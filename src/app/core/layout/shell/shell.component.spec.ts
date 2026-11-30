@@ -69,8 +69,9 @@ describe('ShellComponent', () => {
     return { fixture, router, loadingSignal, mockPortfolioContent };
   }
 
-  it('shows original LoadingSketch intro before shell/hero and reveals app after intro duration even while CMS is still loading', async () => {
+  it('shows original LoadingSketch intro before shell/hero capped at 900ms and reveals app even while CMS is still loading', async () => {
     vi.useFakeTimers();
+    expect(BRAND_INTRO_DURATION_MS).toBeLessThanOrEqual(900);
 
     const { fixture, mockPortfolioContent } = await setup({ cmsLoading: true, reducedMotion: false });
     const el = fixture.nativeElement as HTMLElement;

@@ -8,7 +8,7 @@ import { PortfolioContentService } from '../../services/portfolio-content.servic
 import { LoadingSketchComponent } from '../../../shared/loading-sketch/loading-sketch.component';
 import { TopNavComponent } from '../top-nav/top-nav.component';
 
-export const BRAND_INTRO_DURATION_MS = 2500;
+export const BRAND_INTRO_DURATION_MS = 900;
 
 @Component({
   selector: 'app-shell',
@@ -30,6 +30,8 @@ export class ShellComponent implements OnInit {
   protected readonly showIntro = signal(false);
 
   constructor() {
+    this.startIntroOnce();
+
     effect(() => {
       this.document.body.style.overflow = this.showIntro() ? 'hidden' : '';
     });
@@ -42,7 +44,6 @@ export class ShellComponent implements OnInit {
   ngOnInit(): void {
     void this.portfolioContent.load(0);
     this.isDetailRoute.set(this.router.url.startsWith('/projects/'));
-    this.startIntroOnce();
 
     this.router.events.pipe(filter(event => event instanceof NavigationEnd)).subscribe(event => {
       const isDetail = (event as NavigationEnd).urlAfterRedirects.startsWith('/projects/');
