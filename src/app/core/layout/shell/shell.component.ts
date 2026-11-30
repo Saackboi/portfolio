@@ -1,19 +1,19 @@
-import { Component, DestroyRef, OnInit, inject, signal } from '@angular/core';
+import { Component, DestroyRef, OnInit, effect, inject, signal } from '@angular/core';
 import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { filter } from 'rxjs';
 import { DOCUMENT } from '@angular/common';
 
 import { isReducedMotion } from '../../animations/reduced-motion';
 import { PortfolioContentService } from '../../services/portfolio-content.service';
-import { BrandEntranceComponent } from '../brand-entrance/brand-entrance.component';
+import { LoadingSketchComponent } from '../../../shared/loading-sketch/loading-sketch.component';
 import { TopNavComponent } from '../top-nav/top-nav.component';
 
-export const BRAND_ENTRANCE_MAX_DURATION_MS = 900;
+export const BRAND_INTRO_DURATION_MS = 2500;
 
 @Component({
   selector: 'app-shell',
   standalone: true,
-  imports: [RouterOutlet, TopNavComponent, BrandEntranceComponent],
+  imports: [RouterOutlet, TopNavComponent, LoadingSketchComponent],
   templateUrl: './shell.component.html',
   styleUrl: './shell.component.css'
 })
@@ -24,15 +24,25 @@ export class ShellComponent implements OnInit {
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
 
-  private hasStartedBrandEntrance = false;
+  private hasStartedIntro = false;
 
   protected readonly isDetailRoute = signal(false);
-  protected readonly showBrandEntrance = signal(false);
+  protected readonly showIntro = signal(false);
+
+  constructor() {
+    effect(() => {
+      this.document.body.style.overflow = this.showIntro() ? 'hidden' : '';
+    });
+
+    this.destroyRef.onDestroy(() => {
+      this.document.body.style.overflow = '';
+    });
+  }
 
   ngOnInit(): void {
     void this.portfolioContent.load(0);
     this.isDetailRoute.set(this.router.url.startsWith('/projects/'));
-    this.startBrandEntranceOnce();
+    this.startIntroOnce();
 
     this.router.events.pipe(filter(event => event instanceof NavigationEnd)).subscribe(event => {
       const isDetail = (event as NavigationEnd).urlAfterRedirects.startsWith('/projects/');
@@ -43,17 +53,17 @@ export class ShellComponent implements OnInit {
     });
   }
 
-  private startBrandEntranceOnce(): void {
-    if (this.hasStartedBrandEntrance || isReducedMotion()) {
+  private startIntroOnce(): void {
+    if (this.hasStartedIntro || isReducedMotion()) {
       return;
     }
 
-    this.hasStartedBrandEntrance = true;
-    this.showBrandEntrance.set(true);
+    this.hasStartedIntro = true;
+    this.showIntro.set(true);
 
     const timerId = setTimeout(() => {
-      this.showBrandEntrance.set(false);
-    }, BRAND_ENTRANCE_MAX_DURATION_MS);
+      this.showIntro.set(false);
+    }, BRAND_INTRO_DURATION_MS);
 
     this.destroyRef.onDestroy(() => clearTimeout(timerId));
   }
