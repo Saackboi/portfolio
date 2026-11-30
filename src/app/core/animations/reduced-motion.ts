@@ -1,4 +1,6 @@
 export function isReducedMotion(): boolean {
-  // Always allow animations for portfolio game experience
-  return false;
+  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
+    return false;
+  }
+  return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }

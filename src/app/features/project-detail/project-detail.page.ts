@@ -5,6 +5,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { ProjectCard } from '../../core/models/portfolio-content.model';
 import { PortfolioContentService } from '../../core/services/portfolio-content.service';
 import { SeoService } from '../../core/services/seo.service';
+import { LoadingSketchComponent } from '../../shared/loading-sketch/loading-sketch.component';
 import { ProjectDetailNavComponent } from './nav/project-detail-nav.component';
 import { ProjectDetailHeroComponent } from './hero/project-detail-hero.component';
 import { ProjectDetailScopeComponent } from './scope/project-detail-scope.component';
@@ -17,6 +18,7 @@ import { ProjectDetailCtaComponent } from './cta/project-detail-cta.component';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     CommonModule,
+    LoadingSketchComponent,
     ProjectDetailNavComponent,
     ProjectDetailHeroComponent,
     ProjectDetailScopeComponent,
@@ -35,6 +37,7 @@ export class ProjectDetailPage implements OnInit {
 
   private readonly slug = signal('');
 
+  protected readonly isLoading = this.portfolioContent.loading;
   protected readonly project = computed<ProjectCard | undefined>(() =>
     this.portfolioContent.projects().find(project => project.slug === this.slug())
   );

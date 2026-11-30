@@ -7,4 +7,6 @@
     <app-project-detail-footage [project]="project" />
     <app-project-detail-cta [project]="project" />
   </main>
+} @else if (isLoading()) {
+  <app-loading-sketch />
 }

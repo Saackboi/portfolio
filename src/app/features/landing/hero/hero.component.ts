@@ -6,15 +6,23 @@ import {
   OnDestroy,
   inject
 } from '@angular/core';
-import { NgOptimizedImage } from '@angular/common';
+import { IMAGE_LOADER, ImageLoaderConfig, NgOptimizedImage } from '@angular/common';
 
 import { GsapAnimationService } from '../../../core/services/gsap-animation.service';
 import { SectionNavigationService } from '../../../core/services/section-navigation.service';
+
+function heroResponsiveImageLoader(config: ImageLoaderConfig): string {
+  if (!config.width) {
+    return config.src;
+  }
+  return config.src.replace(/\.webp$/i, `-${config.width}w.webp`);
+}
 
 @Component({
   selector: 'app-hero',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [NgOptimizedImage],
+  providers: [{ provide: IMAGE_LOADER, useValue: heroResponsiveImageLoader }],
   templateUrl: './hero.component.html',
   styleUrl: './hero.component.css'
 })

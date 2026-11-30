@@ -13,8 +13,8 @@ export function animateHeroEntrance(container: HTMLElement): void {
 
   gsap.killTweensOf([bgArtwork, bodyArtwork, errorGlow, headline, bio, cta]);
 
-  // Set initial invisible / warp-prep state
-  if (bgArtwork) gsap.set(bgArtwork, { opacity: 0, scale: 1.06 });
+  // Set initial warp-prep state (keep bgArtwork visible so LCP paints immediately)
+  if (bgArtwork) gsap.set(bgArtwork, { scale: 1.04 });
   if (bodyArtwork) gsap.set(bodyArtwork, { opacity: 0, y: -35, scale: 0.96 });
   if (errorGlow) gsap.set(errorGlow, { opacity: 0, scale: 0.6 });
   if (headline) gsap.set(headline, { opacity: 0, x: -35 });
@@ -24,7 +24,7 @@ export function animateHeroEntrance(container: HTMLElement): void {
   const tl = gsap.timeline({
     defaults: { ease: 'power2.out' },
     onComplete: () => {
-      if (bgArtwork) gsap.set(bgArtwork, { clearProps: 'opacity,scale,transform' });
+      if (bgArtwork) gsap.set(bgArtwork, { clearProps: 'scale,transform' });
       if (bodyArtwork) gsap.set(bodyArtwork, { clearProps: 'opacity,y,scale,transform' });
       if (errorGlow) gsap.set(errorGlow, { clearProps: 'opacity,scale,transform' });
       if (headline) gsap.set(headline, { clearProps: 'all' });
@@ -35,7 +35,7 @@ export function animateHeroEntrance(container: HTMLElement): void {
 
   // 1. Cosmic backdrop warp expansion
   if (bgArtwork) {
-    tl.to(bgArtwork, { opacity: 1, scale: 1, duration: 0.55, ease: 'power2.out' });
+    tl.to(bgArtwork, { scale: 1, duration: 0.5, ease: 'power2.out' });
   }
 
   // 2. Character descending into zero-g hover

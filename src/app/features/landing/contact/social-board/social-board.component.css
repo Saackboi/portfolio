@@ -68,8 +68,11 @@
   @apply flex items-center gap-3;
 }
 
-.social-board__button-left i {
+.social-board__button-left .social-board__icon {
   @apply text-3xl;
+  width: 1em;
+  height: 1em;
+  flex-shrink: 0;
   transition: transform 0.2s ease;
 }
 
@@ -91,7 +94,7 @@
   transform: translateY(-1px) rotate(-1deg);
 }
 
-.social-board__button:hover .social-board__button-left i {
+.social-board__button:hover .social-board__button-left .social-board__icon {
   transform: translateY(-1px) rotate(2deg);
 }
 
@@ -131,7 +134,7 @@
     @apply flex flex-col items-center gap-0.5;
   }
 
-  .social-board__button-left i {
+  .social-board__button-left .social-board__icon {
     @apply text-xl;
   }
 
