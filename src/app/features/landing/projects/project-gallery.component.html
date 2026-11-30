@@ -12,9 +12,52 @@
 
     <!-- Continuous Sliding Carousel Stage -->
     @if (isLoading()) {
-      <div class="projects__status" role="status" aria-live="polite">
-        <p class="projects__status-title">Cargando proyectos...</p>
-        <p class="projects__status-text">Sincronizando catálogo del portafolio.</p>
+      <div class="projects__stage projects__stage--loading" role="status" aria-live="polite" aria-label="Cargando proyectos">
+        <div class="projects__viewport">
+          <div class="projects__track projects__track--skeleton">
+            <div class="polaroid-frame polaroid-frame--left polaroid-frame--skeleton" aria-hidden="true">
+              <div class="polaroid-frame__photo-box polaroid-frame__skeleton-block"></div>
+              <div class="polaroid-frame__chin">
+                <div class="polaroid-frame__meta">
+                  <span class="polaroid-frame__skeleton-line polaroid-frame__skeleton-line--title"></span>
+                  <span class="polaroid-frame__skeleton-line polaroid-frame__skeleton-line--code"></span>
+                </div>
+              </div>
+            </div>
+
+            <div class="polaroid-frame polaroid-frame--active polaroid-frame--skeleton">
+              <div class="polaroid-frame__tape polaroid-frame__tape--tl polaroid-frame__tape--yellow"></div>
+              <div class="polaroid-frame__tape polaroid-frame__tape--br polaroid-frame__tape--yellow"></div>
+
+              <div class="polaroid-frame__photo-box polaroid-frame__skeleton-block">
+                <div class="projects__loading-badge">
+                  <span class="projects__loading-spinner" aria-hidden="true"></span>
+                  <p class="projects__status-title">Cargando proyectos...</p>
+                  <p class="projects__status-text">Sincronizando catálogo del portafolio.</p>
+                </div>
+              </div>
+
+              <div class="polaroid-frame__chin">
+                <div class="polaroid-frame__meta">
+                  <span class="polaroid-frame__skeleton-line polaroid-frame__skeleton-line--title"></span>
+                  <span class="polaroid-frame__skeleton-line polaroid-frame__skeleton-line--desc"></span>
+                  <span class="polaroid-frame__skeleton-line polaroid-frame__skeleton-line--code"></span>
+                </div>
+                <span class="polaroid-frame__skeleton-cta" aria-hidden="true"></span>
+              </div>
+            </div>
+
+            <div class="polaroid-frame polaroid-frame--right polaroid-frame--skeleton" aria-hidden="true">
+              <div class="polaroid-frame__photo-box polaroid-frame__skeleton-block"></div>
+              <div class="polaroid-frame__chin">
+                <div class="polaroid-frame__meta">
+                  <span class="polaroid-frame__skeleton-line polaroid-frame__skeleton-line--title"></span>
+                  <span class="polaroid-frame__skeleton-line polaroid-frame__skeleton-line--code"></span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
     } @else if (loadError()) {
       <div class="projects__status" role="status" aria-live="polite">
@@ -67,6 +110,8 @@
                     class="polaroid-frame__photo"
                     [ngSrc]="p.image"
                     fill
+                    [priority]="i === 0"
+                    [loading]="i === 0 ? undefined : 'eager'"
                     sizes="(min-width: 1024px) 38vw, (min-width: 768px) 55vw, 84vw"
                   />
                   <div class="polaroid-frame__photo-glare"></div>
