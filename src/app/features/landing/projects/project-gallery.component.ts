@@ -207,4 +207,8 @@ export class ProjectGalleryComponent {
   protected tapeClass(tone?: string): string {
     return `polaroid-frame__tape--${tone ?? 'yellow'}`;
   }
+
+  protected isDataUri(src?: string): boolean {
+    return !!src && src.startsWith('data:');
+  }
 }

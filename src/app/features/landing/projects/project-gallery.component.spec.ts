@@ -108,6 +108,38 @@ describe('ProjectGalleryComponent', () => {
     expect(images[1].getAttribute('loading')).toBe('eager');
   });
 
+  it('renders data URI project images without NG02952 on async load transition without user interaction', async () => {
+    const { fixture, loadingSignal, projectsSignal } = setup();
+    const el = fixture.nativeElement as HTMLElement;
+    const dataUri = 'data:image/webp;base64,UklGRh4AAABXRUJQVlA4TBEAAAAvAAAAAAfQ//73v/+BiOh/AAA=';
+
+    await Promise.resolve().then(() => {
+      projectsSignal.set([
+        { ...MOCK_PROJECTS[0], image: dataUri },
+        MOCK_PROJECTS[1]
+      ]);
+      loadingSignal.set(false);
+    });
+
+    await fixture.whenStable();
+
+    expect(el.querySelector('.projects__stage--loading')).toBeNull();
+
+    const cards = el.querySelectorAll('article.polaroid-frame');
+    expect(cards.length).toBe(2);
+    expect(cards[0].classList.contains('polaroid-frame--active')).toBe(true);
+    expect(cards[0].textContent).toContain('ORIZON');
+    expect(cards[1].classList.contains('polaroid-frame--right')).toBe(true);
+    expect(cards[1].textContent).toContain('KODEX');
+
+    const images = el.querySelectorAll('img.polaroid-frame__photo');
+    expect(images.length).toBe(2);
+    expect(images[0].getAttribute('src')).toBe(dataUri);
+    expect(images[0].getAttribute('loading')).toBe('eager');
+    expect(images[0].getAttribute('fetchpriority')).toBe('high');
+    expect(images[1].getAttribute('src')).toBe('/assets/projects/kodex.webp');
+  });
+
   it('renders error and empty fallbacks when loading finishes without projects', async () => {
     const { fixture, loadingSignal, errorSignal } = setup();
     const el = fixture.nativeElement as HTMLElement;

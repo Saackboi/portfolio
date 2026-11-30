@@ -105,15 +105,25 @@
 
                 <!-- Inner Photo Frame -->
                 <div class="polaroid-frame__photo-box">
-                  <img
-                    [alt]="p.title"
-                    class="polaroid-frame__photo"
-                    [ngSrc]="p.image"
-                    fill
-                    [priority]="i === 0"
-                    [loading]="i === 0 ? undefined : 'eager'"
-                    sizes="(min-width: 1024px) 38vw, (min-width: 768px) 55vw, 84vw"
-                  />
+                  @if (isDataUri(p.image)) {
+                    <img
+                      [alt]="p.title"
+                      class="polaroid-frame__photo"
+                      [src]="p.image"
+                      loading="eager"
+                      [attr.fetchpriority]="i === 0 ? 'high' : null"
+                    />
+                  } @else {
+                    <img
+                      [alt]="p.title"
+                      class="polaroid-frame__photo"
+                      [ngSrc]="p.image"
+                      fill
+                      [priority]="i === 0"
+                      [loading]="i === 0 ? undefined : 'eager'"
+                      sizes="(min-width: 1024px) 38vw, (min-width: 768px) 55vw, 84vw"
+                    />
+                  }
                   <div class="polaroid-frame__photo-glare"></div>
                 </div>
 
