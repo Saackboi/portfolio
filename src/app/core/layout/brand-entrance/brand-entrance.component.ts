@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
 
 @Component({
   selector: 'app-brand-entrance',
@@ -7,4 +7,16 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
   templateUrl: './brand-entrance.component.html',
   styleUrl: './brand-entrance.component.css'
 })
-export class BrandEntranceComponent {}
+export class BrandEntranceComponent {
+  private readonly destroyRef = inject(DestroyRef);
+
+  protected readonly phrase = signal('Bocetando...');
+
+  constructor() {
+    const phraseTimer = setTimeout(() => {
+      this.phrase.set('Preparando escena...');
+    }, 400);
+
+    this.destroyRef.onDestroy(() => clearTimeout(phraseTimer));
+  }
+}

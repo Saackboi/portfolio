@@ -79,18 +79,31 @@ describe('ShellComponent', () => {
     expect(mockPortfolioContent.load).toHaveBeenCalledWith(0);
   });
 
-  it('shows non-occlusive brand entrance without waiting for CMS and removes it within 900ms', async () => {
+  it('shows centered LoadingSketch-style brand entrance without waiting for CMS and removes it within 900ms', async () => {
     vi.useFakeTimers();
     expect(BRAND_ENTRANCE_MAX_DURATION_MS).toBeLessThanOrEqual(900);
 
     const { fixture } = await setup({ cmsLoading: true, reducedMotion: false });
     const el = fixture.nativeElement as HTMLElement;
 
-    expect(el.querySelector('app-brand-entrance')).toBeTruthy();
+    const brandHost = el.querySelector('app-brand-entrance') as HTMLElement | null;
+    const panel = el.querySelector('.brand-entrance__panel') as HTMLElement | null;
+    const eyeSvg = el.querySelector('.brand-entrance__eye-svg') as SVGElement | null;
+    const syncText = el.querySelector('.brand-entrance__text') as HTMLElement | null;
+
+    expect(brandHost).toBeTruthy();
+    expect(panel).toBeTruthy();
+    expect(eyeSvg).toBeTruthy();
+    expect(syncText?.textContent).toContain('Bocetando...');
+    expect(getComputedStyle(panel!).pointerEvents).toBe('none');
     expect(el.querySelector('app-top-nav')).toBeTruthy();
     expect(el.querySelector('main router-outlet')).toBeTruthy();
 
-    vi.advanceTimersByTime(BRAND_ENTRANCE_MAX_DURATION_MS);
+    vi.advanceTimersByTime(450);
+    fixture.detectChanges();
+    expect(syncText?.textContent).toContain('Preparando escena...');
+
+    vi.advanceTimersByTime(450);
     fixture.detectChanges();
 
     expect(el.querySelector('app-brand-entrance')).toBeNull();
