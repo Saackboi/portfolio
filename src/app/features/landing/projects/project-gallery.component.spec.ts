@@ -116,7 +116,7 @@ describe('ProjectGalleryComponent', () => {
 
     expect(el.querySelector('.projects__stage--loading')).toBeNull();
     expect(el.querySelector('button[aria-label="Abrir ORIZON"]')?.textContent).toContain('Vista previa no disponible');
-    expect(el.querySelector('.polaroid-frame__cta')).toBeTruthy();
+    expect(el.querySelector('button[aria-label="Abrir ORIZON"]')).toBeTruthy();
   });
 
   it('resolves a stalled preview to a fallback after the timeout', () => {
@@ -147,6 +147,19 @@ describe('ProjectGalleryComponent', () => {
 
     region.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
     expect(openProject).toHaveBeenCalledExactlyOnceWith('kodex');
+  });
+
+  it('opens the lateral project on the first click without changing the centered caption', async () => {
+    const { fixture, el, openProject, setProjects } = setup();
+    setProjects(MOCK_PROJECTS.map(project => ({ ...project, image: '' })));
+    await fixture.whenStable();
+
+    expect(el.querySelector('.projects__caption-title')?.textContent).toBe('ORIZON');
+    expect(el.querySelector('.projects__caption button')).toBeNull();
+    el.querySelector<HTMLButtonElement>('button[aria-label="Abrir KODEX"]')?.click();
+
+    expect(openProject).toHaveBeenCalledExactlyOnceWith('kodex');
+    expect(el.querySelector('.projects__caption-title')?.textContent).toBe('ORIZON');
   });
 
   it('renders error and empty states when the catalog returns no projects', async () => {

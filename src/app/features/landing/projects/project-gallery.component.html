@@ -16,7 +16,7 @@
       </div>
     } @else if (ready()) {
       <div class="projects__gallery" [inert]="modalOpen()">
-        <div class="projects__stage">
+        <div class="projects__stage polaroid-frame--active">
           <app-flex-carousel [items]="items()" [options]="carouselOptions"
             [(activeIndex)]="selectedIndex" (selected)="openProject($event)" />
           @if (projects().length > 1) {
@@ -32,7 +32,7 @@
         </div>
 
         @if (activeProject(); as project) {
-          <article class="projects__caption polaroid-frame--active">
+          <article class="projects__caption">
             <div aria-live="polite" aria-atomic="true">
               <h3 class="projects__caption-title">{{ project.title }}</h3>
               <p class="projects__caption-text">{{ project.subtitle || project.tagline || project.description }}</p>
@@ -43,10 +43,6 @@
               </span>
               @if (project.year) { <span>{{ project.year }}</span> }
             </div>
-            @if (project.slug) {
-              <button type="button" class="polaroid-frame__cta" (click)="openProject(selectedIndex())"
-                [attr.aria-label]="'Ver proyecto ' + project.title">Ver proyecto <span aria-hidden="true">→</span></button>
-            }
           </article>
         }
       </div>

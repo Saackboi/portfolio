@@ -1,3 +1,4 @@
+import { NgTemplateOutlet } from '@angular/common';
 import {
   ChangeDetectionStrategy, Component, ElementRef, Injector, afterNextRender, computed,
   effect, inject, input, model, output, signal, untracked, viewChild
@@ -10,6 +11,7 @@ import type { BendPreset, FlexCarouselEngine, FlexCarouselItem, FlexCarouselSett
   selector: 'app-flex-carousel',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [NgTemplateOutlet],
   templateUrl: './flex-carousel.component.html',
   styleUrl: './flex-carousel.component.css'
 })
@@ -33,13 +35,18 @@ export class FlexCarouselComponent {
 
   protected readonly visibleItems = computed(() => {
     const items = this.items();
-    if (!items.length) return [];
+    if (!items.length) return { left: [], center: undefined, right: [] };
     const active = Math.min(this.activeIndex(), items.length - 1);
-    const offsets = items.length > 2 ? [-1, 0, 1] : items.length === 2 ? [0, 1] : [0];
-    return offsets.map(offset => {
+    const card = (offset: number) => {
       const index = this.wrap(active + offset);
-      return { index, offset, item: items[index] };
-    });
+      return { index, item: items[index] };
+    };
+    const count = items.length - 1;
+    return {
+      left: Array.from({ length: count }, (_, index) => card(index - count)),
+      center: card(0),
+      right: Array.from({ length: count }, (_, index) => card(index + 1))
+    };
   });
 
   constructor() {
@@ -97,7 +104,7 @@ export class FlexCarouselComponent {
       case 'Enter':
       case ' ':
         if (event.target !== event.currentTarget) return;
-        this.selected.emit(this.activeIndex());
+        if (!event.repeat) this.selected.emit(this.activeIndex());
         break;
       default: return;
     }
@@ -135,10 +142,8 @@ export class FlexCarouselComponent {
     this.pointerStart = undefined;
   }
 
-  protected fallbackClick(index: number): void {
-    if (this.dragged) return;
-    if (index === this.activeIndex()) this.selected.emit(index);
-    else this.activeIndex.set(index);
+  protected fallbackClick(index: number, event: MouseEvent): void {
+    if (!this.dragged || event.detail === 0) this.selected.emit(index);
   }
 
   protected fallbackWheel(event: WheelEvent): void {

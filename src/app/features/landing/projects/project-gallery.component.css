@@ -23,7 +23,7 @@
   display: grid;
   justify-items: center;
   gap: .5rem;
-  width: min(100%, 84rem);
+  width: 100%;
   margin-inline: auto;
   padding-block: .75rem 1.25rem;
 }
@@ -66,8 +66,7 @@
   opacity: .75;
 }
 
-.projects__nav-btn,
-.polaroid-frame__cta {
+.projects__nav-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -75,9 +74,6 @@
   border: 3px solid var(--panel-ink);
   box-shadow: 4px 4px 0 var(--color-primary);
   cursor: pointer;
-}
-
-.projects__nav-btn {
   position: absolute;
   top: 50%;
   transform: translateY(-50%);
@@ -94,7 +90,7 @@
   justify-items: center;
   align-content: start;
   gap: .5rem;
-  min-height: 8rem;
+  min-height: 4.5rem;
   width: min(100% - 2rem, 40rem);
   margin: -1rem auto 0;
   position: relative;
@@ -132,24 +128,12 @@
 
 .projects__counter strong { color: inherit; }
 
-.polaroid-frame__cta {
-  gap: .45rem;
-  padding-inline: .8rem;
-  border-color: black;
-  background: var(--color-secondary);
-  color: black;
-  font: 400 .85rem / 1 var(--font-display);
-  text-transform: uppercase;
-}
-
-.projects__nav-btn:focus-visible,
-.polaroid-frame__cta:focus-visible {
+.projects__nav-btn:focus-visible {
   outline: 2px solid var(--panel-ink);
   outline-offset: 3px;
 }
 
-.projects__nav-btn:active,
-.polaroid-frame__cta:active { box-shadow: none; }
+.projects__nav-btn:active { box-shadow: none; }
 
 .projects__status,
 .projects__loading {
@@ -169,8 +153,7 @@
 .projects__status p { font-size: .9rem; }
 
 @media (hover: hover) and (pointer: fine) {
-  .projects__nav-btn:hover,
-  .polaroid-frame__cta:hover { box-shadow: 6px 6px 0 var(--color-primary); }
+  .projects__nav-btn:hover { box-shadow: 6px 6px 0 var(--color-primary); }
 }
 
 @media (max-width: 640px) {
@@ -183,6 +166,5 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .projects__nav-btn,
-  .polaroid-frame__cta { transition: box-shadow .18s ease; }
+  .projects__nav-btn { transition: box-shadow .18s ease; }
 }
