@@ -81,12 +81,12 @@
                             [alt]="p.title"
                             class="polaroid-frame__photo"
                             [src]="p.image"
-                            loading="eager"
-                            [attr.fetchpriority]="i === 0 ? 'high' : null"
+                            [attr.loading]="isActive() ? 'eager' : 'lazy'"
+                            [attr.fetchpriority]="isActive() && i === 0 ? 'high' : null"
                             (load)="onProjectImageLoad(i, $event)"
                             (error)="onProjectImageError(i)"
                           />
-                        } @else {
+                        } @else if (isActive()) {
                           <img
                             [alt]="p.title"
                             class="polaroid-frame__photo"
@@ -97,6 +97,13 @@
                             sizes="(min-width: 1024px) 38vw, (min-width: 768px) 55vw, 84vw"
                             (load)="onProjectImageLoad(i, $event)"
                             (error)="onProjectImageError(i)"
+                          />
+                        } @else {
+                          <img
+                            [alt]="p.title"
+                            class="polaroid-frame__photo"
+                            [src]="p.image"
+                            loading="lazy"
                           />
                         }
                         <div class="polaroid-frame__photo-glare"></div>
@@ -112,16 +119,16 @@
                           <span class="polaroid-frame__code">{{ p.code }} • {{ p.year }}</span>
                         </div>
 
-                        @if (i === selectedIndex()) {
-                          <button
-                            type="button"
+                        @if (i === selectedIndex() || !isActive()) {
+                          <a
+                            [href]="p.slug ? '#dossier-' + p.slug : '#proyectos'"
                             class="polaroid-frame__cta"
                             (click)="openProject(p.slug, $event)"
-                            [attr.tabindex]="isStageReady() ? null : -1"
+                            [attr.tabindex]="isStageReady() || !isActive() ? null : -1"
                             [attr.aria-label]="'Ver proyecto ' + p.title"
                           >
                             VER PROYECTO →
-                          </button>
+                          </a>
                         }
                       </div>
                     </article>

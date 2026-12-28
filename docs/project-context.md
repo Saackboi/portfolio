@@ -7,7 +7,7 @@ La regla principal es mantener coherencia visual y de experiencia con la plantil
 ## 2) Stack y arquitectura tecnica
 - Framework: Angular standalone con Signals y ChangeDetection `OnPush`.
 - Estilos: Tailwind v4 en archivos CSS (`@apply`), tokens globales en `src/styles.css`.
-- Datos dinamicos: Google Sheets expuesto como JSON (CMS ligero en runtime).
+- Datos dinamicos: Cloud Firestore (`firebase/firestore/lite`) prerenderizado en build (SSG `outputMode: "static"`) vía `TransferState` + actualización silenciosa en cliente (ver `docs/ssg-prerendering.md`).
 - Contacto: EmailJS desde cliente (sin backend propio).
 - SEO: metatags + canonical por vista (home y detalle de proyecto).
 - Shell global: carga contenido inicial, controla overlay de carga y top-nav persistente.

@@ -4,11 +4,11 @@ import {
   ElementRef,
   HostListener,
   OnInit,
-  effect,
   inject
 } from '@angular/core';
 
 import { GsapAnimationService } from '../../core/services/gsap-animation.service';
+import { PortfolioContentService } from '../../core/services/portfolio-content.service';
 import { SectionNavigationService } from '../../core/services/section-navigation.service';
 import { SeoService } from '../../core/services/seo.service';
 
@@ -35,18 +35,15 @@ export class LandingPage implements OnInit {
   private readonly seo = inject(SeoService);
   private readonly sectionNav = inject(SectionNavigationService);
   private readonly gsapAnimation = inject(GsapAnimationService);
+  private readonly portfolioContent = inject(PortfolioContentService);
 
   protected readonly activeSection = this.sectionNav.activeSection;
   protected readonly isContactOpen = this.sectionNav.isContactOpen;
   protected readonly activeProjectSlug = this.sectionNav.activeProjectSlug;
+  protected readonly projects = this.portfolioContent.projects;
+  protected readonly techStack = this.portfolioContent.techStack;
 
   private readonly host = inject(ElementRef<HTMLElement>);
-
-
-
-
-
-
 
   ngOnInit(): void {
     const title = 'Kevin Sánchez — Desarrollador Full-Stack | .NET & Angular';
@@ -91,13 +88,9 @@ export class LandingPage implements OnInit {
     this.sectionNav.closeProject();
   }
 
-
-
   onBackdropClick(event: MouseEvent): void {
     if (event.target === event.currentTarget) {
       this.closeContact();
     }
   }
 }
-
-

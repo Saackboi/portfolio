@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, OnInit, computed, effect, inject, signal } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { CommonModule, DOCUMENT } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
 
 import { ProjectCard } from '../../core/models/portfolio-content.model';
@@ -34,6 +34,7 @@ export class ProjectDetailPage implements OnInit {
   private readonly router = inject(Router);
   private readonly portfolioContent = inject(PortfolioContentService);
   private readonly seo = inject(SeoService);
+  private readonly document = inject(DOCUMENT);
 
   private readonly slug = signal('');
 
@@ -41,6 +42,10 @@ export class ProjectDetailPage implements OnInit {
   protected readonly project = computed<ProjectCard | undefined>(() =>
     this.portfolioContent.projects().find(project => project.slug === this.slug())
   );
+
+  private get origin(): string {
+    return this.document.location?.origin || 'https://kojidev.me';
+  }
   constructor() {
     effect(() => {
       if (!this.slug() || this.portfolioContent.loading()) {
@@ -61,7 +66,7 @@ export class ProjectDetailPage implements OnInit {
       const title = `${project.title} | Kevin Sánchez`;
       const description = project.longDescription || project.description;
       const image = this.resolveProjectImage(project);
-      const url = `${location.origin}/projects/${project.slug ?? ''}`;
+      const url = `${this.origin}/projects/${project.slug ?? ''}`;
 
       this.seo.setTitle(title);
       this.seo.setDescription(description);
@@ -77,7 +82,7 @@ export class ProjectDetailPage implements OnInit {
   }
 
   private resolveProjectImage(project: ProjectCard): string {
-    const fallback = `${location.origin}/assets/projects/detail/self/self-03.png`;
+    const fallback = `${this.origin}/assets/projects/detail/self/self-03.png`;
     if (project.heroImage) {
       return this.normalizeAssetUrl(project.heroImage, fallback);
     }
@@ -93,7 +98,7 @@ export class ProjectDetailPage implements OnInit {
   private normalizeAssetUrl(value: string, fallback: string): string {
     if (!value) return fallback;
     if (value.startsWith('http://') || value.startsWith('https://')) return value;
-    if (value.startsWith('/')) return `${location.origin}${value}`;
-    return `${location.origin}/${value}`;
+    if (value.startsWith('/')) return `${this.origin}${value}`;
+    return `${this.origin}/${value}`;
   }
 }

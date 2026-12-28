@@ -245,4 +245,20 @@ describe('ProjectGalleryComponent', () => {
     expect(el.textContent).toContain('Sin proyectos');
     expect(el.textContent).toContain('No hay proyectos disponibles para mostrar.');
   });
+
+  it('renders semantic project content with lazy images when isActive is false without triggering eager entrance', async () => {
+    const { fixture, loadingSignal, projectsSignal, mockGsapAnimation } = setup();
+    fixture.componentRef.setInput('isActive', false);
+    projectsSignal.set(MOCK_PROJECTS);
+    loadingSignal.set(false);
+    await fixture.whenStable();
+
+    const el = fixture.nativeElement as HTMLElement;
+    const images = el.querySelectorAll('img.polaroid-frame__photo');
+    expect(images.length).toBe(2);
+    expect(images[0].getAttribute('loading')).toBe('lazy');
+    expect(el.textContent).toContain('ORIZON');
+    expect(el.textContent).toContain('KODEX');
+    expect(mockGsapAnimation.deskEntrance).not.toHaveBeenCalled();
+  });
 });

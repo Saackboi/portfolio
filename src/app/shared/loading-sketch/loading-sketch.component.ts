@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, signal } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
+import { ChangeDetectionStrategy, Component, DestroyRef, PLATFORM_ID, computed, inject, signal } from '@angular/core';
 
 @Component({
   selector: 'app-loading-sketch',
@@ -9,6 +10,7 @@ import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, signa
 })
 export class LoadingSketchComponent {
   private readonly destroyRef = inject(DestroyRef);
+  private readonly platformId = inject(PLATFORM_ID);
   private readonly phrases = [
     'Bocetando...',
     'Entintando...',
@@ -26,11 +28,13 @@ export class LoadingSketchComponent {
   );
 
   constructor() {
-    const intervalId = setInterval(() => {
-      const nextIndex = Math.floor(Math.random() * this.phrases.length);
-      this.phraseIndex.set(nextIndex);
-    }, 1100);
+    if (isPlatformBrowser(this.platformId)) {
+      const intervalId = setInterval(() => {
+        const nextIndex = Math.floor(Math.random() * this.phrases.length);
+        this.phraseIndex.set(nextIndex);
+      }, 1100);
 
-    this.destroyRef.onDestroy(() => clearInterval(intervalId));
+      this.destroyRef.onDestroy(() => clearInterval(intervalId));
+    }
   }
 }

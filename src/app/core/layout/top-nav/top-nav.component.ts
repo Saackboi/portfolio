@@ -19,7 +19,8 @@ export class TopNavComponent {
   protected readonly isDark = this.theme.isDark;
   protected readonly isMenuOpen = signal(false);
 
-  navigateTo(section: SectionId, event?: MouseEvent): void {
+  navigateTo(section: SectionId, event?: Event): void {
+    event?.preventDefault();
     if (event?.currentTarget instanceof HTMLElement) {
       this.gsapAnimation.jellyTap(event.currentTarget);
     }
@@ -27,7 +28,8 @@ export class TopNavComponent {
     this.closeMenu();
   }
 
-  openContact(event?: MouseEvent): void {
+  openContact(event?: Event): void {
+    event?.preventDefault();
     if (event?.currentTarget instanceof HTMLElement) {
       this.gsapAnimation.jellyTap(event.currentTarget);
     }
@@ -50,5 +52,3 @@ export class TopNavComponent {
     this.isMenuOpen.set(false);
   }
 }
-
-

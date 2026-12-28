@@ -1,9 +1,11 @@
-import { Injectable } from '@angular/core';
+import { DOCUMENT } from '@angular/common';
+import { Injectable, inject } from '@angular/core';
 import { Meta, Title } from '@angular/platform-browser';
 
 @Injectable({ providedIn: 'root' })
 export class SeoService {
   private readonly baseUrl = 'https://kojidev.me';
+  private readonly document = inject(DOCUMENT);
 
   constructor(
     private readonly title: Title,
@@ -51,11 +53,11 @@ export class SeoService {
     const fullUrl = url.startsWith('http')
       ? url
       : `${this.baseUrl}${url.startsWith('/') ? '' : '/'}${url}`;
-    let link: HTMLLinkElement | null = document.querySelector("link[rel='canonical']");
+    let link: HTMLLinkElement | null = this.document.querySelector("link[rel='canonical']");
     if (!link) {
-      link = document.createElement('link');
+      link = this.document.createElement('link');
       link.setAttribute('rel', 'canonical');
-      document.head.appendChild(link);
+      this.document.head.appendChild(link);
     }
     link.setAttribute('href', fullUrl);
   }

@@ -1,7 +1,8 @@
-import { Component, DestroyRef, Injector, OnInit, afterNextRender, inject, signal } from '@angular/core';
+import { Component, DestroyRef, Injector, OnInit, PLATFORM_ID, afterNextRender, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { filter } from 'rxjs';
-import { DOCUMENT } from '@angular/common';
+import { DOCUMENT, isPlatformBrowser } from '@angular/common';
 
 import { isReducedMotion } from '../../animations/reduced-motion';
 import { PortfolioContentService } from '../../services/portfolio-content.service';
@@ -17,9 +18,9 @@ export const INITIAL_SKETCH_MIN_DURATION_MS = 900;
   styleUrl: './shell.component.css'
 })
 export class ShellComponent implements OnInit {
-
   private readonly portfolioContent = inject(PortfolioContentService);
   private readonly document = inject(DOCUMENT);
+  private readonly platformId = inject(PLATFORM_ID);
   private readonly router = inject(Router);
   private readonly injector = inject(Injector);
   private readonly destroyRef = inject(DestroyRef);
@@ -29,7 +30,7 @@ export class ShellComponent implements OnInit {
   protected readonly isDetailRoute = signal(false);
 
   constructor() {
-    if (isReducedMotion()) {
+    if (isPlatformBrowser(this.platformId) && isReducedMotion()) {
       this.removeInitialSketch();
     }
   }
@@ -38,17 +39,22 @@ export class ShellComponent implements OnInit {
     void this.portfolioContent.load(0);
     this.isDetailRoute.set(this.router.url.startsWith('/projects/'));
 
-    this.router.events.pipe(filter(event => event instanceof NavigationEnd)).subscribe(event => {
-      const isDetail = (event as NavigationEnd).urlAfterRedirects.startsWith('/projects/');
-      this.isDetailRoute.set(isDetail);
-      if (isDetail) {
-        this.document.defaultView?.scrollTo({ top: 0, left: 0, behavior: 'instant' });
-      }
-    });
+    this.router.events
+      .pipe(
+        filter((event): event is NavigationEnd => event instanceof NavigationEnd),
+        takeUntilDestroyed(this.destroyRef)
+      )
+      .subscribe(event => {
+        const isDetail = event.urlAfterRedirects.startsWith('/projects/');
+        this.isDetailRoute.set(isDetail);
+        if (isDetail && isPlatformBrowser(this.platformId)) {
+          this.document.defaultView?.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+        }
+      });
   }
 
   protected onRouteActivate(): void {
-    if (this.hasCompletedInitialHandoff) {
+    if (!isPlatformBrowser(this.platformId) || this.hasCompletedInitialHandoff) {
       return;
     }
     this.hasCompletedInitialHandoff = true;

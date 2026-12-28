@@ -54,7 +54,12 @@ jobs:
         run: npm run build
 
       - name: Configure SPA Routing Fallback
-        run: cp dist/Portfolio/browser/index.html dist/Portfolio/browser/404.html
+        run: |
+          if [ -f dist/Portfolio/browser/index.csr.html ]; then
+            cp dist/Portfolio/browser/index.csr.html dist/Portfolio/browser/404.html
+          else
+            cp dist/Portfolio/browser/index.html dist/Portfolio/browser/404.html
+          fi
 
       - name: Upload Pages Artifact
         if: github.event_name == 'push' && github.ref == 'refs/heads/master'

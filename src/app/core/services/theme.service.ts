@@ -1,11 +1,12 @@
-import { DOCUMENT } from '@angular/common';
-import { Injectable, inject, signal } from '@angular/core';
+import { DOCUMENT, isPlatformBrowser } from '@angular/common';
+import { Injectable, PLATFORM_ID, inject, signal } from '@angular/core';
 
 @Injectable({
   providedIn: 'root'
 })
 export class ThemeService {
   private readonly document = inject(DOCUMENT);
+  private readonly platformId = inject(PLATFORM_ID);
   private readonly storageKey = 'theme';
 
   readonly isDark = signal<boolean>(true);
@@ -33,6 +34,9 @@ export class ThemeService {
   }
 
   private readStoredTheme(): 'dark' | 'light' | null {
+    if (!isPlatformBrowser(this.platformId)) {
+      return null;
+    }
     try {
       const stored = this.document.defaultView?.localStorage?.getItem(this.storageKey);
       if (stored === 'dark' || stored === 'light') {
@@ -46,6 +50,9 @@ export class ThemeService {
   }
 
   private storeTheme(value: 'dark' | 'light'): void {
+    if (!isPlatformBrowser(this.platformId)) {
+      return;
+    }
     try {
       this.document.defaultView?.localStorage?.setItem(this.storageKey, value);
     } catch {
