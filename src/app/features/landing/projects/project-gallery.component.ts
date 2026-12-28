@@ -157,8 +157,11 @@ export class ProjectGalleryComponent {
   protected readonly isStageReady = computed(
     () => this.showRealStage() && this.isFirstCardReady()
   );
+  protected readonly isPreparingStage = computed(
+    () => this.isActive() && this.showRealStage() && !this.isFirstCardReady()
+  );
   protected readonly showSkeleton = computed(
-    () => this.isLoading() || (this.showRealStage() && !this.isFirstCardReady())
+    () => this.isLoading() || this.isPreparingStage()
   );
 
   private touchStartX = 0;

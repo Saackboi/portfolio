@@ -246,7 +246,7 @@ describe('ProjectGalleryComponent', () => {
     expect(el.textContent).toContain('No hay proyectos disponibles para mostrar.');
   });
 
-  it('renders semantic project content with lazy images when isActive is false without triggering eager entrance', async () => {
+  it('renders semantic project content visible without aria-hidden or loading skeleton when isActive is false (SSR/no-JS)', async () => {
     const { fixture, loadingSignal, projectsSignal, mockGsapAnimation } = setup();
     fixture.componentRef.setInput('isActive', false);
     projectsSignal.set(MOCK_PROJECTS);
@@ -254,11 +254,31 @@ describe('ProjectGalleryComponent', () => {
     await fixture.whenStable();
 
     const el = fixture.nativeElement as HTMLElement;
+    const realLayer = el.querySelector('.projects__real-layer');
+    expect(realLayer).toBeTruthy();
+    expect(realLayer?.getAttribute('aria-hidden')).toBeNull();
+    expect(realLayer?.classList.contains('projects__real-layer--preparing')).toBe(false);
+    expect(el.querySelector('.projects__loading-layer')).toBeNull();
+
     const images = el.querySelectorAll('img.polaroid-frame__photo');
     expect(images.length).toBe(2);
     expect(images[0].getAttribute('loading')).toBe('lazy');
+    expect(el.querySelectorAll('a.polaroid-frame__cta').length).toBe(2);
     expect(el.textContent).toContain('ORIZON');
     expect(el.textContent).toContain('KODEX');
     expect(mockGsapAnimation.deskEntrance).not.toHaveBeenCalled();
+  });
+
+  it('renders deterministic empty fallback without skeleton when hydrated from empty TransferState', async () => {
+    const { fixture, loadingSignal, projectsSignal } = setup();
+    fixture.componentRef.setInput('isActive', false);
+    projectsSignal.set([]);
+    loadingSignal.set(false);
+    await fixture.whenStable();
+
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelector('.projects__loading-layer')).toBeNull();
+    expect(el.querySelector('.projects__status')).toBeTruthy();
+    expect(el.textContent).toContain('Sin proyectos');
   });
 });

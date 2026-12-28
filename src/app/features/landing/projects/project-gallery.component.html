@@ -26,8 +26,8 @@
         @if (showRealStage()) {
           <div
             class="projects__real-layer"
-            [class.projects__real-layer--preparing]="!isStageReady()"
-            [attr.aria-hidden]="!isStageReady() ? 'true' : null"
+            [class.projects__real-layer--preparing]="isPreparingStage()"
+            [attr.aria-hidden]="isPreparingStage() ? 'true' : null"
           >
             <div class="projects__stage">
               <!-- Navigation Arrow Left -->
@@ -81,6 +81,7 @@
                             [alt]="p.title"
                             class="polaroid-frame__photo"
                             [src]="p.image"
+                            [attr.data-ssr-img]="p.slug || p.title"
                             [attr.loading]="isActive() ? 'eager' : 'lazy'"
                             [attr.fetchpriority]="isActive() && i === 0 ? 'high' : null"
                             (load)="onProjectImageLoad(i, $event)"

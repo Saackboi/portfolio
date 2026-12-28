@@ -51,6 +51,8 @@ jobs:
         run: npm ci
 
       - name: Build Angular Application
+        env:
+          REQUIRE_PRERENDER_CONTENT: ${{ ((github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/master') && 'true' || 'false' }}
         run: npm run build
 
       - name: Configure SPA Routing Fallback
@@ -62,13 +64,13 @@ jobs:
           fi
 
       - name: Upload Pages Artifact
-        if: github.event_name == 'push' && github.ref == 'refs/heads/master'
+        if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/master'
         uses: actions/upload-pages-artifact@v3
         with:
           path: 'dist/Portfolio/browser'
 
   deploy:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/master'
+    if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/master'
     needs: build
     runs-on: ubuntu-latest
     environment:

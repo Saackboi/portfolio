@@ -1,5 +1,14 @@
-import { isPlatformBrowser } from '@angular/common';
-import { Injectable, PLATFORM_ID, TransferState, computed, inject, makeStateKey, signal } from '@angular/core';
+import { DOCUMENT, isPlatformBrowser } from '@angular/common';
+import {
+  Injectable,
+  InjectionToken,
+  PLATFORM_ID,
+  TransferState,
+  computed,
+  inject,
+  makeStateKey,
+  signal
+} from '@angular/core';
 import { FirebaseApp, initializeApp } from 'firebase/app';
 import { Firestore, collection, getDocs, getFirestore, orderBy, query } from 'firebase/firestore/lite';
 
@@ -14,12 +23,28 @@ import {
   TechTone
 } from '../models/portfolio-content.model';
 
-const PORTFOLIO_CONTENT_KEY = makeStateKey<PortfolioPayload>('portfolio-content');
+type TransferredPortfolioState = {
+  payload: PortfolioPayload;
+  error: string | null;
+};
+
+const PORTFOLIO_CONTENT_KEY = makeStateKey<TransferredPortfolioState>('portfolio-content');
+const SSR_DOM_IMAGE_MARKER = '__SSR_DOM__';
+
+export const PRERENDER_STRICT_POLICY = new InjectionToken<boolean>('PRERENDER_STRICT_POLICY', {
+  providedIn: 'root',
+  factory: () => {
+    const proc = (globalThis as { process?: { env?: Record<string, string | undefined> } }).process;
+    return Boolean(environment.production) || proc?.env?.['REQUIRE_PRERENDER_CONTENT'] === 'true';
+  }
+});
 
 @Injectable({ providedIn: 'root' })
 export class PortfolioContentService {
   private readonly platformId = inject(PLATFORM_ID);
   private readonly transferState = inject(TransferState);
+  private readonly document = inject(DOCUMENT);
+  private readonly strictPrerenderPolicy = inject(PRERENDER_STRICT_POLICY);
   private readonly isBrowser = isPlatformBrowser(this.platformId);
   private readonly hasFirebaseConfig = Boolean(
     environment.firebase?.projectId && environment.firebase?.apiKey
@@ -43,9 +68,13 @@ export class PortfolioContentService {
 
   constructor() {
     if (this.isBrowser && this.transferState.hasKey(PORTFOLIO_CONTENT_KEY)) {
-      const transferred = this.transferState.get(PORTFOLIO_CONTENT_KEY, this.emptyPayload);
+      const transferred = this.transferState.get(PORTFOLIO_CONTENT_KEY, {
+        payload: this.emptyPayload,
+        error: null
+      });
       this.transferState.remove(PORTFOLIO_CONTENT_KEY);
-      this.data.set(transferred);
+      this.data.set(this.restoreDomInlineImages(transferred.payload));
+      this.errorState.set(transferred.error);
       this.loadingState.set(false);
       this.hydratedFromTransferState = true;
     }
@@ -89,9 +118,22 @@ export class PortfolioContentService {
     try {
       const db = this.getFirestoreDb();
       if (!db) {
+        if (!this.isBrowser && this.strictPrerenderPolicy) {
+          throw new Error(
+            'Firebase configuration is required for static prerendering in release/production builds.'
+          );
+        }
+
         if (!preserveHydratedContent) {
           console.warn('Firebase configuration is missing; skipping Firestore fetch.');
           this.data.set(this.emptyPayload);
+        }
+
+        if (!this.isBrowser) {
+          this.transferState.set(PORTFOLIO_CONTENT_KEY, {
+            payload: this.emptyPayload,
+            error: null
+          });
         }
         return;
       }
@@ -114,6 +156,12 @@ export class PortfolioContentService {
         .filter(raw => !this.isHiddenDocument(raw))
         .map(raw => this.sanitizeTechCategory(raw));
 
+      if (!this.isBrowser && (projects.length === 0 || techStack.length === 0)) {
+        throw new Error(
+          `Firestore returned an incomplete public catalog during prerender (projects=${projects.length}, techStack=${techStack.length}). Aborting build to prevent publishing empty static HTML.`
+        );
+      }
+
       const payload: PortfolioPayload = {
         projects: projects.length > 0 ? projects : this.emptyPayload.projects,
         techStack: techStack.length > 0 ? techStack : this.emptyPayload.techStack
@@ -122,9 +170,17 @@ export class PortfolioContentService {
       this.data.set(payload);
 
       if (!this.isBrowser) {
-        this.transferState.set(PORTFOLIO_CONTENT_KEY, this.buildTransferPayload(payload));
+        this.transferState.set(PORTFOLIO_CONTENT_KEY, {
+          payload: this.buildTransferPayload(payload),
+          error: null
+        });
       }
     } catch (error) {
+      if (!this.isBrowser) {
+        console.error('Error crítico al prerenderizar contenido desde Firestore:', error);
+        throw error;
+      }
+
       if (preserveHydratedContent) {
         console.warn('No se pudo refrescar contenido en segundo plano desde Firestore:', error);
       } else {
@@ -216,8 +272,8 @@ export class PortfolioContentService {
     };
   }
 
-  // Keep TransferState compact by stripping inline data URIs from deferred modal assets;
-  // background client refresh restores full gallery/architecture data URIs after hydration.
+  // Keep TransferState compact: avoid duplicating inline data URIs already present in SSR DOM
+  // or deferred inside closed modal views; client hydration restores DOM images and refreshes live.
   private buildTransferPayload(payload: PortfolioPayload): PortfolioPayload {
     const stripDeferredDataUri = (value?: string): string | undefined => {
       if (!value) return value;
@@ -228,6 +284,7 @@ export class PortfolioContentService {
       techStack: payload.techStack,
       projects: payload.projects.map(project => ({
         ...project,
+        image: project.image?.startsWith('data:') ? SSR_DOM_IMAGE_MARKER : project.image,
         heroImage: project.heroImage === project.image ? undefined : stripDeferredDataUri(project.heroImage),
         archImage: stripDeferredDataUri(project.archImage),
         gallery: project.gallery?.map(shot => ({
@@ -235,6 +292,32 @@ export class PortfolioContentService {
           src: stripDeferredDataUri(shot.src) ?? ''
         }))
       }))
+    };
+  }
+
+  private restoreDomInlineImages(payload: PortfolioPayload): PortfolioPayload {
+    const domImages = new Map<string, string>();
+    const imgElements = this.document.querySelectorAll('img[data-ssr-img]');
+    imgElements.forEach(el => {
+      const key = el.getAttribute('data-ssr-img');
+      const src = el.getAttribute('src');
+      if (key && src) {
+        domImages.set(key, src);
+      }
+    });
+
+    return {
+      ...payload,
+      projects: payload.projects.map(project => {
+        if (project.image !== SSR_DOM_IMAGE_MARKER) {
+          return project;
+        }
+        const key = project.slug || project.title;
+        return {
+          ...project,
+          image: domImages.get(key) ?? ''
+        };
+      })
     };
   }
 
