@@ -128,5 +128,5 @@ export function mountThreeScene<T extends ThreeScene>(
     throw error;
   }
 
-  return { scene, invalidate, dispose };
+  return { scene, invalidate, measure, dispose };
 }

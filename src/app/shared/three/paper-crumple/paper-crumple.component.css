@@ -1,0 +1,46 @@
+:host { display: block; }
+
+.paper-stage {
+  position: relative;
+  overflow: hidden;
+  padding: clamp(0.625rem, 3vw, 1.75rem);
+}
+
+.paper-sheet { position: relative; }
+
+.paper-image {
+  display: block;
+  width: 100%;
+  height: auto;
+  box-shadow: 0 8px 20px rgb(0 0 0 / 35%);
+  user-select: none;
+}
+
+.paper-image--hidden { visibility: hidden; }
+
+.paper-canvas {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  visibility: hidden;
+}
+
+.paper-canvas--visible { visibility: visible; }
+
+.paper-hold {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  cursor: grab;
+  touch-action: none;
+}
+
+.paper-hold[aria-pressed='true'] { cursor: grabbing; }
+
+.paper-hold:focus-visible {
+  outline: 2px solid #f7df9e;
+  outline-offset: 4px;
+}

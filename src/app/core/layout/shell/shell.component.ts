@@ -42,6 +42,7 @@ export class ShellComponent implements OnInit {
   protected readonly isDetailRoute = signal(false);
   protected readonly isPageHidden = signal(false);
   protected readonly showGiftBox = isGiftBoxVisible(environment);
+  protected readonly isGiftFocusing = signal(false);
 
   constructor() {
     if (isPlatformBrowser(this.platformId) && isReducedMotion()) {

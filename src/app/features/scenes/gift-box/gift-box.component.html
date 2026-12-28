@@ -1,13 +1,20 @@
-<div #content class="gift-content"
-  [class.gift-content--layered]="ready()"
-  [class.gift-content--concealed]="ready() && phase() !== 'open'"
-  [attr.aria-hidden]="ready() && phase() !== 'open' ? 'true' : null"
-  [inert]="ready() && phase() !== 'open'"
-  tabindex="-1">
-  <ng-content />
-</div>
-<div #sceneHost class="gift-scene" aria-hidden="true"></div>
-@if (ready() && phase() === 'closed' && openOnClick()) {
-  <button type="button" class="gift-trigger" [style.--gift-hit-size.px]="validSize() * 0.6"
-    [attr.aria-label]="label()" (click)="activate($event)"></button>
+﻿<div #sceneHost class="gift-scene" aria-hidden="true"></div>
+
+@switch (phase()) {
+  @case ('closed') {
+    @if (openOnClick()) {
+      <button #trigger type="button" class="gift-trigger" [style.--gift-hit-size.px]="validSize() * 0.6"
+        [attr.aria-label]="label()" (click)="open()">
+        @if (!ready()) { <span aria-hidden="true" class="gift-fallback">🎁</span> }
+      </button>
+    }
+  }
+  @case ('opening') {
+    <link rel="preload" as="image" [attr.href]="postcardSrc()" />
+    <div #focusStage class="gift-focus" role="dialog" aria-modal="true" aria-label="Abriendo el regalo"
+      tabindex="-1" (click)="reset()"></div>
+  }
+  @case ('open') {
+    <app-gift-postcard [src]="postcardSrc()" [alt]="postcardAlt()" (dismissed)="reset()" />
+  }
 }

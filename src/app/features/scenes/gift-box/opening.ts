@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { BOX, BODY_TOP, LID_BOTTOM, LID_CENTER, BOW_Y, writeRibbon, type RibbonSample } from './gift-geometry';
 import { SPARK_FRAG, AURA_VERT, AURA_FRAG, premultipliedBlend, seededRandom } from './gift-effects';
 import type { GiftScene } from './gift-scene';
+import { giftFlightFrame, type GiftFrame, type OpeningPlan } from './gift-framing';
 
 const TAU = Math.PI * 2;
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
@@ -65,20 +66,6 @@ interface BurstSpread {
   size: number;
   life: number;
   delay: number;
-}
-
-export interface GiftFrame {
-  x: number;
-  y: number;
-  size: number;
-}
-
-export interface OpeningPlan {
-  width: number;
-  height: number;
-  time: number;
-  from: GiftFrame;
-  to: GiftFrame;
 }
 
 const makeBurst = (look: GiftScene['look'], count: number, seed: number, spread: BurstSpread) => {
@@ -187,25 +174,6 @@ export const createOpening = (gift: GiftScene) => {
     writeRibbon(geometry, work);
   };
 
-  const frameAt = (t: number, plan: OpeningPlan) => {
-    const u = easeInOut(t / TIMES.fly);
-    const a = plan.from;
-    const b = plan.to;
-    const ax = a.x + a.size / 2;
-    const ay = a.y + a.size / 2;
-    const bx = b.x + b.size / 2;
-    const by = b.y + b.size / 2;
-    const cx = lerp(ax, bx, 0.62);
-    const cy = Math.min(ay, by) - Math.min(260, plan.height * 0.22);
-    const w0 = (1 - u) * (1 - u);
-    const w1 = 2 * (1 - u) * u;
-    const w2 = u * u;
-    const x = w0 * ax + w1 * cx + w2 * bx;
-    const y = w0 * ay + w1 * cy + w2 * by;
-    const size = lerp(a.size, b.size, u);
-    return { x: x - size / 2, y: y - size / 2, size };
-  };
-
   const applyFrame = (frame: GiftFrame, plan: OpeningPlan) => {
     camera.aspect = 1;
     camera.setViewOffset(frame.size, frame.size, -frame.x, -frame.y, plan.width, plan.height);
@@ -220,11 +188,11 @@ export const createOpening = (gift: GiftScene) => {
   const toCam = new THREE.Vector3();
 
   const render = (t: number, plan: OpeningPlan) => {
-    const frame = frameAt(Math.min(t, TIMES.fly), plan);
+    const fly = easeInOut(t / TIMES.fly);
+    const frame = giftFlightFrame(plan, fly);
     applyFrame(frame, plan);
     const time = plan.time + t;
     gift.idle(time, smooth(t / 0.3));
-    const fly = easeInOut(t / TIMES.fly);
     root.rotation.y += TAU * fly;
     const lean = Math.sin(Math.PI * fly);
     gift.gift.rotation.z += -0.18 * lean;

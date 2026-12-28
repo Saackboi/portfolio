@@ -1,0 +1,11 @@
+<dialog #dialog class="postcard-dialog" role="dialog" aria-modal="true" aria-label="Postal navideña de Koji"
+  (cancel)="cancel($event)" (keydown)="onKeyDown($event)"
+  (pointerdown)="onBackdropPress($event)" (click)="onBackdropClick($event)">
+  <div class="postcard-card">
+    <header class="postcard-controls">
+      <button #closeButton class="postcard-close" type="button" aria-label="Cerrar postal" (click)="dismiss()">×</button>
+    </header>
+    <app-paper-crumple [src]="src()" [alt]="alt()" [width]="1536" [height]="1024"
+      (unavailable)="restoreFocusAfterFallback($event)" />
+  </div>
+</dialog>
