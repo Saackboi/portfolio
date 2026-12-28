@@ -16,6 +16,8 @@ import type { GiftTheme } from './gift-scene';
   imports: [GiftPostcardComponent],
   host: {
     '[class.gift-widget--focusing]': 'showFocusStage()',
+    '[style.--gift-paper]': 'boxColor()',
+    '[style.--gift-ribbon]': 'ribbonColor()',
     '(document:keydown)': 'onFocusKey($event)'
   },
   templateUrl: './gift-box.component.html',
@@ -37,6 +39,7 @@ export class GiftBoxComponent {
   protected readonly phase = signal<GiftPhase>('closed');
   protected readonly postcard = signal<HTMLImageElement | null>(null);
   protected readonly announcement = signal('');
+  protected readonly fallbackOpening = signal(false);
   protected readonly showFocusStage = computed(() => this.phase() === 'opening' ||
     (this.phase() === 'open' && !this.postcard()));
   private readonly browserReady = signal(false);
@@ -47,8 +50,6 @@ export class GiftBoxComponent {
   private readonly anchor = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly injector = inject(Injector);
   private mounted?: ReturnType<typeof mountThreeScene<GiftBoxScene>>;
-  private openRequested = false;
-  private sceneFailed = false;
   private imageRequest?: Promise<HTMLImageElement>;
   private imageFailed = false;
 
@@ -62,7 +63,6 @@ export class GiftBoxComponent {
       const appearance = { theme: this.theme(), boxColor: this.boxColor(), ribbonColor: this.ribbonColor() };
       const host = this.sceneHost().nativeElement;
       this.ready.set(false);
-      this.sceneFailed = false;
       let cancelled = false;
       onCleanup(() => {
         cancelled = true;
@@ -75,10 +75,7 @@ export class GiftBoxComponent {
           ...appearance,
           anchor: this.anchor.nativeElement,
           framing: () => ({ size: this.validSize(), grow: this.validGrow() }),
-          onReady: () => {
-            this.ready.set(true);
-            if (this.openRequested) this.open();
-          },
+          onReady: () => this.ready.set(true),
           onPhase: phase => this.setPhase(phase)
         }), () => this.showFallback());
       }).catch(() => {
@@ -95,9 +92,7 @@ export class GiftBoxComponent {
 
   open(): void {
     if (this.phase() !== 'closed') return;
-    if (this.mounted?.scene.open()) return;
-    if (this.sceneFailed) this.setPhase('open');
-    else this.openRequested = true;
+    if (!this.mounted?.scene.open()) this.openWithPoster();
   }
 
   reset(): void {
@@ -134,8 +129,12 @@ export class GiftBoxComponent {
   private showFallback(): void {
     this.mounted = undefined;
     this.ready.set(false);
-    this.sceneFailed = true;
-    if (this.phase() === 'opening' || this.openRequested) this.setPhase('open');
+    if (this.phase() === 'opening') this.openWithPoster();
+  }
+
+  private openWithPoster(): void {
+    this.fallbackOpening.set(true);
+    this.setPhase('open');
   }
 
   private preloadPostcard(): void {
@@ -160,12 +159,12 @@ export class GiftBoxComponent {
   }
 
   private setPhase(phase: GiftPhase): void {
-    this.openRequested = false;
     this.phase.set(phase);
     this.sceneHost().nativeElement.classList.toggle('gift-scene--focused', phase === 'opening');
     this.focusing.emit(this.showFocusStage());
 
     if (phase === 'closed') {
+      this.fallbackOpening.set(false);
       this.imageRequest = undefined;
       this.imageFailed = false;
       this.postcard.set(null);

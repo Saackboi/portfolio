@@ -1,13 +1,20 @@
-﻿import { isPlatformBrowser } from '@angular/common';
+import { isPlatformBrowser } from '@angular/common';
 import {
   afterNextRender, ChangeDetectionStrategy, Component, effect, ElementRef, inject, Injector,
   input, output, PLATFORM_ID, signal, viewChild
 } from '@angular/core';
 import { mountThreeScene } from '../three-scene-host';
+import { CRUMPLE_CLOSE_FOLD, CRUMPLE_HOLD_MS, isCrumpleComplete } from './crumple-gesture';
 import { shouldDismissPaperDrop } from './paper-drop';
 import type { PaperPoint, PaperScene } from './paper-scene';
 
-type Hold = { pointer: number; start: PaperPoint; scene?: PaperScene } | { key: string; scene: PaperScene };
+type HoldSource = { pointer: number } | { key: string };
+type Hold = HoldSource & { start: PaperPoint; offset: PaperPoint; startedAt: number; scene?: PaperScene };
+
+const arrowDirections: Readonly<Record<string, PaperPoint>> = {
+  ArrowLeft: { x: -1, y: 0 }, ArrowRight: { x: 1, y: 0 },
+  ArrowUp: { x: 0, y: -1 }, ArrowDown: { x: 0, y: 1 }
+};
 
 @Component({
   selector: 'app-paper-crumple',
@@ -36,6 +43,8 @@ export class PaperCrumpleComponent {
   private readonly injector = inject(Injector);
   private mounted?: ReturnType<typeof mountThreeScene<PaperScene>>;
   private hold?: Hold;
+  private holdTimer?: number;
+  private fold = 0;
 
   constructor() {
     if (!isPlatformBrowser(inject(PLATFORM_ID))) return;
@@ -51,7 +60,10 @@ export class PaperCrumpleComponent {
           if (cancelled) return;
           this.mounted = mountThreeScene(
             this.viewport().nativeElement,
-            canvas => createPaperScene(canvas, image, () => this.status.set('ready'), active => this.active.set(active)),
+            canvas => createPaperScene(canvas, image, () => this.status.set('ready'), active => this.active.set(active), amount => {
+              this.fold = amount;
+              this.tryCrumpleDismissal();
+            }),
             () => this.showFallback()
           );
         }).catch(() => {
@@ -81,22 +93,14 @@ export class PaperCrumpleComponent {
     event.preventDefault();
     this.focus();
     control.setPointerCapture(event.pointerId);
-    const scene = this.status() === 'ready' ? this.mounted?.scene : undefined;
-    this.hold = { pointer: event.pointerId, start: { x: event.clientX, y: event.clientY }, scene };
-    this.held.set(true);
-    scene?.hold(this.pointerLocation(event));
-    this.mounted?.invalidate();
+    this.beginHold({ pointer: event.pointerId }, { x: event.clientX, y: event.clientY });
   }
 
   protected pointerMove(event: PointerEvent): void {
     const hold = this.hold;
     if (!hold || !('pointer' in hold) || hold.pointer !== event.pointerId) return;
-    if (hold.scene) {
-      hold.scene.drag(this.pointerLocation(event));
-      this.mounted?.invalidate();
-    } else {
-      this.staticOffset.set({ x: event.clientX - hold.start.x, y: event.clientY - hold.start.y });
-    }
+    this.moveHold(hold, { x: event.clientX - hold.start.x, y: event.clientY - hold.start.y });
+    this.tryCrumpleDismissal();
   }
 
   protected pointerFinish(event: PointerEvent, cancelled = false): void {
@@ -105,9 +109,8 @@ export class PaperCrumpleComponent {
     const viewport = this.viewport().nativeElement.getBoundingClientRect();
     const { clientWidth: width, clientHeight: height } = this.sheet().nativeElement;
     if (!cancelled && shouldDismissPaperDrop(hold.start, { x: event.clientX, y: event.clientY }, viewport, { width, height })) {
-      this.pointerMove(event);
-      this.endHold();
-      this.discarded.emit();
+      this.moveHold(hold, { x: event.clientX - hold.start.x, y: event.clientY - hold.start.y });
+      this.dismissGesture();
       return;
     }
     this.release(cancelled);
@@ -120,14 +123,20 @@ export class PaperCrumpleComponent {
       this.release(true);
       return;
     }
+    const hold = this.hold;
+    const direction = arrowDirections[event.key];
+    if (direction && hold && 'key' in hold) {
+      event.preventDefault();
+      const step = Math.max(18, Math.min(42, this.paperShortSide() * 0.085));
+      this.moveHold(hold, { x: hold.offset.x + direction.x * step, y: hold.offset.y + direction.y * step });
+      this.tryCrumpleDismissal();
+      return;
+    }
     if (event.key !== ' ' && event.key !== 'Enter') return;
     event.preventDefault();
-    const scene = this.status() === 'ready' ? this.mounted?.scene : undefined;
-    if (!scene || this.hold || event.repeat || this.closing()) return;
-    this.hold = { key: event.key, scene };
-    this.held.set(true);
-    scene.hold();
-    this.mounted?.invalidate();
+    if (hold || event.repeat || this.closing()) return;
+    const bounds = this.viewport().nativeElement.getBoundingClientRect();
+    this.beginHold({ key: event.key }, { x: bounds.left + bounds.width / 2, y: bounds.top + bounds.height / 2 });
   }
 
   protected keyUp(event: KeyboardEvent): void {
@@ -152,6 +161,7 @@ export class PaperCrumpleComponent {
   }
 
   private endHold(): void {
+    window.clearTimeout(this.holdTimer);
     const hold = this.hold;
     this.hold = undefined;
     this.held.set(false);
@@ -160,9 +170,48 @@ export class PaperCrumpleComponent {
     if (control.hasPointerCapture(hold.pointer)) control.releasePointerCapture(hold.pointer);
   }
 
-  private pointerLocation(event: PointerEvent): PaperPoint {
+  private beginHold(source: HoldSource, start: PaperPoint): void {
+    const scene = this.status() === 'ready' ? this.mounted?.scene : undefined;
+    this.hold = { ...source, start, offset: { x: 0, y: 0 }, startedAt: performance.now(), scene };
+    this.held.set(true);
+    scene?.hold(this.scenePoint(start));
+    this.mounted?.invalidate();
+    this.holdTimer = window.setTimeout(() => this.tryCrumpleDismissal(), CRUMPLE_HOLD_MS);
+  }
+
+  private moveHold(hold: Hold, offset: PaperPoint): void {
+    hold.offset = offset;
+    if (hold.scene) {
+      hold.scene.drag(this.scenePoint({ x: hold.start.x + offset.x, y: hold.start.y + offset.y }));
+      this.mounted?.invalidate();
+    } else {
+      this.staticOffset.set(offset);
+    }
+  }
+
+  private scenePoint(point: PaperPoint): PaperPoint {
     const bounds = this.viewport().nativeElement.getBoundingClientRect();
-    return { x: event.clientX - bounds.left - bounds.width / 2, y: bounds.top + bounds.height / 2 - event.clientY };
+    return { x: point.x - bounds.left - bounds.width / 2, y: bounds.top + bounds.height / 2 - point.y };
+  }
+
+  private paperShortSide(): number {
+    const sheet = this.sheet().nativeElement;
+    return Math.min(sheet.clientWidth, sheet.clientHeight);
+  }
+
+  private tryCrumpleDismissal(): void {
+    const hold = this.hold;
+    if (!hold || this.closing() || (hold.scene && this.fold < CRUMPLE_CLOSE_FOLD)) return;
+    const elapsed = performance.now() - hold.startedAt;
+    if (elapsed < CRUMPLE_HOLD_MS) return;
+    if (isCrumpleComplete(elapsed, Math.hypot(hold.offset.x, hold.offset.y), this.paperShortSide(), true)) {
+      this.dismissGesture();
+    }
+  }
+
+  private dismissGesture(): void {
+    this.endHold();
+    this.discarded.emit();
   }
 
   private showFallback(): void {

@@ -45,7 +45,8 @@ export function createPaperScene(
   canvas: HTMLCanvasElement,
   image: HTMLImageElement,
   onReady: () => void,
-  onActivity: (active: boolean) => void
+  onActivity: (active: boolean) => void,
+  onFold: (amount: number) => void
 ): PaperScene {
   const renderer = createTransparentRenderer(canvas);
   const resources = createThreeResources();
@@ -164,6 +165,7 @@ export function createPaperScene(
           wasActive = active;
           onActivity(active);
         }
+        onFold(amount);
         return amount !== (held ? 0.85 : 0) || x !== targetX || y !== targetY;
       },
       dispose

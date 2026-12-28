@@ -45,7 +45,7 @@ export class GiftPostcardComponent {
   }
 
   protected onAnimationEnd(event: AnimationEvent): void {
-    if (event.animationName === 'postcard-exit') this.finish();
+    if (event.target === this.dialog().nativeElement && event.animationName.endsWith('postcard-exit')) this.finish();
   }
 
   private finish(): void {

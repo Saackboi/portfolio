@@ -1,4 +1,6 @@
-﻿:host {
+:host {
+  --gift-paper: #c8102e;
+  --gift-ribbon: #f5c518;
   position: relative;
   display: block;
   width: 100%;
@@ -9,11 +11,16 @@
   position: absolute;
   inset: 0;
   pointer-events: none;
+  opacity: 0;
+  transition: opacity 180ms ease-in-out;
 }
+
+.gift-scene--ready { opacity: 1; }
 
 .gift-scene--focused {
   position: fixed;
   z-index: 1;
+  transition: none;
 }
 
 .gift-focus {
@@ -32,7 +39,7 @@
 
 .gift-trigger {
   position: absolute;
-  z-index: 1;
+  z-index: 2;
   top: 50%;
   left: 50%;
   width: min(var(--gift-hit-size), 54%);
@@ -48,9 +55,62 @@
   touch-action: manipulation;
 }
 
-.gift-fallback {
-  font-size: clamp(2.5rem, 7vw, 4.25rem);
-  line-height: 1;
+.gift-poster {
+  position: absolute;
+  z-index: 1;
+  inset: 25%;
+  pointer-events: none;
+}
+
+.gift-poster--ready {
+  opacity: 0;
+  transition: opacity 180ms ease-in-out;
+}
+
+.gift-poster--waiting {
+  position: fixed;
+  inset: 50% auto auto 50%;
+  width: clamp(4rem, 11vw, 7rem);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+}
+
+.gift-poster__box,
+.gift-poster__lid {
+  --ribbon-start: 41%;
+  --ribbon-end: 59%;
+  position: absolute;
+  inset: 35% 10% 5%;
+  border-radius: 9%;
+  background: linear-gradient(90deg,
+    var(--gift-paper) var(--ribbon-start),
+    var(--gift-ribbon) var(--ribbon-start) var(--ribbon-end),
+    var(--gift-paper) var(--ribbon-end));
+}
+
+.gift-poster__lid {
+  --ribbon-start: 42%;
+  --ribbon-end: 58%;
+  inset: 27% 5% 53%;
+  box-shadow: 0 2px 0 rgb(0 0 0 / 25%);
+}
+
+.gift-poster__bow::before,
+.gift-poster__bow::after {
+  position: absolute;
+  left: 23%;
+  top: 10%;
+  width: 29%;
+  height: 19%;
+  border: clamp(2px, 0.25vw, 4px) solid var(--gift-ribbon);
+  border-radius: 65% 75% 30% 65%;
+  transform: rotate(25deg);
+  content: '';
+}
+
+.gift-poster__bow::after {
+  left: 48%;
+  transform: scaleX(-1) rotate(25deg);
 }
 
 .gift-trigger:focus-visible {
@@ -60,4 +120,5 @@
 
 @media (prefers-reduced-motion: reduce) {
   .gift-focus { animation: none; }
+  .gift-scene, .gift-poster--ready { transition: none; }
 }
