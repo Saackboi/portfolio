@@ -11,9 +11,10 @@ import { IMAGE_LOADER, ImageLoaderConfig, NgOptimizedImage, isPlatformBrowser } 
 
 import { GsapAnimationService } from '../../../core/services/gsap-animation.service';
 import { SectionNavigationService } from '../../../core/services/section-navigation.service';
+import { HERO_CHARACTER_TIMELINE } from './hero-character.timeline';
 
-const CHARACTER_FRAME_ORDER = [0, 7, 8, 5, 9, 10, 6, 11, 4, 14, 2, 12, 13, 3];
-const CHARACTER_FRAME_MS = 125;
+const { exposures, durationMs, width, height } = HERO_CHARACTER_TIMELINE;
+const frameFiles = [...new Set(exposures.map(({ file }) => file))];
 
 function heroResponsiveImageLoader(config: ImageLoaderConfig): string {
   if (!config.width) {
@@ -31,9 +32,9 @@ function heroResponsiveImageLoader(config: ImageLoaderConfig): string {
   styleUrl: './hero.component.css'
 })
 export class HeroComponent implements AfterViewInit, OnDestroy {
-  protected readonly characterFrames = CHARACTER_FRAME_ORDER.map(
-    (frame) => `assets/shared/cel_${frame}.webp`
-  );
+  protected readonly characterFrames = frameFiles.map((file) => `assets/shared/koji-glitch/${file}`);
+  protected readonly characterWidth = width;
+  protected readonly characterHeight = height;
 
   private readonly sectionNav = inject(SectionNavigationService);
   private readonly gsapAnimation = inject(GsapAnimationService);
@@ -120,16 +121,15 @@ export class HeroComponent implements AfterViewInit, OnDestroy {
 
       if (destroyed) return;
 
-      const ascending = frames.map((_, index) => index);
-      const cycle = [...ascending, ...ascending.slice(1, -1).reverse()];
       frames.forEach((frame, index) => {
-        const keyframes = [...cycle, cycle[0]].map((slot, step) => ({
-          offset: step / cycle.length,
-          opacity: slot === index ? 1 : 0,
+        const keyframes = exposures.map(({ file, startMs }) => ({
+          offset: startMs / durationMs,
+          opacity: file === frameFiles[index] ? 1 : 0,
           easing: 'steps(1, end)'
         }));
+        keyframes.push({ ...keyframes[0], offset: 1 });
         animations.push(frame.animate(keyframes, {
-          duration: cycle.length * CHARACTER_FRAME_MS,
+          duration: durationMs,
           iterations: Infinity
         }));
       });

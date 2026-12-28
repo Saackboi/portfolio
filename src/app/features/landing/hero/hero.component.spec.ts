@@ -69,14 +69,18 @@ describe('HeroComponent', () => {
     expect(getComputedStyle(hero!).display).not.toBe('none');
     expect(getComputedStyle(intro!).opacity).not.toBe('0');
     const [poster, ...animationFrames] = frames;
-    expect(poster.getAttribute('src')).toBe('assets/shared/cel_0.webp');
+    expect(poster.getAttribute('src')).toBe('assets/shared/koji-glitch/cel_00.webp');
+    expect(poster.width).toBe(1024);
+    expect(poster.height).toBe(1536);
     expect(animationFrames.every((frame) => !frame.hasAttribute('src'))).toBe(true);
     expect(animationFrames.map((frame) => frame.dataset['frameSrc'])).toEqual(
-      [7, 8, 5, 9, 10, 6, 11, 4, 14, 2, 12, 13, 3].map((frame) => `assets/shared/cel_${frame}.webp`)
+      Array.from({ length: 14 }, (_, index) =>
+        `assets/shared/koji-glitch/cel_${String(index + 1).padStart(2, '0')}.webp`
+      )
     );
   });
 
-  it('runs the 26-step character loop at eight frames per second', async () => {
+  it('plays the 17 exposures at their authored times with exactly one visible frame', async () => {
     vi.stubGlobal('matchMedia', undefined);
     const { fixture } = await setup();
     const hero = (fixture.nativeElement as HTMLElement).querySelector('section.hero')!;
@@ -96,12 +100,21 @@ describe('HeroComponent', () => {
 
     fixture.componentInstance.ngAfterViewInit();
 
-    await vi.waitFor(() => expect(animate).toHaveBeenCalledTimes(14));
+    await vi.waitFor(() => expect(animate).toHaveBeenCalledTimes(15));
     for (const [keyframes, options] of animate.mock.calls) {
-      expect(options.duration).toBe(3250);
+      expect(options.duration).toBe(6080);
       expect(options.iterations).toBe(Infinity);
-      expect(keyframes).toHaveLength(27);
-      expect(keyframes[1].offset).toBeCloseTo(125 / 3250);
+      expect(keyframes).toHaveLength(18);
+      expect(keyframes.map(({ offset }) => Math.round(offset! * 6080))).toEqual([
+        0, 1500, 1583, 1666, 1749, 1832, 1915, 1998, 3648, 3748, 4198, 4298,
+        4698, 4781, 4864, 4947, 5030, 6080
+      ]);
     }
+    const visibleByExposure = Array.from({ length: 18 }, (_, exposure) =>
+      animate.mock.calls.flatMap(([keyframes], index) => keyframes[exposure]['opacity'] === 1 ? [index] : [])
+    );
+    expect(visibleByExposure).toEqual(
+      [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 7, 11, 12, 13, 14, 0, 0].map((cel) => [cel])
+    );
   });
 });
