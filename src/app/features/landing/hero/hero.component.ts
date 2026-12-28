@@ -11,7 +11,7 @@ import { IMAGE_LOADER, ImageLoaderConfig, NgOptimizedImage } from '@angular/comm
 import { GsapAnimationService } from '../../../core/services/gsap-animation.service';
 import { SectionNavigationService } from '../../../core/services/section-navigation.service';
 
-const CHARACTER_FRAME_ORDER = [0, 5, 6, 4, 2, 3];
+const CHARACTER_FRAME_ORDER = [0, 7, 8, 5, 9, 10, 6, 11, 4, 14, 2, 12, 13, 3];
 const CHARACTER_FRAME_MS = 250;
 
 function heroResponsiveImageLoader(config: ImageLoaderConfig): string {
@@ -76,28 +76,24 @@ export class HeroComponent implements AfterViewInit, OnDestroy {
     const doc = hero.ownerDocument;
     const window = doc.defaultView;
     const background = hero.querySelector<HTMLImageElement>('.hero__artwork-image--bg');
-    const control = hero.querySelector<HTMLButtonElement>('.hero__motion-control');
     const frames = [...hero.querySelectorAll<HTMLImageElement>('.hero__character-frame')];
 
-    if (!background || !control || !window?.matchMedia || !frames[0]?.animate) return;
+    if (!background || !window?.matchMedia || !frames[0]?.animate) return;
 
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
     const animations: Animation[] = [];
     let inViewport = !window.IntersectionObserver;
     let backgroundLoaded = background.complete;
     let startedLoading = false;
-    let userPaused = false;
     let destroyed = false;
 
     const updatePlayback = () => {
-      control.hidden = motion.matches || animations.length === 0;
-
       if (motion.matches) {
         animations.forEach((animation) => animation.cancel());
         return;
       }
 
-      const playing = inViewport && !doc.hidden && !userPaused;
+      const playing = inViewport && !doc.hidden;
       for (const animation of animations) {
         if (playing && animation.playState !== 'running') animation.play();
         if (!playing && animation.playState === 'running') animation.pause();
@@ -144,11 +140,6 @@ export class HeroComponent implements AfterViewInit, OnDestroy {
       backgroundLoaded = true;
       void loadFrames();
     };
-    const togglePause = () => {
-      userPaused = !userPaused;
-      control.textContent = userPaused ? 'Reanudar animación' : 'Pausar animación';
-      updatePlayback();
-    };
     const observer = window.IntersectionObserver
       ? new window.IntersectionObserver(([entry]) => {
           inViewport = entry.isIntersecting;
@@ -160,7 +151,6 @@ export class HeroComponent implements AfterViewInit, OnDestroy {
     background.addEventListener('load', onBackgroundLoad, { once: true });
     motion.addEventListener('change', sync);
     doc.addEventListener('visibilitychange', sync);
-    control.addEventListener('click', togglePause);
     sync();
 
     return () => {
@@ -169,7 +159,6 @@ export class HeroComponent implements AfterViewInit, OnDestroy {
       background.removeEventListener('load', onBackgroundLoad);
       motion.removeEventListener('change', sync);
       doc.removeEventListener('visibilitychange', sync);
-      control.removeEventListener('click', togglePause);
       animations.forEach((animation) => animation.cancel());
     };
   }

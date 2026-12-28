@@ -79,24 +79,6 @@
   opacity: 1;
 }
 
-.hero__motion-control {
-  position: absolute;
-  z-index: 11;
-  inset: auto 1rem 1rem auto;
-  min-height: 2.75rem;
-  padding: 0.35rem 0.75rem;
-  border: 1px solid white;
-  background: #1a1a1a;
-  color: white;
-  cursor: pointer;
-  font-size: 0.8rem;
-}
-
-.hero__motion-control:focus-visible {
-  outline: 2px solid white;
-  outline-offset: 2px;
-}
-
 /* Left and bottom gradient overlay to blend seamlessly */
 .hero__artwork-overlay {
   @apply absolute inset-0 z-1;
@@ -336,10 +318,6 @@
     .hero__character {
       transform: scale(2.65);
     }
-  }
-
-  .hero__motion-control {
-    inset: 0.75rem auto auto 0.75rem;
   }
 
   .hero__artwork--bg {

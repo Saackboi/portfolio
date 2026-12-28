@@ -62,15 +62,16 @@ describe('HeroComponent', () => {
     const hero = el.querySelector('section.hero') as HTMLElement | null;
     const intro = el.querySelector('.hero__intro') as HTMLElement | null;
     const frames = [...el.querySelectorAll<HTMLImageElement>('.hero__character-frame')];
-    const pauseButton = el.querySelector<HTMLButtonElement>('.hero__motion-control');
 
     expect(hero).toBeTruthy();
     expect(intro).toBeTruthy();
     expect(getComputedStyle(hero!).display).not.toBe('none');
     expect(getComputedStyle(intro!).opacity).not.toBe('0');
-    expect(frames.map((frame) => frame.getAttribute('src'))).toEqual([
-      'assets/shared/cel_0.webp', null, null, null, null, null
-    ]);
-    expect(pauseButton?.hidden).toBe(true);
+    const [poster, ...animationFrames] = frames;
+    expect(poster.getAttribute('src')).toBe('assets/shared/cel_0.webp');
+    expect(animationFrames.every((frame) => !frame.hasAttribute('src'))).toBe(true);
+    expect(animationFrames.map((frame) => frame.dataset['frameSrc'])).toEqual(
+      [7, 8, 5, 9, 10, 6, 11, 4, 14, 2, 12, 13, 3].map((frame) => `assets/shared/cel_${frame}.webp`)
+    );
   });
 });
