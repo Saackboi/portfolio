@@ -33,10 +33,29 @@
 }
 
 .profile-card__image {
+  position: absolute;
+  inset: 0;
   display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
+}
+
+.profile-card__image--alternate { visibility: hidden; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .profile-card__portrait--glitch .profile-card__image--avatar { visibility: hidden; }
+  .profile-card__portrait--glitch .profile-card__image--alternate {
+    visibility: visible;
+    animation: profile-card-glitch 332ms steps(1, end);
+  }
+
+  @keyframes profile-card-glitch {
+    0% { filter: drop-shadow(3px 0 var(--color-primary)); clip-path: inset(0 0 2%); }
+    25% { filter: drop-shadow(-3px 0 var(--color-secondary)); clip-path: inset(2% 0 0); }
+    50% { filter: saturate(1.35); }
+    75% { filter: none; }
+  }
 }
 
 .profile-card__identity {
@@ -88,22 +107,12 @@
 }
 
 .profile-card__contact {
-  display: inline-flex;
-  align-items: center;
   gap: .35rem;
-  min-height: 44px;
   padding-inline: .6rem;
-  border: 2px solid var(--color-dark);
-  box-shadow: 3px 3px 0 var(--color-primary);
-  background: var(--color-secondary);
-  color: var(--color-dark);
-  cursor: pointer;
-  font: 400 .9rem / 1 var(--font-display);
+  font-size: .9rem;
 }
 
-.profile-card__contact .material-symbols-outlined { font-size: 1.1rem; }
-.profile-card__contact:active { box-shadow: none; }
-.profile-card__contact:focus-visible { outline: 2px solid var(--frame); outline-offset: 3px; }
+.profile-card__contact .contact-control__icon { font-size: 1.1rem; }
 
 .profile-card__holo {
   position: absolute;
@@ -127,10 +136,6 @@
     from { opacity: .8; transform: translateY(9px); }
     to { opacity: 1; transform: translateY(0); }
   }
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .profile-card__contact:hover { box-shadow: 5px 5px 0 var(--color-primary); }
 }
 
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {

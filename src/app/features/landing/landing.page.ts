@@ -42,7 +42,7 @@ import { ProjectDetailModalComponent } from './projects/project-detail-modal/pro
     ProjectDetailModalComponent
   ],
   templateUrl: './landing.page.html',
-  styleUrl: './landing.page.css'
+  styleUrls: ['./contact-control.css', './landing.page.css']
 })
 export class LandingPage implements OnInit {
   private readonly seo = inject(SeoService);

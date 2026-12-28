@@ -25,19 +25,7 @@
 
 /* Floating Action Button for Contact (Integrated Arcade Tactical Style) */
 .contact-fab {
-  @apply fixed bottom-5 right-5 sm:bottom-6 sm:right-6 z-40 flex items-center gap-2.5 bg-black text-white dark:bg-black dark:text-white font-bold px-4 py-2.5 sm:px-5 sm:py-3 border-2 sm:border-3 border-black dark:border-primary transition-[transform,background-color,color,box-shadow] cursor-pointer select-none;
-  font-family: var(--font-display);
-  box-shadow: 4px 4px 0px 0px rgba(230, 57, 70, 1);
-}
-
-:host-context(.dark) .contact-fab {
-  box-shadow: 4px 4px 0px 0px rgba(230, 57, 70, 1), 0 0 12px rgba(230, 57, 70, 0.35);
-}
-
-.contact-fab:hover {
-  @apply bg-zinc-900;
-  transform: translateY(-2px) scale(1.04);
-  box-shadow: 6px 6px 0px 0px rgba(230, 57, 70, 1), 0 0 20px rgba(230, 57, 70, 0.6);
+  @apply fixed bottom-5 right-5 sm:bottom-6 sm:right-6 z-40 gap-2.5 px-4 py-2.5 sm:px-5 sm:py-3 sm:border-3;
 }
 
 .contact-fab__status-dot {
@@ -51,8 +39,8 @@
   @apply text-sm sm:text-base tracking-wider uppercase inline-block;
 }
 
-.contact-fab__icon {
-  @apply text-lg sm:text-xl text-primary font-bold;
+.contact-fab .contact-control__icon {
+  @apply text-lg sm:text-xl font-bold;
 }
 
 /* Contact Modal Overlay */

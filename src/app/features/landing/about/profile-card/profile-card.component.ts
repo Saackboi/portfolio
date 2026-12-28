@@ -1,23 +1,34 @@
 import {
-  ChangeDetectionStrategy, Component, ElementRef, Injector, afterNextRender, effect, inject, signal, viewChild
+  ChangeDetectionStrategy, Component, DestroyRef, ElementRef, Injector, afterNextRender, effect, inject, signal, viewChild
 } from '@angular/core';
 
 import { SectionNavigationService } from '../../../../core/services/section-navigation.service';
+import { HERO_CHARACTER_TIMELINE } from '../../hero/hero-character.timeline';
+
+const { durationMs: glitchCycle, exposures } = HERO_CHARACTER_TIMELINE;
+// Use the final burst of four 83ms exposures from the hero timeline.
+const glitchStart = exposures[12].startMs;
+const glitchWindow = exposures[16].startMs - glitchStart;
 
 @Component({
   selector: 'app-profile-card',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './profile-card.component.html',
-  styleUrl: './profile-card.component.css'
+  styleUrls: ['../../contact-control.css', './profile-card.component.css']
 })
 export class ProfileCardComponent {
   private readonly navigation = inject(SectionNavigationService);
   private readonly injector = inject(Injector);
+  private readonly destroyRef = inject(DestroyRef);
   private readonly contactButton = viewChild.required<ElementRef<HTMLButtonElement>>('contactButton');
+  private readonly avatar = viewChild.required<ElementRef<HTMLImageElement>>('avatar');
+  private readonly alternate = viewChild.required<ElementRef<HTMLImageElement>>('alternate');
   private readonly restoreFocus = signal(false);
+  protected readonly glitchActive = signal(false);
 
   constructor() {
+    afterNextRender(() => this.setupGlitch());
     effect(() => {
       if (!this.restoreFocus() || this.navigation.isContactOpen()) return;
       this.restoreFocus.set(false);
@@ -26,6 +37,58 @@ export class ProfileCardComponent {
         const document = button.ownerDocument;
         if (document.activeElement === document.body) button.focus({ preventScroll: true });
       }, { injector: this.injector });
+    });
+  }
+
+  private setupGlitch(): void {
+    const avatar = this.avatar().nativeElement;
+    const alternate = this.alternate().nativeElement;
+    const document = avatar.ownerDocument;
+    const window = document.defaultView;
+    if (!window?.matchMedia) return;
+
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let visible = !window.IntersectionObserver;
+    let ready = false;
+    let timer: number | undefined;
+    const stop = () => {
+      window.clearTimeout(timer);
+      timer = undefined;
+      this.glitchActive.set(false);
+    };
+    const start = (delay: number) => {
+      timer = window.setTimeout(() => {
+        this.glitchActive.set(true);
+        timer = window.setTimeout(() => {
+          this.glitchActive.set(false);
+          start(glitchCycle - glitchWindow);
+        }, glitchWindow);
+      }, delay);
+    };
+    const sync = () => {
+      if (!ready || !visible || document.hidden || motion.matches) stop();
+      else if (timer === undefined) start(glitchStart);
+    };
+    const observer = window.IntersectionObserver
+      ? new window.IntersectionObserver(([entry]) => {
+          visible = entry.intersectionRatio >= 0.25;
+          sync();
+        }, { threshold: 0.25 })
+      : undefined;
+
+    observer?.observe(avatar.parentElement!);
+    document.addEventListener('visibilitychange', sync);
+    motion.addEventListener('change', sync);
+    void Promise.all([avatar.decode(), alternate.decode()]).then(() => {
+      if (this.destroyRef.destroyed) return;
+      ready = true;
+      sync();
+    }, () => undefined);
+    this.destroyRef.onDestroy(() => {
+      stop();
+      observer?.disconnect();
+      document.removeEventListener('visibilitychange', sync);
+      motion.removeEventListener('change', sync);
     });
   }
 

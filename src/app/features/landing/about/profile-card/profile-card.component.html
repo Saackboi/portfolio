@@ -1,9 +1,13 @@
 <article class="profile-card" aria-labelledby="profile-card-name"
   (pointermove)="tilt($event)" (pointerleave)="resetTilt($event)" (pointercancel)="resetTilt($event)">
   <div class="profile-card__face">
-    <div class="profile-card__portrait">
-      <img src="assets/shared/koji_avatar.png" width="4096" height="4096"
-        alt="" decoding="async" class="profile-card__image">
+    <div class="profile-card__portrait" [class.profile-card__portrait--glitch]="glitchActive()">
+      <img #avatar src="assets/shared/koji_avatar.png" width="4096" height="4096"
+        alt="Retrato ilustrado de Kevin Sánchez" [attr.aria-hidden]="glitchActive() ? 'true' : null"
+        decoding="async" class="profile-card__image profile-card__image--avatar">
+      <img #alternate src="assets/shared/nav-logo.webp" width="128" height="171"
+        alt="Logo de Koji" [attr.aria-hidden]="glitchActive() ? null : 'true'"
+        decoding="async" fetchpriority="low" class="profile-card__image profile-card__image--alternate">
       <div class="profile-card__holo" aria-hidden="true"></div>
       <div class="profile-card__identity">
         <h3 id="profile-card-name">Kevin Sánchez</h3>
@@ -15,9 +19,9 @@
         <strong>@Saackboi</strong>
         <span class="profile-card__status">SYS_ONLINE</span>
       </div>
-      <button #contactButton class="profile-card__contact" type="button" (click)="openContact()">
-        <span aria-hidden="true" class="material-symbols-outlined">mail</span>
+      <button #contactButton class="contact-control profile-card__contact" type="button" (click)="openContact()">
         Contacto
+        <span aria-hidden="true" class="material-symbols-outlined contact-control__icon">mail</span>
       </button>
     </footer>
   </div>
