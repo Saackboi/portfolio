@@ -1,10 +1,11 @@
 ﻿import { isPlatformBrowser } from '@angular/common';
 import {
-  afterNextRender, ChangeDetectionStrategy, Component, effect, ElementRef, inject,
+  afterNextRender, ChangeDetectionStrategy, Component, computed, DestroyRef, effect, ElementRef, inject,
   Injector, input, numberAttribute, output, PLATFORM_ID, signal, viewChild
 } from '@angular/core';
 import { mountThreeScene } from '../../../shared/three/three-scene-host';
 import type { GiftBoxScene, GiftPhase } from './gift-box-scene';
+import { loadPostcardImage } from './gift-postcard-image';
 import { GiftPostcardComponent } from './gift-postcard.component';
 import type { GiftTheme } from './gift-scene';
 
@@ -14,7 +15,7 @@ import type { GiftTheme } from './gift-scene';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [GiftPostcardComponent],
   host: {
-    '[class.gift-widget--focusing]': 'phase() === "opening"',
+    '[class.gift-widget--focusing]': 'showFocusStage()',
     '(document:keydown)': 'onFocusKey($event)'
   },
   templateUrl: './gift-box.component.html',
@@ -34,6 +35,10 @@ export class GiftBoxComponent {
 
   protected readonly ready = signal(false);
   protected readonly phase = signal<GiftPhase>('closed');
+  protected readonly postcard = signal<HTMLImageElement | null>(null);
+  protected readonly announcement = signal('');
+  protected readonly showFocusStage = computed(() => this.phase() === 'opening' ||
+    (this.phase() === 'open' && !this.postcard()));
   private readonly browserReady = signal(false);
   private readonly sceneEnabled = signal(true);
   private readonly sceneHost = viewChild.required<ElementRef<HTMLDivElement>>('sceneHost');
@@ -44,9 +49,12 @@ export class GiftBoxComponent {
   private mounted?: ReturnType<typeof mountThreeScene<GiftBoxScene>>;
   private openRequested = false;
   private sceneFailed = false;
+  private imageRequest?: Promise<HTMLImageElement>;
+  private imageFailed = false;
 
   constructor() {
     if (!isPlatformBrowser(inject(PLATFORM_ID))) return;
+    inject(DestroyRef).onDestroy(() => { this.imageRequest = undefined; });
     afterNextRender(() => this.browserReady.set(true));
 
     effect(onCleanup => {
@@ -101,7 +109,7 @@ export class GiftBoxComponent {
   }
 
   protected onFocusKey(event: KeyboardEvent): void {
-    if (this.phase() !== 'opening') return;
+    if (!this.showFocusStage()) return;
     if (event.key === 'Escape') this.reset();
     else if (event.key !== 'Tab') return;
     event.preventDefault();
@@ -130,23 +138,55 @@ export class GiftBoxComponent {
     if (this.phase() === 'opening' || this.openRequested) this.setPhase('open');
   }
 
+  private preloadPostcard(): void {
+    if (this.imageRequest) return;
+    this.announcement.set('');
+    const request = loadPostcardImage(this.anchor.nativeElement.ownerDocument, this.postcardSrc(), this.postcardAlt());
+    this.imageRequest = request;
+    void request.then(image => {
+      if (this.imageRequest !== request) return;
+      this.postcard.set(image);
+      if (this.phase() === 'open') this.focusing.emit(false);
+    }).catch(() => {
+      if (this.imageRequest !== request) return;
+      this.imageFailed = true;
+      if (this.phase() === 'open') this.announceImageFailure();
+    });
+  }
+
+  private announceImageFailure(): void {
+    this.announcement.set('La postal no se pudo cargar. Puedes volver a abrir el regalo para intentarlo de nuevo.');
+    this.reset();
+  }
+
   private setPhase(phase: GiftPhase): void {
     this.openRequested = false;
     this.phase.set(phase);
-    const focusing = phase === 'opening';
-    this.sceneHost().nativeElement.classList.toggle('gift-scene--focused', focusing);
-    this.focusing.emit(focusing);
+    this.sceneHost().nativeElement.classList.toggle('gift-scene--focused', phase === 'opening');
+    this.focusing.emit(this.showFocusStage());
+
+    if (phase === 'closed') {
+      this.imageRequest = undefined;
+      this.imageFailed = false;
+      this.postcard.set(null);
+    } else {
+      this.preloadPostcard();
+    }
 
     if (phase === 'open') {
       this.releaseScene();
       this.ready.set(false);
       this.sceneEnabled.set(false);
-      return;
+      if (this.imageFailed) {
+        this.announceImageFailure();
+        return;
+      }
+    } else {
+      this.sceneEnabled.set(true);
+      this.mounted?.measure();
     }
 
-    this.sceneEnabled.set(true);
-    this.mounted?.measure();
-    if (focusing) {
+    if (this.showFocusStage()) {
       afterNextRender(() => this.focusStage()?.nativeElement.focus({ preventScroll: true }), {
         injector: this.injector
       });

@@ -5,7 +5,7 @@ import {
 } from 'three';
 import { createThreeResources, createTransparentRenderer, disposeRenderer, resizeRenderer } from '../three-renderer';
 import type { ThreeScene, ThreeViewport } from '../three-scene-host';
-import { clamp, createPaperMesh, samplePaperFold } from './paper-path';
+import { createPaperMesh, samplePaperFold } from './paper-path';
 
 export interface PaperPoint {
   x: number;
@@ -147,11 +147,9 @@ export function createPaperScene(
           geometry.computeVertexNormals();
           previousFold = amount;
         }
-        const movingGrip = held && pointer && !reducedMotion ? pointer : undefined;
-        const limitX = Math.max(0, width / 2 - scale / 4);
-        const limitY = Math.max(0, height / 2 - image.clientHeight / 4);
-        const targetX = movingGrip ? clamp(movingGrip.x - positions[grip] * scale, -limitX, limitX) : 0;
-        const targetY = movingGrip ? clamp(movingGrip.y - positions[grip + 1] * scale, -limitY, limitY) : 0;
+        const movingGrip = held ? pointer : undefined;
+        const targetX = movingGrip ? movingGrip.x - positions[grip] * scale : 0;
+        const targetY = movingGrip ? movingGrip.y - positions[grip + 1] * scale : 0;
         const x = moveX(targetX, delta, 0.42, jump || !!movingGrip);
         const y = moveY(targetY, delta, 0.42, jump || !!movingGrip);
         sheet.position.set(x, y, 0);

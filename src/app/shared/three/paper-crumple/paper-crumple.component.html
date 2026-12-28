@@ -1,14 +1,15 @@
-<div class="paper-stage" [attr.data-status]="status()" [attr.data-deformed]="active()">
-  <div class="paper-sheet">
-    <img #image class="paper-image" [class.paper-image--hidden]="active()" [src]="src()" [alt]="alt()"
-      [attr.width]="width()" [attr.height]="height()" draggable="false" />
-    @if (status() === 'ready') {
-      <button #control class="paper-hold" type="button" [attr.aria-pressed]="held()"
-        [attr.aria-label]="alt() + '. Arrastra o mantén pulsado Espacio o Enter para arrugarla. Suelta para restaurarla.'"
-        (pointerdown)="pointerDown($event)" (pointermove)="pointerMove($event)" (pointerup)="pointerFinish($event)"
-        (pointercancel)="pointerFinish($event, true)" (lostpointercapture)="pointerFinish($event, true)"
-        (keydown)="keyDown($event)" (keyup)="keyUp($event)" (blur)="release(true)"></button>
-    }
+﻿<div class="paper-stage" [attr.data-status]="status()" [attr.data-deformed]="active()">
+  <div #sheet class="paper-sheet" [class.paper-sheet--held]="held()"
+    [style.aspect-ratio]="image().naturalWidth + '/' + image().naturalHeight"
+    [style.transform]="'translate(' + staticOffset().x + 'px, ' + staticOffset().y + 'px)'">
+    <div #imageSlot class="paper-print" [class.paper-print--hidden]="active()"></div>
+    <button #control class="paper-hold" type="button" [attr.aria-pressed]="held()"
+      [attr.aria-label]="image().alt + (status() === 'ready'
+        ? '. Arrastra o mantén Espacio o Enter para arrugar. Suelta dentro para restaurar.'
+        : '. Arrastra el papel.') + ' Suelta junto a un borde o pulsa Escape para cerrar.'"
+      (pointerdown)="pointerDown($event)" (pointermove)="pointerMove($event)" (pointerup)="pointerFinish($event)"
+      (pointercancel)="pointerFinish($event, true)" (lostpointercapture)="pointerFinish($event, true)"
+      (keydown)="keyDown($event)" (keyup)="keyUp($event)" (blur)="release(true)"></button>
   </div>
   <div #viewport class="paper-canvas" aria-hidden="true" [class.paper-canvas--visible]="active()"></div>
   <span class="sr-only" role="status">

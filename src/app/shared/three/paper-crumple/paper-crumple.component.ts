@@ -1,12 +1,13 @@
-import { isPlatformBrowser } from '@angular/common';
+﻿import { isPlatformBrowser } from '@angular/common';
 import {
   afterNextRender, ChangeDetectionStrategy, Component, effect, ElementRef, inject, Injector,
   input, output, PLATFORM_ID, signal, viewChild
 } from '@angular/core';
 import { mountThreeScene } from '../three-scene-host';
+import { shouldDismissPaperDrop } from './paper-drop';
 import type { PaperPoint, PaperScene } from './paper-scene';
 
-type Hold = { pointer: number } | { key: string };
+type Hold = { pointer: number; start: PaperPoint; scene?: PaperScene } | { key: string; scene: PaperScene };
 
 @Component({
   selector: 'app-paper-crumple',
@@ -20,36 +21,33 @@ type Hold = { pointer: number } | { key: string };
   }
 })
 export class PaperCrumpleComponent {
-  readonly src = input.required<string>();
-  readonly alt = input.required<string>();
-  readonly width = input<number>();
-  readonly height = input<number>();
-  readonly unavailable = output<boolean>();
+  readonly image = input.required<HTMLImageElement>();
+  readonly closing = input(false);
+  readonly discarded = output<void>();
 
   protected readonly status = signal<'loading' | 'ready' | 'fallback'>('loading');
   protected readonly held = signal(false);
   protected readonly active = signal(false);
-  private readonly browserReady = signal(false);
-  private readonly image = viewChild.required<ElementRef<HTMLImageElement>>('image');
+  protected readonly staticOffset = signal<PaperPoint>({ x: 0, y: 0 });
+  private readonly imageSlot = viewChild.required<ElementRef<HTMLDivElement>>('imageSlot');
+  private readonly sheet = viewChild.required<ElementRef<HTMLDivElement>>('sheet');
   private readonly viewport = viewChild.required<ElementRef<HTMLDivElement>>('viewport');
-  private readonly control = viewChild<ElementRef<HTMLButtonElement>>('control');
+  private readonly control = viewChild.required<ElementRef<HTMLButtonElement>>('control');
   private readonly injector = inject(Injector);
   private mounted?: ReturnType<typeof mountThreeScene<PaperScene>>;
   private hold?: Hold;
 
   constructor() {
     if (!isPlatformBrowser(inject(PLATFORM_ID))) return;
-    afterNextRender(() => this.browserReady.set(true));
     effect(onCleanup => {
-      if (!this.browserReady()) return;
-      this.src();
+      const image = this.image();
       this.status.set('loading');
       let cancelled = false;
       const render = afterNextRender(() => {
-        const image = this.image().nativeElement;
-        void image.decode().then(async () => {
-          if (cancelled) return;
-          const { createPaperScene } = await import('./paper-scene');
+        image.classList.add('paper-image');
+        image.style.cssText = 'display:block;width:100%;height:100%;pointer-events:none;user-select:none';
+        this.imageSlot().nativeElement.append(image);
+        void import('./paper-scene').then(({ createPaperScene }) => {
           if (cancelled) return;
           this.mounted = mountThreeScene(
             this.viewport().nativeElement,
@@ -68,34 +66,55 @@ export class PaperCrumpleComponent {
         this.active.set(false);
         this.mounted?.dispose();
         this.mounted = undefined;
+        image.remove();
       });
     });
   }
 
+  focus(): void {
+    this.control().nativeElement.focus({ preventScroll: true });
+  }
+
   protected pointerDown(event: PointerEvent): void {
-    if (!this.mounted || this.hold || !event.isPrimary || event.button !== 0) return;
+    if (this.closing() || this.hold || !event.isPrimary || event.button !== 0) return;
     const control = event.currentTarget as HTMLButtonElement;
     event.preventDefault();
-    control.focus({ preventScroll: true });
+    this.focus();
     control.setPointerCapture(event.pointerId);
-    this.hold = { pointer: event.pointerId };
+    const scene = this.status() === 'ready' ? this.mounted?.scene : undefined;
+    this.hold = { pointer: event.pointerId, start: { x: event.clientX, y: event.clientY }, scene };
     this.held.set(true);
-    this.mounted.scene.hold(this.pointerLocation(event));
-    this.mounted.invalidate();
+    scene?.hold(this.pointerLocation(event));
+    this.mounted?.invalidate();
   }
 
   protected pointerMove(event: PointerEvent): void {
-    if (!this.pointerMatches(event) || !this.mounted) return;
-    this.mounted.scene.drag(this.pointerLocation(event));
-    this.mounted.invalidate();
+    const hold = this.hold;
+    if (!hold || !('pointer' in hold) || hold.pointer !== event.pointerId) return;
+    if (hold.scene) {
+      hold.scene.drag(this.pointerLocation(event));
+      this.mounted?.invalidate();
+    } else {
+      this.staticOffset.set({ x: event.clientX - hold.start.x, y: event.clientY - hold.start.y });
+    }
   }
 
-  protected pointerFinish(event: PointerEvent, immediate = false): void {
-    if (this.pointerMatches(event)) this.release(immediate);
+  protected pointerFinish(event: PointerEvent, cancelled = false): void {
+    const hold = this.hold;
+    if (!hold || !('pointer' in hold) || hold.pointer !== event.pointerId) return;
+    const viewport = this.viewport().nativeElement.getBoundingClientRect();
+    const { clientWidth: width, clientHeight: height } = this.sheet().nativeElement;
+    if (!cancelled && shouldDismissPaperDrop(hold.start, { x: event.clientX, y: event.clientY }, viewport, { width, height })) {
+      this.pointerMove(event);
+      this.endHold();
+      this.discarded.emit();
+      return;
+    }
+    this.release(cancelled);
   }
 
   protected keyDown(event: KeyboardEvent): void {
-    if (event.key === 'Escape' && (this.hold || this.active())) {
+    if (event.key === 'Escape' && !this.closing() && (this.hold || this.active())) {
       event.preventDefault();
       event.stopPropagation();
       this.release(true);
@@ -103,11 +122,12 @@ export class PaperCrumpleComponent {
     }
     if (event.key !== ' ' && event.key !== 'Enter') return;
     event.preventDefault();
-    if (!this.mounted || this.hold || event.repeat) return;
-    this.hold = { key: event.key };
+    const scene = this.status() === 'ready' ? this.mounted?.scene : undefined;
+    if (!scene || this.hold || event.repeat || this.closing()) return;
+    this.hold = { key: event.key, scene };
     this.held.set(true);
-    this.mounted.scene.hold();
-    this.mounted.invalidate();
+    scene.hold();
+    this.mounted?.invalidate();
   }
 
   protected keyUp(event: KeyboardEvent): void {
@@ -117,23 +137,27 @@ export class PaperCrumpleComponent {
   }
 
   protected release(immediate = false): void {
+    if (this.closing() && !this.hold) return;
     const hold = this.hold;
-    this.hold = undefined;
-    this.held.set(false);
-    const control = this.control()?.nativeElement;
-    if (hold && 'pointer' in hold && control?.hasPointerCapture(hold.pointer)) {
-      control.releasePointerCapture(hold.pointer);
+    this.endHold();
+    this.staticOffset.set({ x: 0, y: 0 });
+    if (hold?.scene === this.mounted?.scene || (!hold && !this.closing())) {
+      this.mounted?.scene.release(immediate);
+      this.mounted?.invalidate();
     }
-    this.mounted?.scene.release(immediate);
-    this.mounted?.invalidate();
   }
 
   protected onVisibility(): void {
     if (this.viewport().nativeElement.ownerDocument.hidden) this.release(true);
   }
 
-  private pointerMatches(event: PointerEvent): boolean {
-    return !!this.hold && 'pointer' in this.hold && this.hold.pointer === event.pointerId;
+  private endHold(): void {
+    const hold = this.hold;
+    this.hold = undefined;
+    this.held.set(false);
+    if (!hold || !('pointer' in hold)) return;
+    const control = this.control().nativeElement;
+    if (control.hasPointerCapture(hold.pointer)) control.releasePointerCapture(hold.pointer);
   }
 
   private pointerLocation(event: PointerEvent): PaperPoint {
@@ -143,11 +167,8 @@ export class PaperCrumpleComponent {
 
   private showFallback(): void {
     this.mounted = undefined;
-    const control = this.control()?.nativeElement;
-    const hadFocus = !!control && control.ownerDocument.activeElement === control;
     this.release(true);
     this.active.set(false);
     this.status.set('fallback');
-    this.unavailable.emit(hadFocus);
   }
 }

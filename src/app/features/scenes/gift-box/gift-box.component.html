@@ -1,4 +1,10 @@
 ﻿<div #sceneHost class="gift-scene" aria-hidden="true"></div>
+<span class="sr-only" role="status">{{ announcement() }}</span>
+
+@if (showFocusStage()) {
+  <div #focusStage class="gift-focus" role="dialog" aria-modal="true" aria-label="Abriendo el regalo"
+    tabindex="-1" (click)="reset()"></div>
+}
 
 @switch (phase()) {
   @case ('closed') {
@@ -9,12 +15,9 @@
       </button>
     }
   }
-  @case ('opening') {
-    <link rel="preload" as="image" [attr.href]="postcardSrc()" />
-    <div #focusStage class="gift-focus" role="dialog" aria-modal="true" aria-label="Abriendo el regalo"
-      tabindex="-1" (click)="reset()"></div>
-  }
   @case ('open') {
-    <app-gift-postcard [src]="postcardSrc()" [alt]="postcardAlt()" (dismissed)="reset()" />
+    @if (postcard(); as image) {
+      <app-gift-postcard [image]="image" (dismissed)="reset()" />
+    }
   }
 }

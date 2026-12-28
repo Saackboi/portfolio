@@ -30,6 +30,7 @@ La regla principal es mantener coherencia visual y de experiencia con la plantil
   - `emailJsTemplateId`
   - `emailJsPublicKey`
 - Si falta alguna variable o falla la conexion, los servicios degradan con fallback seguro sin romper la app.
+- La postal del regalo solo aparece después de decodificar el PNG. El fondo oscuro permanece hasta que se cierra. Se puede cerrar con Escape o soltando el papel fuera de la zona segura, cuyo margen por cada lado es el menor entre el 16 % de la dimensión de la ventana y el 20 % de la dimensión del papel en ese eje. El gesto debe desplazarse desde el punto de inicio al menos 24 px o el 8 % del lado corto del papel, lo que sea mayor. Cruzar el margen y volver a soltar dentro restaura la postal.
 
 ### 4.2 Base de datos y contenido (Firebase Firestore)
 - `PortfolioContentService` consume las colecciones `projects` y `techStack` desde Cloud Firestore mediante el SDK `firebase/firestore/lite`.

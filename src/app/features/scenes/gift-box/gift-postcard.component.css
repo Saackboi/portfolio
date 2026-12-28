@@ -1,53 +1,29 @@
-.postcard-dialog {
-  box-sizing: border-box;
+﻿.postcard-dialog {
+  position: fixed;
   inset: 0;
-  margin: auto;
-  width: min(48rem, calc(100% - 2rem), calc(150dvh - 7rem));
-  min-width: min(17rem, calc(100% - 2rem));
-  max-height: calc(100dvh - max(2rem, env(safe-area-inset-top) + env(safe-area-inset-bottom)));
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
   padding: 0;
-  border: 1px solid rgb(250 220 159 / 32%);
-  border-radius: 1rem;
-  overflow: auto;
-  overscroll-behavior: contain;
-  color: #f7eddb;
-  background: #201a24;
-  box-shadow: 0 24px 90px rgb(0 0 0 / 60%);
+  border: 0;
+  overflow: hidden;
+  background: transparent;
   pointer-events: auto;
 }
 
-.postcard-dialog::backdrop { background: var(--gift-backdrop, rgb(12 10 17 / 78%)); }
-
-.postcard-dialog[open] { animation: postcard-appear 220ms ease-out both; }
-
-.postcard-controls {
-  display: flex;
-  justify-content: flex-end;
-  padding: 0.5rem 0.5rem 0;
+.postcard-dialog::backdrop {
+  background: var(--gift-backdrop, rgb(12 10 17 / 78%));
 }
 
-.postcard-close {
-  display: grid;
-  place-items: center;
-  inline-size: 2.75rem;
-  block-size: 2.75rem;
-  padding: 0;
-  border: 1px solid rgb(250 220 159 / 32%);
-  border-radius: 50%;
-  color: inherit;
-  background: #302837;
-  font: 1.6rem / 1 system-ui, sans-serif;
-  cursor: pointer;
-}
+.postcard-dialog--closing { animation: postcard-exit 180ms ease-in both; }
+.postcard-dialog--closing::backdrop { animation: postcard-backdrop-exit 180ms ease-in both; }
 
-.postcard-close:hover { background: #3f3548; }
-.postcard-close:focus-visible { outline: 2px solid #f7df9e; outline-offset: 2px; }
-
-@keyframes postcard-appear {
-  from { opacity: 0; transform: translateY(8px); }
-  to { opacity: 1; transform: translateY(0); }
-}
+@keyframes postcard-exit { to { opacity: 0; } }
+@keyframes postcard-backdrop-exit { to { opacity: 0; } }
 
 @media (prefers-reduced-motion: reduce) {
-  .postcard-dialog[open] { animation: none; }
+  .postcard-dialog--closing,
+  .postcard-dialog--closing::backdrop { animation: none; }
 }

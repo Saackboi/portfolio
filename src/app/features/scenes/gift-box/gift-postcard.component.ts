@@ -1,4 +1,4 @@
-import { afterNextRender, ChangeDetectionStrategy, Component, ElementRef, input, output, viewChild } from '@angular/core';
+﻿import { afterNextRender, ChangeDetectionStrategy, Component, DestroyRef, ElementRef, inject, input, output, signal, viewChild } from '@angular/core';
 import { PaperCrumpleComponent } from '../../../shared/three/paper-crumple/paper-crumple.component';
 
 @Component({
@@ -10,24 +10,27 @@ import { PaperCrumpleComponent } from '../../../shared/three/paper-crumple/paper
   styleUrl: './gift-postcard.component.css'
 })
 export class GiftPostcardComponent {
-  readonly src = input.required<string>();
-  readonly alt = input.required<string>();
+  readonly image = input.required<HTMLImageElement>();
   readonly dismissed = output<void>();
 
+  protected readonly closing = signal(false);
   private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
-  private readonly closeButton = viewChild.required<ElementRef<HTMLButtonElement>>('closeButton');
-  private backdropPress = false;
+  private readonly paper = viewChild.required(PaperCrumpleComponent);
+  private exitTimeout?: number;
 
   constructor() {
     afterNextRender(() => {
       this.dialog().nativeElement.showModal();
-      this.focusClose();
+      this.paper().focus();
     });
+    inject(DestroyRef).onDestroy(() => window.clearTimeout(this.exitTimeout));
   }
 
   protected dismiss(): void {
-    this.dialog().nativeElement.close();
-    this.dismissed.emit();
+    if (this.closing()) return;
+    this.closing.set(true);
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) this.finish();
+    else this.exitTimeout = window.setTimeout(() => this.finish(), 300);
   }
 
   protected cancel(event: Event): void {
@@ -35,33 +38,21 @@ export class GiftPostcardComponent {
     this.dismiss();
   }
 
-  protected onBackdropPress(event: PointerEvent): void {
-    this.backdropPress = event.target === event.currentTarget;
-  }
-
-  protected onBackdropClick(event: MouseEvent): void {
-    if (this.backdropPress && event.target === event.currentTarget) this.dismiss();
-    this.backdropPress = false;
-  }
-
   protected onKeyDown(event: KeyboardEvent): void {
     if (event.key !== 'Tab') return;
-    const dialog = this.dialog().nativeElement;
-    const controls = dialog.querySelectorAll<HTMLButtonElement>('button:not([disabled])');
-    const first = controls[0];
-    const last = controls[controls.length - 1];
-    const current = dialog.ownerDocument.activeElement;
-    const next = event.shiftKey && current === first ? last : !event.shiftKey && current === last ? first : undefined;
-    if (!next) return;
     event.preventDefault();
-    next.focus();
+    this.paper().focus();
   }
 
-  protected restoreFocusAfterFallback(hadFocus: boolean): void {
-    if (hadFocus) this.focusClose();
+  protected onAnimationEnd(event: AnimationEvent): void {
+    if (event.animationName === 'postcard-exit') this.finish();
   }
 
-  private focusClose(): void {
-    this.closeButton().nativeElement.focus({ preventScroll: true });
+  private finish(): void {
+    window.clearTimeout(this.exitTimeout);
+    const dialog = this.dialog().nativeElement;
+    if (!dialog.open) return;
+    dialog.close();
+    this.dismissed.emit();
   }
 }
