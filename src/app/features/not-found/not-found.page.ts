@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, OnInit, afterNextRender, inject, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, OnInit, afterNextRender, inject, input, viewChild } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 
 import { SeoService } from '../../core/services/seo.service';
@@ -12,6 +12,13 @@ import { SeoService } from '../../core/services/seo.service';
   styleUrl: './not-found.page.css'
 })
 export class NotFoundPage implements OnInit {
+  readonly code = input('404');
+  readonly title = input('Page not found');
+  readonly message = input("This page doesn't exist or has moved.");
+  readonly homeLabel = input('Back to home');
+  readonly homeHref = input('/');
+  readonly theme = input<'dark' | 'light'>('dark');
+
   private readonly seo = inject(SeoService);
   private readonly route = inject(ActivatedRoute);
   private readonly destroyRef = inject(DestroyRef);

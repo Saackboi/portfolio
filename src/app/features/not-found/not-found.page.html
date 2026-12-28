@@ -1,20 +1,12 @@
-<section class="not-found" aria-labelledby="not-found-title">
-  <div class="not-found__art" aria-hidden="true">
-    <span class="not-found__code">404</span>
-  </div>
+<section class="not-found" [attr.data-theme]="theme()" aria-labelledby="not-found-title" lang="en">
+  <canvas class="not-found__canvas" aria-hidden="true"></canvas>
+  <span class="not-found__code" aria-hidden="true">{{ code() }}</span>
 
   <div class="not-found__body">
-    <h1 #heading id="not-found-title" tabindex="-1">
-      <span class="sr-only">Error 404. </span>Página no encontrada
-    </h1>
-    <p>La página que buscas no existe o cambió de dirección.</p>
+    <h1 #heading id="not-found-title" tabindex="-1">{{ title() }}</h1>
+    <p>{{ message() }}</p>
     <div class="not-found__actions">
-      <a class="not-found__link not-found__link--home" routerLink="/" fragment="inicio">
-        <span aria-hidden="true">←</span> Volver al inicio
-      </a>
-      <a class="not-found__link" routerLink="/" fragment="proyectos">
-        Ver proyectos <span aria-hidden="true">↗</span>
-      </a>
+      <a class="not-found__link" [routerLink]="homeHref()">{{ homeLabel() }}</a>
     </div>
   </div>
 </section>
