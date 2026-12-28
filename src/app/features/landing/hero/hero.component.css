@@ -298,25 +298,36 @@
   }
 
   .hero__character {
-    transform: scale(3.45);
+    --character-scale: 3.6;
+    --character-lift: clamp(18px, 5dvh, 48px);
+    --character-shift-x: -4%;
+    transform: translate(var(--character-shift-x), calc(-1 * var(--character-lift)))
+      scale(var(--character-scale));
     transform-origin: center bottom;
   }
 
   .hero__character-canvas {
-    --canvas-width: min(100cqw, 100cqh * 43 / 24);
+    /* Keep the 1342px-tall artwork below the top edge when parallax lifts it. */
+    --canvas-width: min(
+      100cqw,
+      (100cqh - var(--character-lift) - 56px) * 2752 / 1342 / var(--character-scale)
+    );
     --canvas-x: 50%;
     --canvas-y: 100%;
   }
 
   @media (max-height: 875px) {
     .hero__character {
-      transform: scale(3.05);
+      --character-scale: 3.25;
+      --character-shift-x: -2%;
     }
   }
 
   @media (max-height: 750px) {
     .hero__character {
-      transform: scale(2.65);
+      --character-scale: 2.85;
+      --character-lift: clamp(12px, 4dvh, 30px);
+      --character-shift-x: 0%;
     }
   }
 
