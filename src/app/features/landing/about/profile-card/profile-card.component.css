@@ -120,6 +120,7 @@
 
 .profile-card__footer {
   display: grid;
+  container-type: inline-size;
   grid-template-columns: minmax(0, 1fr);
   gap: .6rem;
   padding: .65rem .15rem .15rem;
@@ -151,7 +152,7 @@
 
 .profile-card__actions {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: .6rem;
 }
 
@@ -164,14 +165,16 @@
   scrollbar-width: thin;
   scrollbar-color: var(--frame) transparent;
   gap: .35rem;
-  padding: 2px 3px 4px 0;
+  padding: 0 3px 4px 0;
 }
 
 .profile-card__social {
-  flex: 0 0 2.375rem;
+  flex: 0 0 44px;
+  box-sizing: border-box;
+  inline-size: 44px;
+  block-size: 44px;
   display: grid;
   place-items: center;
-  min-height: 2.375rem;
   border: 2px solid var(--frame);
   color: var(--ink);
   box-shadow: 2px 2px 0 var(--shadow);
@@ -184,13 +187,14 @@
   .profile-card__social:hover { background: var(--color-secondary); color: var(--color-dark); }
 }
 
-.profile-card__contact { flex: none; gap: .4rem; padding: .4rem .65rem; }
+.profile-card__contact { flex: none; box-sizing: border-box; block-size: 44px; gap: .4rem; padding: 0 .65rem; }
 .profile-card__contact .contact-control__badge { font-size: .82rem; }
 .profile-card__contact .contact-control__icon { font-size: 1rem; }
 
-@media (max-width: 360px) {
-  .profile-card__actions { gap: .4rem; }
-  .profile-card__contact { padding-inline: .25rem; }
+@container (max-width: 300px) {
+  .profile-card__actions { gap: .35rem; margin-inline: -.35rem; }
+  .profile-card__socials { gap: .25rem; }
+  .profile-card__contact { gap: .25rem; padding-inline: .35rem; }
 }
 
 .profile-card__holo {
