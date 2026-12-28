@@ -13,3 +13,6 @@
   <!-- Feature routes render here. -->
   <router-outlet (activate)="onRouteActivate()" />
 </main>
+@if (showGiftBox) {
+  <app-gift-box class="gift-widget" />
+}

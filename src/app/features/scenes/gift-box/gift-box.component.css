@@ -1,0 +1,49 @@
+:host {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.gift-content {
+  display: grid;
+  place-items: center;
+}
+
+.gift-content--layered,
+.gift-scene {
+  position: absolute;
+  inset: 0;
+}
+
+.gift-content--concealed {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.gift-scene {
+  pointer-events: none;
+}
+
+.gift-trigger {
+  position: absolute;
+  z-index: 1;
+  top: 50%;
+  left: 50%;
+  width: min(var(--gift-hit-size), 54%);
+  height: min(var(--gift-hit-size), 54%);
+  transform: translate(-50%, -50%);
+  border: 0;
+  border-radius: 28%;
+  padding: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  pointer-events: auto;
+  touch-action: manipulation;
+}
+
+.gift-trigger:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 4px;
+}

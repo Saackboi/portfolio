@@ -4,8 +4,11 @@ import { ActivatedRoute, NavigationEnd, Router, RouterOutlet } from '@angular/ro
 import { filter } from 'rxjs';
 import { DOCUMENT, isPlatformBrowser } from '@angular/common';
 
+import { environment } from '../../../../environments/environment';
 import { isReducedMotion } from '../../animations/reduced-motion';
 import { PortfolioContentService } from '../../services/portfolio-content.service';
+import { GiftBoxComponent } from '../../../features/scenes/gift-box/gift-box.component';
+import { isGiftBoxVisible } from '../../../features/scenes/gift-box/gift-box-config';
 import { TopNavComponent } from '../top-nav/top-nav.component';
 
 export const INITIAL_SKETCH_MIN_DURATION_MS = 900;
@@ -13,8 +16,11 @@ export const INITIAL_SKETCH_MIN_DURATION_MS = 900;
 @Component({
   selector: 'app-shell',
   standalone: true,
-  imports: [RouterOutlet, TopNavComponent],
-  host: { '[class.motion-page-hidden]': 'isPageHidden()' },
+  imports: [RouterOutlet, TopNavComponent, GiftBoxComponent],
+  host: {
+    '[class.motion-page-hidden]': 'isPageHidden()',
+    '[class.gift-widget-enabled]': 'showGiftBox'
+  },
   templateUrl: './shell.component.html',
   styleUrl: './shell.component.css'
 })
@@ -35,6 +41,7 @@ export class ShellComponent implements OnInit {
 
   protected readonly isDetailRoute = signal(false);
   protected readonly isPageHidden = signal(false);
+  protected readonly showGiftBox = isGiftBoxVisible(environment);
 
   constructor() {
     if (isPlatformBrowser(this.platformId) && isReducedMotion()) {

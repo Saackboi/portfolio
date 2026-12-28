@@ -3,8 +3,27 @@
   display: block;
 }
 
-:host-context(html.no-js) main {
-  height: auto !important;
-  max-height: none !important;
-  overflow: visible !important;
+@media (max-width: 768px) {
+  :host(.gift-widget-enabled) {
+    --gift-widget-clearance: 1.5rem;
+  }
+}
+
+.gift-widget {
+  position: fixed;
+  z-index: 30;
+  inset-inline-start: max(0.25rem, env(safe-area-inset-left));
+  /* The box sits in the middle of a transparent canvas. Keep the visible box near the corner. */
+  inset-block-end: calc(env(safe-area-inset-bottom, 0px) - 2rem);
+  width: clamp(125px, 32vw, 136px);
+  height: auto;
+  aspect-ratio: 1;
+  pointer-events: none;
+}
+
+@media (min-width: 48rem) {
+  .gift-widget {
+    inset-block-end: calc(env(safe-area-inset-bottom, 0px) - 2.25rem);
+    width: clamp(180px, 16vw, 220px);
+  }
 }

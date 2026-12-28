@@ -311,6 +311,7 @@
     height: calc(100dvh - 4rem);
     max-height: calc(100dvh - 4rem);
     @apply w-full flex flex-col justify-end items-center pt-2 pb-4 px-3.5 relative overflow-hidden;
+    padding-block-end: calc(1rem + var(--gift-widget-clearance, 0px));
     touch-action: pan-x pan-y;
   }
 

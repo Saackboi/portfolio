@@ -1,0 +1,13 @@
+<div #content class="gift-content"
+  [class.gift-content--layered]="ready()"
+  [class.gift-content--concealed]="ready() && phase() !== 'open'"
+  [attr.aria-hidden]="ready() && phase() !== 'open' ? 'true' : null"
+  [inert]="ready() && phase() !== 'open'"
+  tabindex="-1">
+  <ng-content />
+</div>
+<div #sceneHost class="gift-scene" aria-hidden="true"></div>
+@if (ready() && phase() === 'closed' && openOnClick()) {
+  <button type="button" class="gift-trigger" [style.--gift-hit-size.px]="validSize() * 0.6"
+    [attr.aria-label]="label()" (click)="activate($event)"></button>
+}

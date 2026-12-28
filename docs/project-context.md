@@ -24,6 +24,7 @@ La regla principal es mantener coherencia visual y de experiencia con la plantil
 - Se gestiona a traves de `src/environments/environment.ts` (con plantilla `src/environments/environment.example.ts`).
 - Variables esperadas:
   - `production`
+  - `features.giftBox` (opcional). El regalo se muestra si el valor es `true` o si se omite. Usa `false` en la configuración de la próxima compilación para quitar el widget y evitar la carga de Three.js. La plantilla `src/environments/environment.example.ts` muestra este ajuste. El despliegue de GitHub Pages toma la configuración de `ENV_FILE` si está definido y usa la plantilla en los demás casos.
   - `firebase`: `{ apiKey, authDomain, projectId, storageBucket, messagingSenderId, appId, measurementId }`
   - `emailJsServiceId`
   - `emailJsTemplateId`
