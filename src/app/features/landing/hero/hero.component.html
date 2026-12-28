@@ -15,19 +15,21 @@
   <!-- Layer 2: Foreground character -->
   <div class="hero__artwork hero__artwork--body">
     <div class="hero__character" aria-hidden="true">
-      @for (frame of characterFrames; track frame) {
-        <img
-          class="hero__character-frame"
-          [class.hero__character-poster]="$first"
-          [attr.src]="$first ? frame : null"
-          [attr.data-frame-src]="$first ? null : frame"
-          width="1024"
-          height="1536"
-          alt=""
-          decoding="async"
-          fetchpriority="low"
-        />
-      }
+      <div class="hero__character-canvas">
+        @for (frame of characterFrames; track frame) {
+          <img
+            class="hero__character-frame"
+            [class.hero__character-poster]="$first"
+            [attr.src]="$first ? frame : null"
+            [attr.data-frame-src]="$first ? null : frame"
+            width="1024"
+            height="1536"
+            alt=""
+            decoding="async"
+            fetchpriority="low"
+          />
+        }
+      </div>
     </div>
     <div class="hero__error-glow">ERROR_04</div>
   </div>

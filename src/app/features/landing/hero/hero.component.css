@@ -44,18 +44,34 @@
 
 .hero__character {
   position: absolute;
-  inset: 5% 6% 3% 0;
+  inset: 0;
+  container-type: size;
+  transform: scale(1.15) translateZ(0);
   transform-origin: 85% 80%;
-  transform: scale(1.05);
+  backface-visibility: hidden;
+}
+
+/* Fit the original 2752 × 1536 transparent canvas before placing the portrait frames. */
+.hero__character-canvas {
+  --canvas-width: max(100cqw, 100cqh * 43 / 24);
+  --canvas-x: 100%;
+  --canvas-y: 0%;
+  position: absolute;
+  width: var(--canvas-width);
+  aspect-ratio: 43 / 24;
+  left: var(--canvas-x);
+  top: var(--canvas-y);
+  translate: calc(-1 * var(--canvas-x)) calc(-1 * var(--canvas-y));
+  overflow: hidden;
 }
 
 .hero__character-frame {
+  /* Register the torso and the visible vertical span in the original canvas. */
   position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  object-position: right bottom;
+  left: calc(944 / 2752 * 100%);
+  top: calc(194 / 1536 * 100%);
+  width: calc(1024 / 2752 * 1342 / 1520 * 100%);
+  height: auto;
   opacity: 0;
 }
 
@@ -246,8 +262,12 @@
   }
 
   .hero__character {
-    inset-inline-end: 0;
     transform: none;
+  }
+
+  .hero__character-canvas {
+    --canvas-x: 52%;
+    --canvas-y: 100%;
   }
 
   .hero__intro {
@@ -296,13 +316,26 @@
   }
 
   .hero__character {
-    inset: 0 0 16%;
+    transform: scale(3.45);
     transform-origin: center bottom;
-    transform: none;
   }
 
-  .hero__character-frame {
-    object-position: center bottom;
+  .hero__character-canvas {
+    --canvas-width: min(100cqw, 100cqh * 43 / 24);
+    --canvas-x: 50%;
+    --canvas-y: 100%;
+  }
+
+  @media (max-height: 875px) {
+    .hero__character {
+      transform: scale(3.05);
+    }
+  }
+
+  @media (max-height: 750px) {
+    .hero__character {
+      transform: scale(2.65);
+    }
   }
 
   .hero__motion-control {
