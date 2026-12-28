@@ -1,10 +1,10 @@
 import { afterEach, describe, it, expect, vi } from 'vitest';
-import { Component, signal } from '@angular/core';
+import { Component, PLATFORM_ID, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 
 import { PortfolioContentService } from '../../services/portfolio-content.service';
-import { ShellComponent } from './shell.component';
+import { INITIAL_SKETCH_MIN_DURATION_MS, ShellComponent } from './shell.component';
 
 @Component({ standalone: true, template: '<p>dummy</p>' })
 class DummyRouteComponent {}
@@ -53,6 +53,7 @@ describe('ShellComponent', () => {
     cmsLoading?: boolean;
     perfNow?: number;
     withInitialSketch?: boolean;
+    platform?: 'browser' | 'server';
   }) {
     mockReducedMotion(options?.reducedMotion ?? false);
     if (options?.perfNow !== undefined) {
@@ -78,6 +79,7 @@ describe('ShellComponent', () => {
           { path: '', component: DummyRouteComponent },
           { path: 'other', component: DummyRouteComponent }
         ]),
+        { provide: PLATFORM_ID, useValue: options?.platform ?? 'browser' },
         { provide: PortfolioContentService, useValue: mockPortfolioContent }
       ]
     }).compileComponents();
@@ -99,8 +101,9 @@ describe('ShellComponent', () => {
     expect(el.querySelector('main router-outlet')).toBeTruthy();
   });
 
-  it('hands off the static sketch on the first route render while CMS is still loading', async () => {
+  it('waits for the route render and the remaining navigation time, even while CMS is still loading', async () => {
     vi.useFakeTimers();
+    expect(INITIAL_SKETCH_MIN_DURATION_MS).toBe(900);
     const { fixture, router } = await setup({
       cmsLoading: true,
       reducedMotion: false,
@@ -114,6 +117,14 @@ describe('ShellComponent', () => {
     fixture.detectChanges();
     await fixture.whenStable();
 
+    vi.advanceTimersByTime(650);
+    expect(document.getElementById('initial-loading-sketch')).toBeTruthy();
+
+    // Another activation during the handoff must not restart the original timer.
+    await router.navigateByUrl('/other');
+    fixture.detectChanges();
+    await fixture.whenStable();
+    vi.advanceTimersByTime(50);
     expect(document.getElementById('initial-loading-sketch')).toBeNull();
   });
 
@@ -146,5 +157,19 @@ describe('ShellComponent', () => {
     });
 
     expect(document.getElementById('initial-loading-sketch')).toBeNull();
+  });
+
+  it('leaves the static sketch untouched during server route activation', async () => {
+    const { fixture, router } = await setup({
+      platform: 'server',
+      withInitialSketch: true,
+      perfNow: 1100
+    });
+
+    await router.navigateByUrl('/');
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    expect(document.getElementById('initial-loading-sketch')).toBeTruthy();
   });
 });
