@@ -21,6 +21,16 @@
       <div class="profile-card__account">
         <strong>@Saackboi</strong>
         <span class="profile-card__status">SYS_ONLINE</span>
+        <div class="profile-card__socials" role="group" aria-label="Redes sociales">
+          @for (social of socials(); track social.href) {
+            <a class="profile-card__social" [href]="social.href" target="_blank" rel="noopener noreferrer"
+              [attr.aria-label]="social.label">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">
+                <path [attr.d]="social.iconPath" />
+              </svg>
+            </a>
+          }
+        </div>
       </div>
       <button #contactButton class="contact-control profile-card__contact" type="button"
         (click)="openContact()" aria-label="CONTACTO">

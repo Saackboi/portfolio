@@ -121,15 +121,18 @@
 .profile-card__footer {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
   gap: .6rem;
   padding: .65rem .15rem .15rem;
 }
 
 .profile-card__account {
-  display: grid;
+  display: flex;
+  flex: 1 1 8rem;
+  flex-direction: column;
   gap: .2rem;
+  min-width: 0;
   font: 400 .92rem / 1.2 var(--font-body);
 }
 
@@ -148,6 +151,34 @@
   border: 1px solid var(--color-dark);
   background: var(--color-secondary);
 }
+
+.profile-card__socials {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .35rem;
+  margin-block-start: .35rem;
+}
+
+.profile-card__social {
+  flex: 0 0 2.375rem;
+  display: grid;
+  place-items: center;
+  min-height: 2.375rem;
+  border: 2px solid var(--frame);
+  color: var(--ink);
+  box-shadow: 2px 2px 0 var(--shadow);
+}
+
+.profile-card__social svg { width: 1.15rem; height: 1.15rem; }
+.profile-card__social:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+@media (hover: hover) and (pointer: fine) {
+  .profile-card__social:hover { background: var(--color-secondary); color: var(--color-dark); }
+}
+
+.profile-card__contact { gap: .4rem; padding: .4rem .65rem; }
+.profile-card__contact .contact-control__badge { font-size: .82rem; }
+.profile-card__contact .contact-control__icon { font-size: 1rem; }
 
 .profile-card__holo {
   position: absolute;
