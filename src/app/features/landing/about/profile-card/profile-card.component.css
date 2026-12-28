@@ -32,29 +32,72 @@
   background: var(--color-dark);
 }
 
+.profile-card__image-layers,
 .profile-card__image {
   position: absolute;
   inset: 0;
+}
+
+.profile-card__image {
   display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
 }
 
-.profile-card__image--alternate { visibility: hidden; }
+.profile-card__image--alternate { opacity: 0; }
 
 @media (prefers-reduced-motion: no-preference) {
-  .profile-card__portrait--glitch .profile-card__image--avatar { visibility: hidden; }
-  .profile-card__portrait--glitch .profile-card__image--alternate {
-    visibility: visible;
-    animation: profile-card-glitch 332ms steps(1, end);
+  .profile-card__portrait--glitch .profile-card__image--avatar {
+    animation: profile-glitch-source var(--glitch-duration) steps(1, end);
   }
 
-  @keyframes profile-card-glitch {
-    0% { filter: drop-shadow(3px 0 var(--color-primary)); clip-path: inset(0 0 2%); }
-    25% { filter: drop-shadow(-3px 0 var(--color-secondary)); clip-path: inset(2% 0 0); }
-    50% { filter: saturate(1.35); }
-    75% { filter: none; }
+  .profile-card__portrait--glitch .profile-card__image--alternate {
+    animation: profile-glitch-reveal var(--glitch-duration) steps(1, end),
+      profile-glitch-opacity var(--glitch-duration) linear;
+  }
+
+  .profile-card__portrait--glitch .profile-card__image-layers::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    mix-blend-mode: screen;
+    background: repeating-linear-gradient(180deg, transparent 0 16%,
+      var(--color-primary) 16% 17%, var(--color-secondary) 17% 18%, transparent 18% 26%);
+    animation: profile-glitch-bands var(--glitch-duration) steps(1, end);
+  }
+
+  /* Displace the outgoing portrait first. The full-size source stays underneath the reveal. */
+  @keyframes profile-glitch-source {
+    0%, 50%, 100% { translate: none; scale: 1; filter: none; }
+    8% { translate: 7px -2px; scale: 1.07; filter: saturate(1.45) contrast(1.13); }
+    25% { translate: -5px 2px; scale: 1.06; filter: saturate(1.3); }
+    38% { translate: 2px 0; scale: 1.04; filter: none; }
+  }
+
+  @keyframes profile-glitch-reveal {
+    0% { clip-path: inset(50% 0); }
+    17% {
+      clip-path: polygon(0 16%, 100% 16%, 100% 32%, 0 32%, 0 57%, 100% 57%, 100% 71%, 0 71%);
+      translate: -6px 0;
+    }
+    30% { clip-path: inset(9% 0 13%); translate: 4px 0; }
+    50%, 100% { clip-path: inset(0); translate: none; }
+  }
+
+  @keyframes profile-glitch-opacity {
+    0%, 17%, 100% { opacity: 0; }
+    32% { opacity: .68; }
+    50%, 70% { opacity: 1; }
+    84% { opacity: .62; }
+  }
+
+  @keyframes profile-glitch-bands {
+    0%, 50%, 100% { opacity: 0; }
+    8% { opacity: .48; translate: 0 -6%; }
+    25% { opacity: .34; translate: 0 4%; }
+    38% { opacity: .18; translate: 0 1%; }
   }
 }
 

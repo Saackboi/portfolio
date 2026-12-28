@@ -26,6 +26,8 @@ export class ProfileCardComponent {
   private readonly alternate = viewChild.required<ElementRef<HTMLImageElement>>('alternate');
   private readonly restoreFocus = signal(false);
   protected readonly glitchActive = signal(false);
+  protected readonly alternateVisible = signal(false);
+  protected readonly glitchDuration = `${glitchWindow}ms`;
 
   constructor() {
     afterNextRender(() => this.setupGlitch());
@@ -55,14 +57,21 @@ export class ProfileCardComponent {
       window.clearTimeout(timer);
       timer = undefined;
       this.glitchActive.set(false);
+      this.alternateVisible.set(false);
     };
     const start = (delay: number) => {
       timer = window.setTimeout(() => {
         this.glitchActive.set(true);
         timer = window.setTimeout(() => {
-          this.glitchActive.set(false);
-          start(glitchCycle - glitchWindow);
-        }, glitchWindow);
+          this.alternateVisible.set(true);
+          timer = window.setTimeout(() => {
+            this.alternateVisible.set(false);
+            timer = window.setTimeout(() => {
+              this.glitchActive.set(false);
+              start(glitchCycle - glitchWindow);
+            }, glitchWindow / 8);
+          }, glitchWindow * 3 / 8);
+        }, glitchWindow / 2);
       }, delay);
     };
     const sync = () => {
