@@ -1,6 +1,6 @@
 import { Component, DestroyRef, HostListener, Injector, OnInit, PLATFORM_ID, afterNextRender, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
+import { ActivatedRoute, NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { filter } from 'rxjs';
 import { DOCUMENT, isPlatformBrowser } from '@angular/common';
 
@@ -24,6 +24,7 @@ export class ShellComponent implements OnInit {
   private readonly platformId = inject(PLATFORM_ID);
   private readonly destroyRef = inject(DestroyRef);
   private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
   private readonly injector = inject(Injector);
   private readonly navigation = this.router.events.pipe(
     filter(event => event instanceof NavigationEnd),
@@ -49,10 +50,8 @@ export class ShellComponent implements OnInit {
 
   ngOnInit(): void {
     void this.portfolioContent.load(0);
-    this.isDetailRoute.set(this.router.url.startsWith('/projects/'));
-
-    this.navigation.subscribe(event => {
-      const isDetail = event.urlAfterRedirects.startsWith('/projects/');
+    this.navigation.subscribe(() => {
+      const isDetail = this.route.firstChild?.snapshot.routeConfig?.path === 'projects/:slug';
       this.isDetailRoute.set(isDetail);
       if (isDetail && isPlatformBrowser(this.platformId)) {
         this.document.defaultView?.scrollTo({ top: 0, left: 0, behavior: 'instant' });

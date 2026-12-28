@@ -14,6 +14,8 @@ import {
   viewChild
 } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { ActivatedRoute } from '@angular/router';
 import gsap from 'gsap';
 
 import { keepDialogFocus } from '../../core/animations/dialog-focus';
@@ -43,6 +45,8 @@ import { ProjectDetailModalComponent } from './projects/project-detail-modal/pro
 })
 export class LandingPage implements OnInit {
   private readonly seo = inject(SeoService);
+  private readonly route = inject(ActivatedRoute);
+  private readonly destroyRef = inject(DestroyRef);
   private readonly sectionNav = inject(SectionNavigationService);
   private readonly gsapAnimation = inject(GsapAnimationService);
   private readonly portfolioContent = inject(PortfolioContentService);
@@ -65,7 +69,7 @@ export class LandingPage implements OnInit {
   private finishSectionExit?: () => void;
 
   constructor() {
-    const destroy = inject(DestroyRef);
+    const destroy = this.destroyRef;
     destroy.onDestroy(() => {
       this.finishSectionExit?.();
       this.sectionEntries.forEach((finish) => finish(true));
@@ -192,6 +196,12 @@ export class LandingPage implements OnInit {
   }
 
   ngOnInit(): void {
+    let animateFragment = false;
+    this.route.fragment.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(fragment => {
+      this.sectionNav.syncFromFragment(fragment ?? 'inicio', animateFragment);
+      animateFragment = true;
+    });
+
     const title = 'Kevin Sánchez — Desarrollador Full-Stack | .NET & Angular';
     const description =
       'Desarrollador Full-Stack especializado en .NET y Angular. Construyo sistemas completos y escalables de inicio a fin, combinando arquitectura sólida, automatización y buenas prácticas de infraestructura.';

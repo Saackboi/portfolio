@@ -1,4 +1,5 @@
 import { Component, ElementRef, HostListener, inject, signal, viewChild } from '@angular/core';
+import { ActivatedRoute, Router } from '@angular/router';
 
 import { GsapAnimationService } from '../../services/gsap-animation.service';
 import { SectionId, SectionNavigationService } from '../../services/section-navigation.service';
@@ -14,6 +15,8 @@ export class TopNavComponent {
   private readonly theme = inject(ThemeService);
   private readonly sectionNav = inject(SectionNavigationService);
   private readonly gsapAnimation = inject(GsapAnimationService);
+  private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
 
   protected readonly activeSection = this.sectionNav.activeSection;
   protected readonly isDark = this.theme.isDark;
@@ -24,7 +27,11 @@ export class TopNavComponent {
     if (event?.currentTarget instanceof HTMLElement) {
       this.gsapAnimation.jellyTap(event.currentTarget);
     }
-    this.sectionNav.setSection(section);
+    if (this.route.firstChild?.snapshot.routeConfig?.path === '**') {
+      void this.router.navigate(['/'], { fragment: section });
+    } else {
+      this.sectionNav.setSection(section);
+    }
     this.closeMenu();
   }
 
@@ -33,7 +40,11 @@ export class TopNavComponent {
     if (event?.currentTarget instanceof HTMLElement) {
       this.gsapAnimation.jellyTap(event.currentTarget);
     }
-    this.sectionNav.openContact();
+    if (this.route.firstChild?.snapshot.routeConfig?.path === '**') {
+      void this.router.navigate(['/'], { fragment: 'contacto' });
+    } else {
+      this.sectionNav.openContact();
+    }
     this.closeMenu();
   }
 

@@ -24,19 +24,23 @@ export class SectionNavigationService {
 
   private initFromHash(animate = true): void {
     if (!this.view) return;
-    const hash = this.view.location.hash.replace('#', '');
+    this.syncFromFragment(this.view.location.hash.slice(1), animate);
+  }
+
+  syncFromFragment(hash: string, animate: boolean): void {
     if (hash === 'contacto') {
       this.isContactOpen.set(true);
       return;
     }
     if (hash.startsWith('proyecto-')) {
-      const slug = hash.replace('proyecto-', '');
-      this.activateSection('proyectos', animate);
-      this.activeProjectSlug.set(slug);
+      this.isContactOpen.set(false);
+      if (!animate || this.activeSection() !== 'proyectos') this.activateSection('proyectos', animate);
+      this.activeProjectSlug.set(hash.slice('proyecto-'.length));
       return;
     }
     if (hash === 'sobre-mi' || hash === 'proyectos' || hash === 'inicio') {
-      this.activateSection(hash, animate);
+      this.isContactOpen.set(false);
+      if (!animate || this.activeSection() !== hash) this.activateSection(hash, animate);
       this.activeProjectSlug.set(null);
     }
   }

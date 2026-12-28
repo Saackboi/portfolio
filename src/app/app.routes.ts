@@ -26,14 +26,14 @@ export const routes: Routes = [
       },
       {
         path: 'projects/:slug',
-        resolve: { project: resolvePublicProject },
-        loadComponent: () =>
-          import('./features/project-detail/project-detail.page').then((m) => m.ProjectDetailPage)
+        pathMatch: 'full',
+        redirectTo: (route) => `/#proyecto-${route.params['slug']}`
       },
       {
+        // Client-side fallback. Integrate the static HTTP 404 after PR #106.
         path: '**',
-        loadComponent: () =>
-          import('./features/project-detail/not-found.component').then((m) => m.NotFoundComponent)
+        title: '404 · Página no encontrada | Koji',
+        loadComponent: () => import('./features/not-found/not-found.page').then((m) => m.NotFoundPage)
       }
     ]
   }

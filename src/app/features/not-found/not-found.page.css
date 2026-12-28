@@ -1,0 +1,107 @@
+:host {
+  display: block;
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  color: var(--color-dark);
+  background: var(--color-background-light) url('/assets/backgrounds/bg-paper-fibers.webp');
+}
+
+.not-found {
+  display: grid;
+  grid-template-rows: minmax(min-content, 1fr) auto;
+  gap: clamp(1.5rem, 5vh, 4rem);
+  min-height: 100%;
+  padding: clamp(1.5rem, 5vw, 5rem) clamp(1rem, 7vw, 7rem) clamp(2rem, 6vh, 4rem);
+}
+
+.not-found__art {
+  display: grid;
+  place-items: center;
+  isolation: isolate;
+  position: relative;
+  font-size: clamp(5rem, min(28vw, 46dvh), 24rem);
+}
+
+.not-found__art::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  width: min(76%, 36rem);
+  height: .37em;
+  background: var(--color-primary);
+  clip-path: var(--clip-torn-edge);
+  transform: translateY(.19em) rotate(-8deg);
+}
+
+.not-found__code {
+  font-family: var(--font-display);
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: -.08em;
+  padding-inline-end: .08em;
+  text-shadow: .026em .028em var(--color-secondary);
+  transform: rotate(-5deg);
+}
+
+.not-found__body {
+  max-width: 36rem;
+}
+
+h1 {
+  font: 400 clamp(1.75rem, 4vw, 3.5rem)/1.08 var(--font-display);
+  width: fit-content;
+}
+
+.not-found__body p {
+  margin-block: .75rem 1.25rem;
+  font-size: clamp(1rem, 2vw, 1.125rem);
+}
+
+.not-found__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .75rem;
+}
+
+.not-found__link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .5rem;
+  min-height: 44px;
+  padding: .55rem 1rem;
+  border: 2px solid currentColor;
+  border-radius: 999px;
+  font-family: var(--font-display);
+  background-color: var(--color-background-light);
+}
+
+.not-found__link--home {
+  background-color: var(--color-secondary);
+}
+
+:is(h1, .not-found__link):focus-visible {
+  outline: 2px solid var(--color-dark);
+  outline-offset: 4px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .not-found__link:hover {
+    box-shadow: 3px 3px 0 var(--color-dark);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .not-found__art,
+  .not-found__body {
+    animation: not-found-enter 220ms cubic-bezier(.22, 1, .36, 1);
+  }
+
+  @keyframes not-found-enter {
+    from {
+      opacity: .85;
+      transform: translateY(8px);
+    }
+  }
+}

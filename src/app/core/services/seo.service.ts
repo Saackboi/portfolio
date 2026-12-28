@@ -21,6 +21,14 @@ export class SeoService {
     this.meta.updateTag({ name: 'description', content: description });
   }
 
+  setRobots(content: string | null): void {
+    if (content) {
+      this.meta.updateTag({ name: 'robots', content });
+    } else {
+      this.meta.removeTag('name="robots"');
+    }
+  }
+
   setOpenGraph(options: { title?: string; description?: string; image?: string; url?: string }): void {
     const { title, description, image, url } = options;
     this.meta.removeTag("name='robots'");
