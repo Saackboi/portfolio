@@ -8,6 +8,7 @@ import { HeroComponent } from './hero.component';
 describe('HeroComponent', () => {
   afterEach(() => {
     vi.restoreAllMocks();
+    vi.unstubAllGlobals();
   });
 
   async function setup(options?: { reducedMotion?: boolean }) {
@@ -73,5 +74,34 @@ describe('HeroComponent', () => {
     expect(animationFrames.map((frame) => frame.dataset['frameSrc'])).toEqual(
       [7, 8, 5, 9, 10, 6, 11, 4, 14, 2, 12, 13, 3].map((frame) => `assets/shared/cel_${frame}.webp`)
     );
+  });
+
+  it('runs the 26-step character loop at eight frames per second', async () => {
+    vi.stubGlobal('matchMedia', undefined);
+    const { fixture } = await setup();
+    const hero = (fixture.nativeElement as HTMLElement).querySelector('section.hero')!;
+    const animate = vi.fn((_keyframes: Keyframe[], _options: KeyframeAnimationOptions) => ({
+      playState: 'running',
+      cancel: vi.fn()
+    }));
+
+    for (const frame of hero.querySelectorAll<HTMLImageElement>('.hero__character-frame')) {
+      Object.assign(frame, { animate, decode: vi.fn().mockResolvedValue(undefined) });
+    }
+    vi.stubGlobal('matchMedia', () => Object.assign(new EventTarget(), { matches: false }));
+    vi.stubGlobal('IntersectionObserver', undefined);
+    vi.spyOn(document, 'hidden', 'get').mockReturnValue(false);
+    vi.spyOn(hero.querySelector<HTMLImageElement>('.hero__artwork-image--bg')!, 'complete', 'get')
+      .mockReturnValue(true);
+
+    fixture.componentInstance.ngAfterViewInit();
+
+    await vi.waitFor(() => expect(animate).toHaveBeenCalledTimes(14));
+    for (const [keyframes, options] of animate.mock.calls) {
+      expect(options.duration).toBe(3250);
+      expect(options.iterations).toBe(Infinity);
+      expect(keyframes).toHaveLength(27);
+      expect(keyframes[1].offset).toBeCloseTo(125 / 3250);
+    }
   });
 });

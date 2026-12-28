@@ -12,7 +12,7 @@ import { GsapAnimationService } from '../../../core/services/gsap-animation.serv
 import { SectionNavigationService } from '../../../core/services/section-navigation.service';
 
 const CHARACTER_FRAME_ORDER = [0, 7, 8, 5, 9, 10, 6, 11, 4, 14, 2, 12, 13, 3];
-const CHARACTER_FRAME_MS = 250;
+const CHARACTER_FRAME_MS = 125;
 
 function heroResponsiveImageLoader(config: ImageLoaderConfig): string {
   if (!config.width) {
