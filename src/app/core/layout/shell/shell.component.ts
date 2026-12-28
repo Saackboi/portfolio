@@ -1,4 +1,4 @@
-import { Component, DestroyRef, Injector, OnInit, PLATFORM_ID, afterNextRender, inject, signal } from '@angular/core';
+import { Component, HostListener, Injector, OnInit, PLATFORM_ID, afterNextRender, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { filter } from 'rxjs';
@@ -8,12 +8,11 @@ import { isReducedMotion } from '../../animations/reduced-motion';
 import { PortfolioContentService } from '../../services/portfolio-content.service';
 import { TopNavComponent } from '../top-nav/top-nav.component';
 
-export const INITIAL_SKETCH_MIN_DURATION_MS = 900;
-
 @Component({
   selector: 'app-shell',
   standalone: true,
   imports: [RouterOutlet, TopNavComponent],
+  host: { '[class.motion-page-hidden]': 'isPageHidden()' },
   templateUrl: './shell.component.html',
   styleUrl: './shell.component.css'
 })
@@ -23,34 +22,39 @@ export class ShellComponent implements OnInit {
   private readonly platformId = inject(PLATFORM_ID);
   private readonly router = inject(Router);
   private readonly injector = inject(Injector);
-  private readonly destroyRef = inject(DestroyRef);
+  private readonly navigation = this.router.events.pipe(
+    filter(event => event instanceof NavigationEnd),
+    takeUntilDestroyed()
+  );
 
   private hasCompletedInitialHandoff = false;
 
   protected readonly isDetailRoute = signal(false);
+  protected readonly isPageHidden = signal(false);
 
   constructor() {
     if (isPlatformBrowser(this.platformId) && isReducedMotion()) {
       this.removeInitialSketch();
     }
+    afterNextRender(() => this.syncPageVisibility());
+  }
+
+  @HostListener('document:visibilitychange')
+  protected syncPageVisibility(): void {
+    this.isPageHidden.set(this.document.hidden);
   }
 
   ngOnInit(): void {
     void this.portfolioContent.load(0);
     this.isDetailRoute.set(this.router.url.startsWith('/projects/'));
 
-    this.router.events
-      .pipe(
-        filter((event): event is NavigationEnd => event instanceof NavigationEnd),
-        takeUntilDestroyed(this.destroyRef)
-      )
-      .subscribe(event => {
-        const isDetail = event.urlAfterRedirects.startsWith('/projects/');
-        this.isDetailRoute.set(isDetail);
-        if (isDetail && isPlatformBrowser(this.platformId)) {
-          this.document.defaultView?.scrollTo({ top: 0, left: 0, behavior: 'instant' });
-        }
-      });
+    this.navigation.subscribe(event => {
+      const isDetail = event.urlAfterRedirects.startsWith('/projects/');
+      this.isDetailRoute.set(isDetail);
+      if (isDetail && isPlatformBrowser(this.platformId)) {
+        this.document.defaultView?.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+      }
+    });
   }
 
   protected onRouteActivate(): void {
@@ -59,28 +63,7 @@ export class ShellComponent implements OnInit {
     }
     this.hasCompletedInitialHandoff = true;
 
-    afterNextRender(
-      () => {
-        if (isReducedMotion()) {
-          this.removeInitialSketch();
-          return;
-        }
-
-        const elapsed = this.document.defaultView?.performance?.now?.() ?? 0;
-        const remainingMs = Math.max(0, INITIAL_SKETCH_MIN_DURATION_MS - elapsed);
-        if (remainingMs === 0) {
-          this.removeInitialSketch();
-          return;
-        }
-
-        const timerId = setTimeout(() => {
-          this.removeInitialSketch();
-        }, remainingMs);
-
-        this.destroyRef.onDestroy(() => clearTimeout(timerId));
-      },
-      { injector: this.injector }
-    );
+    afterNextRender(() => this.removeInitialSketch(), { injector: this.injector });
   }
 
   private removeInitialSketch(): void {

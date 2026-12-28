@@ -1,5 +1,5 @@
-import { isPlatformBrowser } from '@angular/common';
-import { Injectable, NgZone, PLATFORM_ID, inject } from '@angular/core';
+import { Injectable, NgZone, inject } from '@angular/core';
+import gsap from 'gsap';
 import {
   ParallaxLayer,
   animateAboutEntrance,
@@ -22,8 +22,30 @@ export type { ParallaxLayer };
 @Injectable({ providedIn: 'root' })
 export class GsapAnimationService {
   private readonly ngZone = inject(NgZone);
-  private readonly platformId = inject(PLATFORM_ID);
-  private readonly isBrowser = isPlatformBrowser(this.platformId);
+  private readonly scopes = new WeakMap<HTMLElement, gsap.Context>();
+
+  stop(scope: HTMLElement): void {
+    this.ngZone.runOutsideAngular(() => {
+      this.scopes.get(scope)?.revert();
+      this.scopes.delete(scope);
+    });
+  }
+
+  private animate(scope: HTMLElement, setup: () => void, replace = true): boolean {
+    if (!scope.ownerDocument.defaultView) return false;
+    if (replace) this.stop(scope);
+    return this.ngZone.runOutsideAngular(() => {
+      const context = this.scopes.get(scope) ?? gsap.context(() => {}, scope);
+      this.scopes.set(scope, context);
+      try {
+        context.add(setup);
+        return true;
+      } catch {
+        this.stop(scope);
+        return false;
+      }
+    });
+  }
 
   isReducedMotion(): boolean {
     return this.isBrowser && isReducedMotion();
@@ -35,18 +57,15 @@ export class GsapAnimationService {
   }
 
   heroEntrance(container: HTMLElement): void {
-    if (!this.isBrowser) return;
-    this.ngZone.runOutsideAngular(() => animateHeroEntrance(container));
+    this.animate(container, () => animateHeroEntrance(container));
   }
 
   aboutEntrance(container: HTMLElement): void {
-    if (!this.isBrowser) return;
-    this.ngZone.runOutsideAngular(() => animateAboutEntrance(container));
+    this.animate(container, () => animateAboutEntrance(container));
   }
 
   deskEntrance(container: HTMLElement): void {
-    if (!this.isBrowser) return;
-    this.ngZone.runOutsideAngular(() => animateDeskEntrance(container));
+    this.animate(container, () => animateDeskEntrance(container));
   }
 
   comicPop(element: HTMLElement, delay = 0): void {
@@ -65,16 +84,12 @@ export class GsapAnimationService {
   }
 
   modalOpen(overlay: HTMLElement, dialog: HTMLElement): void {
-    if (!this.isBrowser) return;
-    this.ngZone.runOutsideAngular(() => animateModalOpen(overlay, dialog));
+    this.animate(overlay, () => animateModalOpen(overlay, dialog));
   }
 
   modalClose(overlay: HTMLElement, dialog: HTMLElement, onComplete: () => void): void {
-    if (!this.isBrowser) {
-      onComplete();
-      return;
-    }
-    this.ngZone.runOutsideAngular(() => animateModalClose(overlay, dialog, onComplete));
+    const done = () => this.ngZone.run(onComplete);
+    if (!this.animate(overlay, () => animateModalClose(overlay, dialog, done), false)) done();
   }
 
   setupParallax(container: HTMLElement, layers: ParallaxLayer[]): () => void {
@@ -87,8 +102,7 @@ export class GsapAnimationService {
   }
 
   carouselSlide(track: HTMLElement, direction: number = 1): void {
-    if (!this.isBrowser) return;
-    this.ngZone.runOutsideAngular(() => animateCarouselSlide(track, direction));
+    this.animate(track, () => animateCarouselSlide(track, direction));
   }
 
   projectZoom(
@@ -97,10 +111,7 @@ export class GsapAnimationService {
     viewport: HTMLElement | null,
     onComplete: () => void
   ): void {
-    if (!this.isBrowser) {
-      onComplete();
-      return;
-    }
-    this.ngZone.runOutsideAngular(() => animateProjectZoom(card, blackout, viewport, onComplete));
+    const done = () => this.ngZone.run(onComplete);
+    if (!this.animate(card, () => animateProjectZoom(card, blackout, viewport, done))) done();
   }
 }

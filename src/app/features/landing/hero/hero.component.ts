@@ -4,9 +4,10 @@ import {
   Component,
   ElementRef,
   OnDestroy,
+  PLATFORM_ID,
   inject
 } from '@angular/core';
-import { IMAGE_LOADER, ImageLoaderConfig, NgOptimizedImage } from '@angular/common';
+import { IMAGE_LOADER, ImageLoaderConfig, NgOptimizedImage, isPlatformBrowser } from '@angular/common';
 
 import { GsapAnimationService } from '../../../core/services/gsap-animation.service';
 import { SectionNavigationService } from '../../../core/services/section-navigation.service';
@@ -37,11 +38,13 @@ export class HeroComponent implements AfterViewInit, OnDestroy {
   private readonly sectionNav = inject(SectionNavigationService);
   private readonly gsapAnimation = inject(GsapAnimationService);
   private readonly host = inject(ElementRef<HTMLElement>);
+  private readonly platformId = inject(PLATFORM_ID);
 
   private cleanupParallax?: () => void;
   private cleanupCharacter?: () => void;
 
   ngAfterViewInit(): void {
+    if (!isPlatformBrowser(this.platformId)) return;
     const el = this.host.nativeElement;
     const heroSection = el.querySelector('.hero') as HTMLElement | null;
 
@@ -68,6 +71,7 @@ export class HeroComponent implements AfterViewInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    this.gsapAnimation.stop?.(this.host.nativeElement);
     this.cleanupParallax?.();
     this.cleanupCharacter?.();
   }

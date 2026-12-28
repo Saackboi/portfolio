@@ -90,7 +90,7 @@ describe('ProjectGalleryComponent', () => {
     };
   }
 
-  it('keeps skeleton visible through Firebase load and first image load, then reveals without user interaction', async () => {
+  it('shows cards and starts the entrance before the first image loads', async () => {
     const { fixture, loadingSignal, projectsSignal, mockGsapAnimation } = setup();
     const el = fixture.nativeElement as HTMLElement;
 
@@ -107,11 +107,9 @@ describe('ProjectGalleryComponent', () => {
 
     await fixture.whenStable();
 
-    // Skeleton must remain visible while the first active card image is still loading.
-    expect(el.querySelector('.projects__stage--loading')).toBeTruthy();
-    expect(el.textContent).toContain('Preparando la primera tarjeta...');
-    expect(el.querySelector('.projects__real-layer--preparing')).toBeTruthy();
-    expect(mockGsapAnimation.deskEntrance).not.toHaveBeenCalled();
+    expect(el.querySelector('.projects__stage--loading')).toBeNull();
+    expect(el.querySelector('.polaroid-frame--active .polaroid-frame__cta')).toBeTruthy();
+    expect(mockGsapAnimation.deskEntrance).toHaveBeenCalledTimes(1);
 
     const images = el.querySelectorAll('img.polaroid-frame__photo');
     expect(images.length).toBe(2);
@@ -124,7 +122,6 @@ describe('ProjectGalleryComponent', () => {
     await fixture.whenStable();
 
     expect(el.querySelector('.projects__stage--loading')).toBeNull();
-    expect(el.querySelector('.projects__real-layer--preparing')).toBeNull();
 
     const cards = el.querySelectorAll('article.polaroid-frame');
     expect(cards.length).toBe(2);
@@ -147,7 +144,7 @@ describe('ProjectGalleryComponent', () => {
 
     await fixture.whenStable();
 
-    expect(el.querySelector('.projects__stage--loading')).toBeTruthy();
+    expect(el.querySelector('.projects__stage--loading')).toBeNull();
 
     const images = el.querySelectorAll('img.polaroid-frame__photo');
     expect(images.length).toBe(2);
@@ -169,7 +166,7 @@ describe('ProjectGalleryComponent', () => {
     expect(cards[1].textContent).toContain('KODEX');
   });
 
-  it('dismisses skeleton and shows fallback when the first card image fails to load', async () => {
+  it('shows fallback when the first card image fails to load', async () => {
     const { fixture, loadingSignal, projectsSignal, mockGsapAnimation } = setup();
     const el = fixture.nativeElement as HTMLElement;
 
@@ -177,7 +174,7 @@ describe('ProjectGalleryComponent', () => {
     loadingSignal.set(false);
     await fixture.whenStable();
 
-    expect(el.querySelector('.projects__stage--loading')).toBeTruthy();
+    expect(el.querySelector('.projects__stage--loading')).toBeNull();
 
     const firstImg = el.querySelector('.polaroid-frame--active img.polaroid-frame__photo') as HTMLImageElement;
     firstImg.dispatchEvent(new Event('error'));
@@ -189,7 +186,7 @@ describe('ProjectGalleryComponent', () => {
     expect(mockGsapAnimation.deskEntrance).toHaveBeenCalledTimes(1);
   });
 
-  it('dismisses skeleton after timeout so a stalled image cannot cause an infinite skeleton', async () => {
+  it('keeps controls visible while the preview timeout waits for a stalled image', async () => {
     vi.useFakeTimers();
     const { fixture, loadingSignal, projectsSignal } = setup();
     const el = fixture.nativeElement as HTMLElement;
@@ -198,12 +195,13 @@ describe('ProjectGalleryComponent', () => {
     loadingSignal.set(false);
     fixture.detectChanges();
 
-    expect(el.querySelector('.projects__stage--loading')).toBeTruthy();
+    expect(el.querySelector('.projects__stage--loading')).toBeNull();
 
     vi.advanceTimersByTime(FIRST_CARD_READY_TIMEOUT_MS - 1);
     fixture.detectChanges();
-    expect(el.querySelector('.projects__stage--loading')).toBeTruthy();
+    expect(el.querySelector('.projects__stage--loading')).toBeNull();
 
+    expect(el.querySelector('.polaroid-frame--active .polaroid-frame__cta')).toBeTruthy();
     vi.advanceTimersByTime(1);
     fixture.detectChanges();
     expect(el.querySelector('.projects__stage--loading')).toBeNull();
@@ -225,7 +223,6 @@ describe('ProjectGalleryComponent', () => {
     await fixture.whenStable();
 
     expect(el.querySelector('.projects__stage--loading')).toBeNull();
-    expect(el.querySelector('.projects__real-layer--preparing')).toBeNull();
     expect(mockGsapAnimation.deskEntrance).not.toHaveBeenCalled();
   });
 

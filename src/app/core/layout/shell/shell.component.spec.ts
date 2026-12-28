@@ -4,7 +4,7 @@ import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 
 import { PortfolioContentService } from '../../services/portfolio-content.service';
-import { INITIAL_SKETCH_MIN_DURATION_MS, ShellComponent } from './shell.component';
+import { ShellComponent } from './shell.component';
 
 @Component({ standalone: true, template: '<p>dummy</p>' })
 class DummyRouteComponent {}
@@ -99,10 +99,8 @@ describe('ShellComponent', () => {
     expect(el.querySelector('main router-outlet')).toBeTruthy();
   });
 
-  it('hands off from static initial-loading-sketch after route activation and remaining 900ms from navigation start', async () => {
+  it('hands off the static sketch on the first route render while CMS is still loading', async () => {
     vi.useFakeTimers();
-    expect(INITIAL_SKETCH_MIN_DURATION_MS).toBe(900);
-
     const { fixture, router } = await setup({
       cmsLoading: true,
       reducedMotion: false,
@@ -116,16 +114,10 @@ describe('ShellComponent', () => {
     fixture.detectChanges();
     await fixture.whenStable();
 
-    // 900 - 200 = 700ms remaining; still visible at 650ms
-    vi.advanceTimersByTime(650);
-    expect(document.getElementById('initial-loading-sketch')).toBeTruthy();
-
-    // Removed once remaining 700ms completes without waiting for CMS
-    vi.advanceTimersByTime(50);
     expect(document.getElementById('initial-loading-sketch')).toBeNull();
   });
 
-  it('removes static initial-loading-sketch immediately on route activation when elapsed >= 900ms', async () => {
+  it('does not recreate the initial sketch on subsequent route activations', async () => {
     const { fixture, router } = await setup({
       cmsLoading: true,
       reducedMotion: false,

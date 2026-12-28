@@ -1,5 +1,7 @@
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, HostListener, Input, inject } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, HostListener, Input, inject } from '@angular/core';
+import { NgOptimizedImage } from '@angular/common';
 
+import { isReducedMotion } from '../../../core/animations/reduced-motion';
 import { ProjectCard } from '../../../core/models/portfolio-content.model';
 
 @Component({
@@ -16,6 +18,10 @@ export class ProjectDetailFootageComponent {
   protected selectedShot: GalleryShot | null = null;
   protected isClosing = false;
   private closeTimeout: ReturnType<typeof setTimeout> | null = null;
+
+  constructor() {
+    inject(DestroyRef).onDestroy(() => clearTimeout(this.closeTimeout ?? undefined));
+  }
 
   private readonly galleryTiltClasses = [
     'project-footage__card--tilt-left',
@@ -60,12 +66,14 @@ export class ProjectDetailFootageComponent {
     }
 
     this.isClosing = true;
-    this.closeTimeout = setTimeout(() => {
+    const finish = () => {
       this.selectedShot = null;
       this.isClosing = false;
       this.closeTimeout = null;
       this.cdr.markForCheck();
-    }, 180);
+    };
+    if (isReducedMotion()) finish();
+    else this.closeTimeout = setTimeout(finish, 180);
   }
 
   @HostListener('document:keydown', ['$event'])

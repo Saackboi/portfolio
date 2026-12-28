@@ -13,8 +13,10 @@ export function animateProjectZoom(
   }
 
   if (viewport) {
-    viewport.style.overflow = 'visible';
+    gsap.set(viewport, { overflow: 'visible' });
   }
+  gsap.set(card, { transitionProperty: 'filter, box-shadow' });
+  gsap.set(blackout, { transitionProperty: 'none' });
 
   const tl = gsap.timeline({
     onComplete: () => {

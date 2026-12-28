@@ -10,6 +10,7 @@ describe('setupParallax', () => {
   it('does not read getBoundingClientRect synchronously during setup and cleans up willChange', () => {
     const container = document.createElement('section');
     const layer = document.createElement('div');
+    layer.style.willChange = 'opacity';
     const rectSpy = vi.spyOn(container, 'getBoundingClientRect');
 
     const cleanup = setupParallax(container, [{ element: layer, depth: 10 }]);
@@ -18,7 +19,7 @@ describe('setupParallax', () => {
     expect(layer.style.willChange).toBe('transform');
 
     cleanup();
-    expect(layer.style.willChange).toBe('auto');
+    expect(layer.style.willChange).toBe('opacity');
   });
 
   it('returns no-op cleanup when layers are empty', () => {

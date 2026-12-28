@@ -108,7 +108,7 @@
 }
 
 .project-footage__photo {
-  @apply w-full h-full object-cover grayscale transition-all duration-300;
+  @apply w-full h-full object-cover grayscale transition-[filter,transform] duration-300;
 }
 
 .project-footage__photo:hover {
@@ -227,5 +227,14 @@
 
   .project-footage__modal-image {
     max-height: 65vh;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .project-footage__modal,
+  .project-footage__modal--closing,
+  .project-footage__modal-content,
+  .project-footage__modal-content--closing {
+    animation: none;
   }
 }

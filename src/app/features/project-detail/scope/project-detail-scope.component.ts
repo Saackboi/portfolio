@@ -1,6 +1,7 @@
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, HostListener, Input, inject } from '@angular/core';
-import { UpperCasePipe } from '@angular/common';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, HostListener, Input, inject } from '@angular/core';
+import { CommonModule, NgOptimizedImage } from '@angular/common';
 
+import { isReducedMotion } from '../../../core/animations/reduced-motion';
 import { ProjectCard } from '../../../core/models/portfolio-content.model';
 
 @Component({
@@ -19,6 +20,10 @@ export class ProjectDetailScopeComponent {
   protected isClosing = false;
   private closeTimeout: ReturnType<typeof setTimeout> | null = null;
 
+  constructor() {
+    inject(DestroyRef).onDestroy(() => clearTimeout(this.closeTimeout ?? undefined));
+  }
+
   protected openModal(): void {
     if (this.closeTimeout) {
       clearTimeout(this.closeTimeout);
@@ -34,12 +39,14 @@ export class ProjectDetailScopeComponent {
     }
 
     this.isClosing = true;
-    this.closeTimeout = setTimeout(() => {
+    const finish = () => {
       this.isModalOpen = false;
       this.isClosing = false;
       this.closeTimeout = null;
       this.cdr.markForCheck();
-    }, 180);
+    };
+    if (isReducedMotion()) finish();
+    else this.closeTimeout = setTimeout(finish, 180);
   }
 
   @HostListener('document:keydown', ['$event'])

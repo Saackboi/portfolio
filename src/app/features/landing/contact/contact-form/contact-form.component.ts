@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, ElementRef, ViewChild, inject } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, ElementRef, ViewChild, inject } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 
 import { ContactService } from '../../../../core/contact/contact.service';
@@ -18,11 +18,16 @@ type ContactFormGroup = {
 })
 export class ContactFormComponent {
   private readonly contactService = inject(ContactService);
+  private readonly destroyRef = inject(DestroyRef);
   private readonly cdr = inject(ChangeDetectorRef);
   private statusTimeout: ReturnType<typeof setTimeout> | null = null;
 
   protected readonly emailTitle = 'Nuevo contacto desde portfolio';
   protected emailTime = '';
+
+  constructor() {
+    this.destroyRef.onDestroy(() => this.clearStatusTimeout());
+  }
 
   @ViewChild('formRef') private formRef?: ElementRef<HTMLFormElement>;
 
@@ -99,6 +104,7 @@ export class ContactFormComponent {
     void this.contactService
       .send(formElement)
       .then(() => {
+        if (this.destroyRef.destroyed) return;
         this.sendSuccess = true;
         this.form.reset({ nombre: '', correo: '', mensaje: '' });
         this.form.markAsPristine();
@@ -107,11 +113,13 @@ export class ContactFormComponent {
         this.scheduleToastDismiss();
       })
       .catch(() => {
+        if (this.destroyRef.destroyed) return;
         this.sendError = true;
         this.cdr.markForCheck();
         this.scheduleToastDismiss();
       })
       .finally(() => {
+        if (this.destroyRef.destroyed) return;
         this.isSending = false;
         this.cdr.markForCheck();
       });

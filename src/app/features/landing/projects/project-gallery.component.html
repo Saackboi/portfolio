@@ -3,7 +3,7 @@
   <div class="projects__container">
     <!-- Header -->
     <div class="projects__heading">
-      <h2 class="projects__title">Proyectos</h2>
+      <h2 class="projects__title" tabindex="-1">Proyectos</h2>
       <div class="projects__title-shadow"></div>
       <p class="projects__subtitle">
         Selecciona un proyecto para ver arquitectura y detalles.
@@ -24,18 +24,13 @@
     } @else {
       <div class="projects__stage-shell">
         @if (showRealStage()) {
-          <div
-            class="projects__real-layer"
-            [class.projects__real-layer--preparing]="isPreparingStage()"
-            [attr.aria-hidden]="isPreparingStage() ? 'true' : null"
-          >
+          <div class="projects__real-layer">
             <div class="projects__stage">
               <!-- Navigation Arrow Left -->
               <button
                 type="button"
                 class="projects__nav-btn projects__nav-btn--prev"
                 (click)="prev($event)"
-                [attr.tabindex]="isStageReady() ? null : -1"
                 aria-label="Proyecto anterior"
               >
                 <span class="material-symbols-outlined">chevron_left</span>
@@ -124,9 +119,7 @@
                           <a
                             [href]="projectPath(p.slug)"
                             class="polaroid-frame__cta"
-                            [class.polaroid-frame__cta--inactive]="isActive() && i !== selectedIndex()"
-                            (click)="$event.stopPropagation()"
-                            [attr.tabindex]="!isActive() || (isStageReady() && i === selectedIndex()) ? null : -1"
+                            (click)="openProject(p.slug, $event)"
                             [attr.aria-label]="'Ver proyecto ' + p.title"
                           >
                             VER PROYECTO →
@@ -147,7 +140,6 @@
                 type="button"
                 class="projects__nav-btn projects__nav-btn--next"
                 (click)="next($event)"
-                [attr.tabindex]="isStageReady() ? null : -1"
                 aria-label="Proyecto siguiente"
               >
                 <span class="material-symbols-outlined">chevron_right</span>
@@ -234,7 +226,6 @@
   <!-- Cinematic Blackout Flash Overlay -->
   <div
     class="projects__blackout"
-    [class.projects__blackout--active]="isBlackoutActive()"
     aria-hidden="true"
   ></div>
 </section>

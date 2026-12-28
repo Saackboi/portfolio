@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, ElementRef, HostListener, inject, signal, viewChild } from '@angular/core';
 
 import { GsapAnimationService } from '../../services/gsap-animation.service';
 import { SectionId, SectionNavigationService } from '../../services/section-navigation.service';
@@ -18,9 +18,9 @@ export class TopNavComponent {
   protected readonly activeSection = this.sectionNav.activeSection;
   protected readonly isDark = this.theme.isDark;
   protected readonly isMenuOpen = signal(false);
+  private readonly mobileToggle = viewChild<ElementRef<HTMLButtonElement>>('mobileToggle');
 
   navigateTo(section: SectionId, event?: Event): void {
-    event?.preventDefault();
     if (event?.currentTarget instanceof HTMLElement) {
       this.gsapAnimation.jellyTap(event.currentTarget);
     }
@@ -49,6 +49,13 @@ export class TopNavComponent {
   }
 
   closeMenu(): void {
+    if (!this.isMenuOpen()) return;
     this.isMenuOpen.set(false);
+    this.mobileToggle()?.nativeElement.focus({ preventScroll: true });
+  }
+
+  @HostListener('keydown.escape')
+  protected onEscape(): void {
+    this.closeMenu();
   }
 }

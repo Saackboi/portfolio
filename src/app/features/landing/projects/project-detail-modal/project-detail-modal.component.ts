@@ -1,8 +1,10 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  DestroyRef,
   ElementRef,
   HostListener,
+  Injector,
   afterNextRender,
   computed,
   inject,
@@ -11,6 +13,7 @@ import {
   signal
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { keepDialogFocus } from '../../../../core/animations/dialog-focus';
 
 import { ProjectCard } from '../../../../core/models/portfolio-content.model';
 import { PortfolioContentService } from '../../../../core/services/portfolio-content.service';
@@ -34,7 +37,12 @@ export class ProjectDetailModalComponent {
   private readonly portfolioContent = inject(PortfolioContentService);
   private readonly sectionNav = inject(SectionNavigationService);
   private readonly gsapAnimation = inject(GsapAnimationService);
-  private readonly host = inject(ElementRef<HTMLElement>);
+  private readonly host: ElementRef<HTMLElement> = inject(ElementRef);
+  private readonly injector = inject(Injector);
+  private overlay?: HTMLElement;
+  private closing = false;
+  private previewTimer?: ReturnType<typeof setTimeout>;
+  private previewTrigger?: HTMLElement;
 
   readonly activeTab = signal<ProjectDetailTab>('overview');
   readonly previewImage = signal<{ src: string; caption: string } | null>(null);
@@ -65,11 +73,18 @@ export class ProjectDetailModalComponent {
   });
 
   constructor() {
+    inject(DestroyRef).onDestroy(() => {
+      clearTimeout(this.previewTimer);
+      if (this.overlay) this.gsapAnimation.stop(this.overlay);
+    });
     afterNextRender(() => {
+      if (this.closing) return;
       const overlay = this.host.nativeElement.querySelector('.project-modal') as HTMLElement | null;
       const dialog = this.host.nativeElement.querySelector('.project-modal__container') as HTMLElement | null;
       if (overlay && dialog) {
+        this.overlay = overlay;
         this.gsapAnimation.modalOpen(overlay, dialog);
+        dialog.querySelector<HTMLElement>('.project-modal__close-btn')?.focus({ preventScroll: true });
       }
     });
   }
@@ -90,9 +105,12 @@ export class ProjectDetailModalComponent {
   }
 
   close(): void {
+    if (this.closing) return;
+    this.closing = true;
     const overlay = this.host.nativeElement.querySelector('.project-modal') as HTMLElement | null;
     const dialog = this.host.nativeElement.querySelector('.project-modal__container') as HTMLElement | null;
     if (overlay && dialog) {
+      this.overlay = overlay;
       this.gsapAnimation.modalClose(overlay, dialog, () => {
         this.closeModal.emit();
       });
@@ -142,15 +160,35 @@ export class ProjectDetailModalComponent {
 
   openImagePreview(src?: string, caption?: string): void {
     if (!src) return;
+    clearTimeout(this.previewTimer);
+    if (!this.previewImage()) {
+      this.previewTrigger = this.host.nativeElement.ownerDocument.activeElement as HTMLElement;
+    }
     this.isLightboxClosing.set(false);
     this.previewImage.set({ src, caption: caption ?? 'Vista previa' });
+    afterNextRender(() => {
+      this.host.nativeElement.querySelector<HTMLElement>('.project-modal__lightbox-close')?.focus({ preventScroll: true });
+    }, { injector: this.injector });
   }
 
   closeImagePreview(): void {
-    this.isLightboxClosing.set(true);
-    setTimeout(() => {
+    if (!this.previewImage() || this.isLightboxClosing()) return;
+    const close = () => {
       this.previewImage.set(null);
       this.isLightboxClosing.set(false);
-    }, 180);
+      afterNextRender(() => this.previewTrigger?.focus({ preventScroll: true }), { injector: this.injector });
+    };
+    if (this.gsapAnimation.isReducedMotion()) {
+      close();
+      return;
+    }
+    this.isLightboxClosing.set(true);
+    this.previewTimer = setTimeout(close, 180);
+  }
+
+  protected onDialogKeydown(event: KeyboardEvent): void {
+    const selector = this.previewImage() ? '.project-modal__lightbox' : '.project-modal__container';
+    const dialog = this.host.nativeElement.querySelector<HTMLElement>(selector);
+    if (dialog) keepDialogFocus(event, dialog);
   }
 }

@@ -626,11 +626,6 @@
   gap: clamp(0.75rem, 2vh, 1.5rem);
 }
 
-.projects__real-layer--preparing {
-  opacity: 0;
-  pointer-events: none;
-}
-
 .projects__loading-layer {
   z-index: 30;
   pointer-events: none;
@@ -829,47 +824,4 @@
   }
 }
 
-:host-context(html.no-js) .projects {
-  height: auto;
-  min-height: 0;
-  max-height: none;
-  overflow: visible;
-  padding: 3rem 0;
-}
-
-:host-context(html.no-js) .projects__real-layer--preparing {
-  opacity: 1;
-  pointer-events: auto;
-}
-
-:host-context(html.no-js) .projects__loading-layer,
-:host-context(html.no-js) .projects__nav-btn,
-:host-context(html.no-js) .projects__hud {
-  display: none;
-}
-
-:host-context(html.no-js) .projects__stage,
-:host-context(html.no-js) .projects__viewport {
-  overflow: visible;
-}
-
-:host-context(html.no-js) .projects__track {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-  width: 100%;
-  max-width: 72rem;
-  margin: 0 auto;
-  padding: 0 1rem;
-  gap: 1.5rem;
-  transform: none !important;
-}
-
-:host-context(html.no-js) .polaroid-frame,
-:host-context(html.no-js) .polaroid-frame--left,
-:host-context(html.no-js) .polaroid-frame--right,
-:host-context(html.no-js) .polaroid-frame--active {
-  width: 100%;
-  opacity: 1 !important;
-  transform: none !important;
-  filter: none !important;
-}
+:host-context(.motion-page-hidden) .projects__loading-layer * { animation-play-state: paused; }

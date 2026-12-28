@@ -1,6 +1,7 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  DestroyRef,
   ElementRef,
   Injector,
   afterNextRender,
@@ -28,18 +29,9 @@ export class AboutSectionComponent {
   private hasPlayedEntrance = false;
 
   constructor() {
-    effect(() => {
-      if (!this.isActive() || this.hasPlayedEntrance) {
-        return;
-      }
-      this.hasPlayedEntrance = true;
-
-      afterNextRender(
-        () => {
-          this.gsapAnimation.aboutEntrance(this.host.nativeElement);
-        },
-        { injector: this.injector }
-      );
+    inject(DestroyRef).onDestroy(() => this.gsapAnimation.stop(this.host.nativeElement));
+    afterNextRender(() => {
+      this.gsapAnimation.aboutEntrance(this.host.nativeElement);
     });
   }
 }

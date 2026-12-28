@@ -7,7 +7,7 @@ export function jellyTap(element: HTMLElement): void {
   gsap.fromTo(
     element,
     { scale: 0.92, rotation: -1.5 },
-    { scale: 1, rotation: 0, duration: 0.3, ease: 'elastic.out(1, 0.35)', clearProps: 'transform' }
+    { scale: 1, rotation: 0, duration: 0.23, ease: 'elastic.out(1, 0.35)', overwrite: 'auto', clearProps: 'transform' }
   );
 }
 

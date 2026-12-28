@@ -2,7 +2,9 @@
 <nav class="top-nav" aria-label="Navegación principal">
   <div class="top-nav__container">
     <div class="top-nav__row">
-      <a href="#inicio" class="top-nav__brand" (click)="navigateTo('inicio', $event)">
+      <div class="top-nav__brand" (click)="navigateTo('inicio', $event)"
+        (keydown.enter)="navigateTo('inicio', $event)" (keydown.space)="$event.preventDefault()"
+        (keyup.space)="navigateTo('inicio', $event)" role="button" tabindex="0">
         <div class="top-nav__logo">
           <img
             alt="Logo Kevin"
@@ -81,7 +83,10 @@
         </button>
         <button
           class="top-nav__mobile-toggle"
+          #mobileToggle
           type="button"
+          [attr.aria-expanded]="isMenuOpen()"
+          aria-controls="mobile-navigation"
           [attr.aria-label]="isMenuOpen() ? 'Cerrar menu' : 'Abrir menu'"
           (click)="toggleMenu()"
         >
@@ -91,9 +96,9 @@
     </div>
   </div>
   @if (isMenuOpen()) {
-    <div class="top-nav__panel">
-      <a
-        href="#inicio"
+    <div id="mobile-navigation" class="top-nav__panel">
+      <button
+        type="button"
         class="top-nav__panel-link"
         [class.top-nav__panel-link--active]="activeSection() === 'inicio'"
         (click)="navigateTo('inicio', $event)"

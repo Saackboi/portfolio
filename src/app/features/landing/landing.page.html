@@ -1,117 +1,21 @@
 <div class="game-viewport">
-  <div #screenView class="screen-view" [class.screen-view--inactive]="activeSection() !== 'inicio'">
-    <app-hero />
-  </div>
-
-  <div #screenView class="screen-view" [class.screen-view--inactive]="activeSection() !== 'sobre-mi'">
-    <app-about-section [isActive]="activeSection() === 'sobre-mi'" />
-
-    @if (techStack().length > 0) {
-      <section class="static-dossier no-js-only" aria-label="Stack tecnológico">
-        <div class="static-dossier__container">
-          <h3 class="static-dossier__heading">Stack Tecnológico</h3>
-          <div class="static-dossier__grid">
-            @for (category of techStack(); track category.title) {
-              <article class="static-dossier__card">
-                <h4 class="static-dossier__card-title">{{ category.title }}</h4>
-                <ul class="static-dossier__tags">
-                  @for (badge of category.badges; track badge) {
-                    <li class="static-dossier__tag">{{ badge }}</li>
-                  }
-                </ul>
-              </article>
-            }
-          </div>
-        </div>
-      </section>
+  @switch (activeSection()) {
+    @case ('inicio') {
+      <div #screenView class="screen-view" [attr.inert]="isContactOpen() || activeProjectSlug() ? '' : null">
+        <app-hero />
+      </div>
     }
-  </div>
-
-  <div #screenView class="screen-view" [class.screen-view--inactive]="activeSection() !== 'proyectos'">
-    <app-project-gallery [isActive]="activeSection() === 'proyectos'" />
-
-    @if (projects().length > 0) {
-      <section class="static-dossier no-js-only" aria-label="Detalle de proyectos">
-        <div class="static-dossier__container">
-          <h3 class="static-dossier__heading">Expedientes de Proyectos</h3>
-          <div class="static-dossier__list">
-            @for (project of projects(); track project.slug ?? project.title) {
-              <article class="static-dossier__card" [id]="project.slug ? 'dossier-' + project.slug : null">
-                <header class="static-dossier__card-header">
-                  <div>
-                    <h4 class="static-dossier__card-title">{{ project.title }}</h4>
-                    @if (project.subtitle) {
-                      <p class="static-dossier__subtitle">{{ project.subtitle }}</p>
-                    }
-                  </div>
-                  <span class="static-dossier__meta">{{ project.code }} • {{ project.year }}</span>
-                </header>
-
-                @if (project.tagline) {
-                  <p class="static-dossier__tagline">{{ project.tagline }}</p>
-                }
-
-                <p class="static-dossier__body">{{ project.longDescription || project.description }}</p>
-
-                @if (project.technicalChallenges?.length) {
-                  <div class="static-dossier__block">
-                    <h5 class="static-dossier__subheading">Desafíos Técnicos y Soluciones</h5>
-                    <ul class="static-dossier__challenges">
-                      @for (challenge of project.technicalChallenges; track challenge.title) {
-                        <li>
-                          <strong>{{ challenge.title }}</strong>@if (challenge.description) { — {{ challenge.description }} }
-                        </li>
-                      }
-                    </ul>
-                  </div>
-                }
-
-                @if (project.techStackDetail?.length) {
-                  <div class="static-dossier__block">
-                    <h5 class="static-dossier__subheading">Tecnologías</h5>
-                    <ul class="static-dossier__tags">
-                      @for (tech of project.techStackDetail; track tech) {
-                        <li class="static-dossier__tag">{{ tech }}</li>
-                      }
-                    </ul>
-                  </div>
-                }
-
-                @if (project.demoUrl || project.repoUrl) {
-                  <div class="static-dossier__links">
-                    @if (project.demoUrl) {
-                      <a
-                        [href]="project.demoUrl"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        class="static-dossier__link static-dossier__link--primary"
-                      >
-                        Ver demo en vivo ({{ project.title }})
-                      </a>
-                    }
-                    @if (project.repoUrl) {
-                      <a
-                        [href]="project.repoUrl"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        class="static-dossier__link"
-                      >
-                        Ver repositorio ({{ project.title }})
-                      </a>
-                    }
-                  </div>
-                }
-              </article>
-            }
-          </div>
-        </div>
-      </section>
+    @case ('sobre-mi') {
+      <div #screenView class="screen-view" [attr.inert]="isContactOpen() || activeProjectSlug() ? '' : null">
+        <app-about-section />
+      </div>
     }
-  </div>
-
-  <div class="static-contact no-js-only">
-    <app-contact-section />
-  </div>
+    @case ('proyectos') {
+      <div #screenView class="screen-view" [attr.inert]="isContactOpen() || activeProjectSlug() ? '' : null">
+        <app-project-gallery />
+      </div>
+    }
+  }
 
   <!-- Contact Floating Action Button (FAB) -->
   @if (activeSection() !== 'inicio') {
@@ -130,7 +34,15 @@
   <!-- Contact Modal Overlay -->
   @if (isContactOpen()) {
     <div #contactOverlay class="contact-overlay" (click)="onBackdropClick($event)">
-      <div #contactDialog class="contact-overlay__container">
+      <div
+        #contactDialog
+        class="contact-overlay__container"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Contacto"
+        tabindex="-1"
+        (keydown)="onContactKeydown($event)"
+      >
         <button
           type="button"
           class="contact-overlay__close"

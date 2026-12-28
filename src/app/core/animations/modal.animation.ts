@@ -1,19 +1,20 @@
 import gsap from 'gsap';
+import { isReducedMotion } from './reduced-motion';
 
 export function animateModalOpen(overlay: HTMLElement, dialog: HTMLElement): void {
-  if (!overlay || !dialog) return;
+  if (!overlay || !dialog || isReducedMotion()) return;
 
   gsap.killTweensOf([overlay, dialog]);
 
   const tl = gsap.timeline();
   tl.fromTo(
     overlay,
-    { opacity: 0 },
+    { opacity: 0.65 },
     { opacity: 1, duration: 0.15, ease: 'power1.out' }
   ).fromTo(
     dialog,
     {
-      opacity: 0,
+      opacity: 0.8,
       y: 10,
       scale: 0.98
     },
@@ -34,7 +35,7 @@ export function animateModalClose(
   dialog: HTMLElement,
   onComplete: () => void
 ): void {
-  if (!overlay || !dialog) {
+  if (!overlay || !dialog || isReducedMotion()) {
     onComplete();
     return;
   }

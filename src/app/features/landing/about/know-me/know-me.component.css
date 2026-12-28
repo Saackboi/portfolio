@@ -584,3 +584,13 @@
     right: -4px;
   }
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .know-me__panel,
+  .know-me__orizon-btn,
+  .know-me__orizon-arrow,
+  .know-me__torn-sheet-container,
+  .know-me__sticker {
+    transition-property: box-shadow;
+  }
+}

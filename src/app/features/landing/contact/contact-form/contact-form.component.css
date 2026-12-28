@@ -59,7 +59,7 @@
 
 .contact-form__submit {
   font-family: var(--font-display);
-  @apply bg-primary text-white px-6 py-2.5 text-lg uppercase border-3 border-black hover:bg-secondary hover:text-black transition-all shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] w-full cursor-pointer;
+  @apply bg-primary text-white px-6 py-2.5 text-lg uppercase border-3 border-black hover:bg-secondary hover:text-black transition-colors shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] w-full cursor-pointer;
 }
 
 .contact-form__submit:hover {
@@ -99,15 +99,7 @@
   box-shadow: 0 0 12px rgba(255, 59, 48, 0.6);
 }
 
-.contact-form__noscript {
-  font-size: 0.85rem;
-  font-weight: 700;
-  margin-top: 0.75rem;
-  padding: 0.65rem 0.85rem;
-  border: 2px solid #000000;
-  background-color: rgba(255, 214, 10, 0.25);
-}
-
-:host-context(html.js-enabled) .contact-form__noscript {
-  display: none;
+@media (prefers-reduced-motion: reduce) {
+  .contact-form__toast,
+  .contact-form__toast--closing { animation: none; }
 }
