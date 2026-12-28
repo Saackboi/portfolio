@@ -42,12 +42,43 @@
   backface-visibility: hidden;
 }
 
-.hero__artwork-image--body {
-  @apply w-full h-full object-cover object-right md:object-right-top;
-  transform: scale(1.15) translateZ(0);
+.hero__character {
+  position: absolute;
+  inset: 5% 6% 3% 0;
   transform-origin: 85% 80%;
-  backface-visibility: hidden;
-  mix-blend-mode: normal;
+  transform: scale(1.05);
+}
+
+.hero__character-frame {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: right bottom;
+  opacity: 0;
+}
+
+.hero__character-poster {
+  opacity: 1;
+}
+
+.hero__motion-control {
+  position: absolute;
+  z-index: 11;
+  inset: auto 1rem 1rem auto;
+  min-height: 2.75rem;
+  padding: 0.35rem 0.75rem;
+  border: 1px solid white;
+  background: #1a1a1a;
+  color: white;
+  cursor: pointer;
+  font-size: 0.8rem;
+}
+
+.hero__motion-control:focus-visible {
+  outline: 2px solid white;
+  outline-offset: 2px;
 }
 
 /* Left and bottom gradient overlay to blend seamlessly */
@@ -214,9 +245,8 @@
     top: auto;
   }
 
-  .hero__artwork-image--body {
-    object-fit: cover;
-    object-position: 52% bottom;
+  .hero__character {
+    inset-inline-end: 0;
     transform: none;
   }
 
@@ -265,25 +295,18 @@
     overflow: hidden;
   }
 
-  .hero__artwork-image--body {
-    object-fit: contain;
-    object-position: center bottom;
-    transform: scale(3.45);
+  .hero__character {
+    inset: 0 0 16%;
     transform-origin: center bottom;
+    transform: none;
   }
 
-  /* Standard height phones (e.g. iPhone 14/15 Pro 393x852, iPhone 13/12) */
-  @media (max-height: 875px) {
-    .hero__artwork-image--body {
-      transform: scale(3.05);
-    }
+  .hero__character-frame {
+    object-position: center bottom;
   }
 
-  /* Compact / small height phones (e.g. iPhone SE, screens <= 750px) */
-  @media (max-height: 750px) {
-    .hero__artwork-image--body {
-      transform: scale(2.65);
-    }
+  .hero__motion-control {
+    inset: 0.75rem auto auto 0.75rem;
   }
 
   .hero__artwork--bg {

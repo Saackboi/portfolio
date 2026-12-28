@@ -47,6 +47,7 @@ describe('HeroComponent', () => {
 
     expect(hero).toBeTruthy();
     expect(bgImg).toBeTruthy();
+    expect(bgImg?.getAttribute('src')).toBe('assets/shared/escenario.webp');
     expect(bgImg?.getAttribute('fetchpriority')).toBe('high');
     expect(headline?.textContent).toContain('KEVIN SÁNCHEZ');
     expect(cta).toBeTruthy();
@@ -60,10 +61,16 @@ describe('HeroComponent', () => {
 
     const hero = el.querySelector('section.hero') as HTMLElement | null;
     const intro = el.querySelector('.hero__intro') as HTMLElement | null;
+    const frames = [...el.querySelectorAll<HTMLImageElement>('.hero__character-frame')];
+    const pauseButton = el.querySelector<HTMLButtonElement>('.hero__motion-control');
 
     expect(hero).toBeTruthy();
     expect(intro).toBeTruthy();
     expect(getComputedStyle(hero!).display).not.toBe('none');
     expect(getComputedStyle(intro!).opacity).not.toBe('0');
+    expect(frames.map((frame) => frame.getAttribute('src'))).toEqual([
+      'assets/shared/cel_0.webp', null, null, null, null, null
+    ]);
+    expect(pauseButton?.hidden).toBe(true);
   });
 });
