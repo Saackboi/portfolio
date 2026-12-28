@@ -27,6 +27,7 @@ import { SeoService } from '../../core/services/seo.service';
 import { AboutSectionComponent } from './about/about-section.component';
 import { ContactSectionComponent } from './contact/contact-section.component';
 import { HeroComponent } from './hero/hero.component';
+import { LandingBackgroundsService } from './landing-backgrounds.service';
 import { ProjectGalleryComponent } from './projects/project-gallery.component';
 import { ProjectDetailModalComponent } from './projects/project-detail-modal/project-detail-modal.component';
 
@@ -49,7 +50,7 @@ export class LandingPage implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
   private readonly sectionNav = inject(SectionNavigationService);
   private readonly gsapAnimation = inject(GsapAnimationService);
-  private readonly portfolioContent = inject(PortfolioContentService);
+  private readonly backgrounds = inject(LandingBackgroundsService);
 
   protected readonly activeSection = this.sectionNav.activeSection;
   protected readonly isContactOpen = this.sectionNav.isContactOpen;
@@ -76,6 +77,7 @@ export class LandingPage implements OnInit {
       if (this.mountedContact) this.gsapAnimation.stop(this.mountedContact);
     });
     afterNextRender(() => {
+      this.backgrounds.warm();
       const preference = this.host.nativeElement.ownerDocument.defaultView?.matchMedia?.('(prefers-reduced-motion: reduce)');
       const finishMotion = () => {
         if (preference?.matches) {

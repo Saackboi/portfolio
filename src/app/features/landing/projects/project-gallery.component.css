@@ -16,10 +16,23 @@
 :host-context(.dark) .projects {
   --panel-ink: var(--color-background-light);
   --panel-paper: var(--color-card-dark);
-  background-image: url('/assets/backgrounds/bg_desk_night.webp');
+}
+
+.projects::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: url('/assets/backgrounds/bg_desk_night.webp') center / cover;
+  opacity: 0;
+  pointer-events: none;
+}
+
+:host-context(.dark) .projects::before {
+  opacity: 1;
 }
 
 .projects__container {
+  position: relative;
   display: grid;
   justify-items: center;
   gap: .5rem;
@@ -159,5 +172,6 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  .projects::before { transition: opacity .55s cubic-bezier(.4, 0, .2, 1); }
   .projects__nav-btn { transition: box-shadow .18s ease; }
 }

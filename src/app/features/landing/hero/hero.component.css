@@ -93,6 +93,16 @@
 /* Left and bottom gradient overlay to blend seamlessly */
 .hero__artwork-overlay {
   @apply absolute inset-0 z-1;
+}
+
+.hero__artwork-overlay::before,
+.hero__artwork-overlay::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+.hero__artwork-overlay::before {
   background: linear-gradient(
     to right,
     var(--color-background-light) 0%,
@@ -109,7 +119,8 @@
   );
 }
 
-:host-context(.dark) .hero__artwork-overlay {
+.hero__artwork-overlay::after {
+  opacity: 0;
   background: linear-gradient(
     to right,
     #1a1a1a 0%,
@@ -124,6 +135,16 @@
     rgba(26, 26, 26, 0.75) 8%,
     transparent 18%
   );
+}
+
+:host-context(.dark) .hero__artwork-overlay::before { opacity: 0; }
+:host-context(.dark) .hero__artwork-overlay::after { opacity: 1; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero { transition: background-color .5s cubic-bezier(.4, 0, .2, 1); }
+
+  .hero__artwork-overlay::before,
+  .hero__artwork-overlay::after { transition: opacity .55s cubic-bezier(.4, 0, .2, 1); }
 }
 
 .hero__error-glow {
@@ -355,6 +376,10 @@
   }
 
   .hero__artwork-overlay {
+    z-index: 2;
+  }
+
+  .hero__artwork-overlay::before {
     background: linear-gradient(
       to bottom,
       rgba(240, 240, 245, 0) 0%,
@@ -363,10 +388,9 @@
       rgba(240, 240, 245, 0.96) 72%,
       var(--color-background-light) 100%
     );
-    z-index: 2;
   }
 
-  :host-context(.dark) .hero__artwork-overlay {
+  .hero__artwork-overlay::after {
     background: linear-gradient(
       to bottom,
       rgba(15, 15, 20, 0) 0%,
@@ -375,7 +399,6 @@
       rgba(15, 15, 20, 0.95) 72%,
       #0f0f14 100%
     );
-    z-index: 2;
   }
 
   .hero__error-glow {
