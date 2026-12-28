@@ -7,7 +7,6 @@
 .not-found {
   --page-background: var(--color-background-dark);
   --page-foreground: var(--color-background-light);
-  --button-background: var(--color-card-dark);
 
   position: relative;
   box-sizing: border-box;
@@ -24,7 +23,6 @@
 .not-found[data-theme='light'] {
   --page-background: var(--color-background-light);
   --page-foreground: var(--color-dark);
-  --button-background: white;
 }
 
 .not-found__canvas {
@@ -69,30 +67,59 @@
 
 .not-found__actions {
   display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
   margin-block-start: 20px;
 }
 
 .not-found__link {
+  --button-shadow: var(--color-secondary);
+
   display: inline-flex;
   align-items: center;
   height: 34px;
   padding-inline: 15px;
-  border-radius: 999px;
-  background: var(--button-background);
-  color: inherit;
+  border: 3px solid var(--page-foreground);
+  background: black;
+  box-shadow: 4px 4px 0 var(--button-shadow);
+  color: white;
+  font-family: var(--font-display);
   font-size: 13px;
+  text-transform: uppercase;
 }
 
-.not-found__link:hover {
-  background: color-mix(in srgb, var(--color-primary) 20%, var(--button-background));
+.not-found__link--home {
+  --button-shadow: var(--color-primary);
+
+  border-color: black;
+  background: var(--color-secondary);
+  color: black;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .not-found__link:hover {
+    box-shadow: 6px 6px 0 var(--button-shadow);
+  }
 }
 
 .not-found__link:focus-visible {
-  outline: 2px solid currentColor;
+  outline: 2px solid var(--page-foreground);
   outline-offset: 2px;
 }
 
+.not-found__link:active {
+  box-shadow: none;
+}
+
 @media (prefers-reduced-motion: no-preference) {
+  .not-found__link {
+    transition: transform .2s ease, box-shadow .2s ease;
+  }
+
+  .not-found__link:active {
+    transform: translate(1px, 1px);
+  }
+
   .not-found__body h1,
   .not-found__body p,
   .not-found__actions {

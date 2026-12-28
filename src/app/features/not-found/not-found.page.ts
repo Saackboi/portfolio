@@ -14,9 +14,9 @@ import { createField } from './field';
 })
 export class NotFoundPage implements OnInit {
   readonly code = input('404');
-  readonly title = input('Page not found');
-  readonly message = input("This page doesn't exist or has moved.");
-  readonly homeLabel = input('Back to home');
+  readonly title = input('Página no encontrada');
+  readonly message = input('Esta página no existe o se ha movido.');
+  readonly homeLabel = input('Volver al inicio');
   readonly homeHref = input('/');
   readonly theme = input<'dark' | 'light'>('dark');
 
