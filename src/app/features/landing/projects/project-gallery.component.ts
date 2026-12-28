@@ -36,7 +36,7 @@ export class ProjectGalleryComponent {
   protected readonly isLoading = this.portfolioContent.loading;
   protected readonly loadError = this.portfolioContent.error;
   protected readonly selectedIndex = signal(0);
-  protected readonly carouselOptions = { captureWheel: false };
+  protected readonly carouselOptions = { captureWheel: false, cardHeight: 0.64 };
   protected readonly modalOpen = computed(() => !!this.sectionNav.activeProjectSlug() || this.sectionNav.isContactOpen());
   protected readonly pending = computed(() => this.projects().filter(project => project.image && !this.previews().has(project)));
   protected readonly ready = computed(() => !this.isLoading() && this.projects().length > 0 && this.pending().length === 0);

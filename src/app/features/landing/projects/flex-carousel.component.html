@@ -8,7 +8,7 @@
   <canvas #canvas class="flex-carousel__canvas" aria-hidden="true" [hidden]="mode() !== 'webgl'"></canvas>
   <span class="sr-only" id="project-carousel-keys">Usa las flechas para recorrer los proyectos y Enter para abrir el proyecto seleccionado.</span>
   @if (fallback()) {
-    <div class="flex-carousel__fallback">
+    <div class="flex-carousel__fallback" [style.--card-height]="cardHeight()" [style.--widest-aspect]="widestAspect()">
       @let visible = visibleItems();
       <div class="flex-carousel__side flex-carousel__side--left">
         @for (entry of visible.left; track entry.index) {
@@ -29,7 +29,7 @@
 
 <ng-template #preview let-entry>
   <button type="button" class="flex-carousel__card" tabindex="-1"
-    [style.aspect-ratio]="entry.item.image ? entry.item.image.naturalWidth / entry.item.image.naturalHeight : 4 / 3"
+    [style.aspect-ratio]="entry.item.image ? entry.item.image.naturalWidth / entry.item.image.naturalHeight : 640 / 420"
     [attr.aria-label]="'Abrir ' + entry.item.title" (click)="fallbackClick(entry.index, $event)">
     @if (entry.item.image; as image) {
       <img crossorigin="anonymous" [src]="image.src" [alt]="entry.item.title" draggable="false">

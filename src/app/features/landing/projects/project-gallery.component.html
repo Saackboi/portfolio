@@ -35,13 +35,17 @@
           <article class="projects__caption">
             <div aria-live="polite" aria-atomic="true">
               <h3 class="projects__caption-title">{{ project.title }}</h3>
-              <p class="projects__caption-text">{{ project.subtitle || project.tagline || project.description }}</p>
+              @if (project.description) {
+                <p class="projects__caption-text">{{ project.description }}</p>
+              }
             </div>
             <div class="projects__caption-meta">
               <span class="projects__counter" [attr.aria-label]="'Proyecto ' + position() + ' de ' + total()">
                 <strong>{{ position() }}</strong> / {{ total() }}
               </span>
-              @if (project.year) { <span>{{ project.year }}</span> }
+              @if (project.code || project.year) {
+                <span>{{ project.code }}@if (project.code && project.year) { • }{{ project.year }}</span>
+              }
             </div>
           </article>
         }

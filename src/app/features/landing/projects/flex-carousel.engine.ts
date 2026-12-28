@@ -433,6 +433,7 @@ export function createFlexCarousel(
   let scenePadX = 0;
   let sceneWidth = 1;
   let frameWidth = 5;
+  let widestAspect = 1;
   let pos = 0;
   let vel = 0;
   let goal = 0;
@@ -497,9 +498,14 @@ export function createFlexCarousel(
   };
 
   const metrics = (s: FlexCarouselSettings): Metrics => {
-    const imageHeight = Math.max(24, clamp01(s.cardHeight) * height - 2 * frameWidth);
-    const cardH = imageHeight + 2 * frameWidth;
     const fixed = FIT_ASPECT[s.fit];
+    // Scale the row uniformly so even its widest card can be centered on a narrow screen.
+    const imageWidthLimit = width * 0.92 - 2 * frameWidth;
+    const imageHeight = Math.max(1, Math.min(
+      clamp01(s.cardHeight) * height - 2 * frameWidth,
+      imageWidthLimit / (fixed || widestAspect)
+    ));
+    const cardH = imageHeight + 2 * frameWidth;
     const widths = slots.map(slot => (fixed || slot.aspect) * imageHeight + 2 * frameWidth);
     const centers: number[] = [];
     let cursor = 0;
@@ -1162,6 +1168,7 @@ export function createFlexCarousel(
       return null;
     }
     items.forEach(item => slots.push(loadSlot(item)));
+    widestAspect = slots.reduce((widest, slot) => Math.max(widest, slot.aspect), 1);
   } catch {
     dispose();
     return null;

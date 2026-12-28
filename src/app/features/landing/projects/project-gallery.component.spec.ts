@@ -143,7 +143,8 @@ describe('ProjectGalleryComponent', () => {
     region.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true, cancelable: true }));
     await fixture.whenStable();
     expect(el.querySelector('.projects__caption-title')?.textContent).toBe('KODEX');
-    expect(el.textContent).toContain('Arquitectura digital');
+    expect(el.querySelector('.projects__caption-text')?.textContent).toBe('Editor de arquitectura');
+    expect(el.querySelector('.projects__caption-meta')?.textContent).toContain('PRJ-02 • 2025');
 
     region.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
     expect(openProject).toHaveBeenCalledExactlyOnceWith('kodex');

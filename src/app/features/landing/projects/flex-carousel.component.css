@@ -5,6 +5,7 @@
 }
 
 .flex-carousel {
+  container-type: inline-size;
   position: relative;
   width: 100%;
   height: 100%;
@@ -44,7 +45,10 @@
   display: grid;
   place-items: center;
   box-sizing: content-box;
-  height: calc(50% - 2 * var(--bezel-width));
+  height: min(
+    calc(var(--card-height) - 2 * var(--bezel-width)),
+    calc((92cqw - 2 * var(--bezel-width)) / var(--widest-aspect))
+  );
   border: var(--bezel-width) solid var(--color-background-light);
   outline: 1px solid var(--color-dark);
   outline-offset: -1px;

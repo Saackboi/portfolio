@@ -30,6 +30,11 @@ export class FlexCarouselComponent {
   private dragged = false;
   private lastWheelAt = -Infinity;
   private readonly settings = computed(() => flexCarouselSettings(this.preset(), this.options()));
+  protected readonly cardHeight = computed(() => Math.min(1, Math.max(0, this.settings().cardHeight)) * 100 + '%');
+  protected readonly widestAspect = computed(() => this.items().reduce((widest, item) => {
+    const ratio = item.image ? item.image.naturalWidth / item.image.naturalHeight : 640 / 420;
+    return Math.max(widest, ratio);
+  }, 1));
   protected readonly mode = signal<'pending' | 'webgl' | 'fallback'>('pending');
   protected readonly fallback = computed(() => this.mode() === 'fallback');
 
