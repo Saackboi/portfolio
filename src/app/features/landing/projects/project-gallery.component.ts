@@ -1,32 +1,22 @@
+﻿import { isPlatformBrowser } from '@angular/common';
 import {
-  AfterRenderRef,
-  ChangeDetectionStrategy,
-  Component,
-  DestroyRef,
-  ElementRef,
-  HostListener,
-  Injector,
-  afterNextRender,
-  computed,
-  effect,
-  inject,
-  input,
-  signal
+  ChangeDetectionStrategy, Component, DestroyRef, HostListener, PLATFORM_ID,
+  computed, effect, inject, signal, viewChild
 } from '@angular/core';
-import { NgOptimizedImage } from '@angular/common';
 
+import { ProjectCard } from '../../../core/models/portfolio-content.model';
 import { GsapAnimationService } from '../../../core/services/gsap-animation.service';
 import { PortfolioContentService } from '../../../core/services/portfolio-content.service';
 import { SectionNavigationService } from '../../../core/services/section-navigation.service';
-import { ProjectCard } from '../../../core/models/portfolio-content.model';
-import { projectPath } from '../../../core/models/project-route';
+import { FlexCarouselComponent } from './flex-carousel.component';
 
-export const FIRST_CARD_READY_TIMEOUT_MS = 8000;
+export const PREVIEW_TIMEOUT_MS = 8000;
 
 @Component({
   selector: 'app-project-gallery',
+  standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [NgOptimizedImage],
+  imports: [FlexCarouselComponent],
   templateUrl: './project-gallery.component.html',
   styleUrl: './project-gallery.component.css'
 })
@@ -35,331 +25,84 @@ export class ProjectGalleryComponent {
 
   private readonly portfolioContent = inject(PortfolioContentService);
   private readonly sectionNav = inject(SectionNavigationService);
-  private readonly gsapAnimation = inject(GsapAnimationService);
-  private readonly host = inject(ElementRef<HTMLElement>);
-  private readonly injector = inject(Injector);
+  private readonly animation = inject(GsapAnimationService);
   private readonly destroyRef = inject(DestroyRef);
-
-  private readyTimeoutId: ReturnType<typeof setTimeout> | null = null;
-  private hasPlayedEntrance = false;
-  private carouselRender?: AfterRenderRef;
-  private carouselTrack?: HTMLElement;
-  private zoomCard?: HTMLElement;
-
-  constructor() {
-    this.destroyRef.onDestroy(() => {
-      this.clearReadyTimeout();
-      this.carouselRender?.destroy();
-      this.gsapAnimation.stop?.(this.host.nativeElement);
-      if (this.carouselTrack) this.gsapAnimation.stop?.(this.carouselTrack);
-      if (this.zoomCard) this.gsapAnimation.stop?.(this.zoomCard);
-    });
-
-    // Keep the photo timeout independent of the already visible project cards.
-    effect(() => {
-      const preparing = this.isActive() && this.showRealStage() && !this.isFirstCardReady();
-      if (!preparing) {
-        this.clearReadyTimeout();
-        return;
-      }
-
-      const active = this.activeProject();
-      if (!active?.image) {
-        this.markFirstCardReady();
-        return;
-      }
-
-      this.scheduleReadyTimeout();
-
-      afterNextRender(
-        () => {
-          if (this.isFirstCardReady() || !this.showRealStage()) {
-            return;
-          }
-          const activeImg = this.host.nativeElement.querySelector(
-            '.projects__stage:not(.projects__stage--loading) .polaroid-frame--active img.polaroid-frame__photo'
-          ) as HTMLImageElement | null;
-          if (activeImg && activeImg.complete && activeImg.naturalWidth > 0) {
-            this.resolveImageElementReady(activeImg);
-          }
-        },
-        { injector: this.injector }
-      );
-    });
-
-    // Decorate the first rendered stage without waiting for the image decode.
-    effect(() => {
-      if (!this.showRealStage() || this.hasPlayedEntrance) {
-        return;
-      }
-      this.hasPlayedEntrance = true;
-
-      if (this.isReducedMotion()) {
-        return;
-      }
-
-      afterNextRender(
-        () => {
-          if (!this.showRealStage()) {
-            return;
-          }
-          this.gsapAnimation.deskEntrance(this.host.nativeElement);
-        },
-        { injector: this.injector }
-      );
-    });
-
-
-  }
+  private readonly carousel = viewChild(FlexCarouselComponent);
+  private readonly previews = signal<ReadonlyMap<ProjectCard, HTMLImageElement | null>>(new Map());
 
   protected readonly projects = this.portfolioContent.projects;
   protected readonly indexableProjectSlugs = this.portfolioContent.indexableProjectSlugs;
   protected readonly projectPath = projectPath;
   protected readonly isLoading = this.portfolioContent.loading;
   protected readonly loadError = this.portfolioContent.error;
-  protected readonly selectedIndex = signal<number>(0);
-  protected readonly isOpening = signal<boolean>(false);
-  protected readonly openingSlug = signal<string>('');
-  protected readonly isFirstCardReady = signal<boolean>(false);
-  private readonly loadedImageIndices = signal<ReadonlySet<number>>(new Set());
-  private readonly failedImageIndices = signal<ReadonlySet<number>>(new Set());
-  private readonly timedOutIndices = signal<ReadonlySet<number>>(new Set());
-
-  protected readonly showRealStage = computed(
-    () => !this.isLoading() && !this.loadError() && this.projects().length > 0
+  protected readonly selectedIndex = signal(0);
+  protected readonly carouselOptions = { captureWheel: false };
+  protected readonly modalOpen = computed(() => !!this.sectionNav.activeProjectSlug() || this.sectionNav.isContactOpen());
+  protected readonly pending = computed(() => this.projects().filter(project => project.image && !this.previews().has(project)));
+  protected readonly ready = computed(() => !this.isLoading() && this.projects().length > 0 && this.pending().length === 0);
+  protected readonly items = computed(() => this.ready()
+    ? this.projects().map(project => ({ image: this.previews().get(project) ?? null, title: project.title }))
+    : []
   );
-  protected readonly showSkeleton = this.isLoading;
+  protected readonly activeProject = computed(() => this.projects()[this.selectedIndex()] ?? this.projects()[0]);
+  protected readonly total = computed(() => String(this.projects().length).padStart(2, '0'));
+  protected readonly position = computed(() => String(this.selectedIndex() + 1).padStart(2, '0'));
 
-  private touchStartX = 0;
-  private touchStartY = 0;
-
-  protected readonly totalCount = computed(() => this.projects().length);
-  protected readonly formattedIndex = computed(() => String(this.selectedIndex() + 1).padStart(2, '0'));
-  protected readonly formattedTotal = computed(() => String(this.totalCount()).padStart(2, '0'));
-  protected readonly progressPercent = computed(() => this.totalCount() ? Math.round(((this.selectedIndex() + 1) / this.totalCount()) * 100) : 0);
-
-  protected readonly activeProject = computed<ProjectCard | undefined>(() => {
-    const list = this.projects();
-    if (!list.length) return undefined;
-    const idx = Math.max(0, Math.min(this.selectedIndex(), list.length - 1));
-    return list[idx];
-  });
-
-  protected readonly prevProject = computed<ProjectCard | undefined>(() => {
-    const list = this.projects();
-    if (list.length <= 1) return undefined;
-    const idx = (this.selectedIndex() - 1 + list.length) % list.length;
-    return list[idx];
-  });
-
-  protected readonly nextProject = computed<ProjectCard | undefined>(() => {
-    const list = this.projects();
-    if (list.length <= 1) return undefined;
-    const idx = (this.selectedIndex() + 1) % list.length;
-    return list[idx];
-  });
-
-  selectProject(index: number, direction: number = 1, event?: MouseEvent): void {
-    const total = this.totalCount();
-    if (!this.showRealStage() || this.isOpening() || total <= 1) return;
-
-    if (event?.currentTarget instanceof HTMLElement) {
-      this.gsapAnimation.jellyTap(event.currentTarget);
-    }
-
-    const newIndex = (index + total) % total;
-    this.selectedIndex.set(newIndex);
-
-    this.carouselRender?.destroy();
-    this.carouselRender = afterNextRender(() => {
-      const track = this.host.nativeElement.querySelector('.projects__track') as HTMLElement | null;
-      this.carouselTrack = track ?? undefined;
-      if (this.carouselTrack) this.gsapAnimation.carouselSlide(this.carouselTrack, direction);
-    }, { injector: this.injector });
-  }
-
-  openProject(slug: string | undefined, event: Event): void {
-    event.preventDefault();
-    event.stopPropagation();
-    if (!this.showRealStage() || this.isOpening() || !slug) return;
-
-    this.isOpening.set(true);
-    this.openingSlug.set(slug);
-
-    const activeCard = this.host.nativeElement.querySelector(
-      '.projects__stage:not(.projects__stage--loading) .polaroid-frame--active'
-    ) as HTMLElement | null;
-    const blackout = this.host.nativeElement.querySelector('.projects__blackout') as HTMLElement | null;
-    const viewport = this.host.nativeElement.querySelector('.projects__viewport') as HTMLElement | null;
-
-    if (!activeCard || !blackout) {
-      this.sectionNav.openProject(slug);
-      this.isOpening.set(false);
-      this.openingSlug.set('');
-      return;
-    }
-
-    this.zoomCard = activeCard;
-    this.gsapAnimation.projectZoom(activeCard, blackout, viewport, () => {
-      if (this.destroyRef.destroyed) return;
-      this.sectionNav.openProject(slug);
-      afterNextRender(() => {
-        this.gsapAnimation.stop?.(activeCard);
-        this.zoomCard = undefined;
-        this.isOpening.set(false);
-        this.openingSlug.set('');
-      }, { injector: this.injector });
-    });
-  }
-
-  next(event?: MouseEvent): void {
-    this.selectProject(this.selectedIndex() + 1, 1, event);
-  }
-
-  prev(event?: MouseEvent): void {
-    this.selectProject(this.selectedIndex() - 1, -1, event);
-  }
-
-  @HostListener('window:keydown.ArrowLeft')
-  handleArrowLeft(): void {
-    if (this.sectionNav.activeSection() === 'proyectos' && !this.sectionNav.isContactOpen() && !this.sectionNav.activeProjectSlug()) {
-      this.prev();
-    }
-  }
-
-  @HostListener('window:keydown.ArrowRight')
-  handleArrowRight(): void {
-    if (this.sectionNav.activeSection() === 'proyectos' && !this.sectionNav.isContactOpen() && !this.sectionNav.activeProjectSlug()) {
-      this.next();
-    }
-  }
-
-  @HostListener('touchstart', ['$event'])
-  handleTouchStart(event: TouchEvent): void {
-    if (event.touches.length > 0) {
-      this.touchStartX = event.touches[0].clientX;
-      this.touchStartY = event.touches[0].clientY;
-    }
-  }
-
-  @HostListener('touchend', ['$event'])
-  handleTouchEnd(event: TouchEvent): void {
-    if (event.changedTouches.length > 0) {
-      const deltaX = event.changedTouches[0].clientX - this.touchStartX;
-      const deltaY = event.changedTouches[0].clientY - this.touchStartY;
-
-      // Ensure horizontal swipe is dominant over vertical scroll
-      if (Math.abs(deltaX) > 45 && Math.abs(deltaX) > Math.abs(deltaY)) {
-        if (deltaX < 0) {
-          this.next();
-        } else {
-          this.prev();
-        }
-      }
-    }
-  }
-
-  protected tapeClass(tone?: string): string {
-    return `polaroid-frame__tape--${tone ?? 'yellow'}`;
-  }
-
-  protected isDataUri(src?: string): boolean {
-    return !!src && src.startsWith('data:');
-  }
-
-  protected hasImageFallback(index: number): boolean {
-    if (this.failedImageIndices().has(index)) {
-      return true;
-    }
-    return this.timedOutIndices().has(index) && !this.loadedImageIndices().has(index);
-  }
-
-  protected onProjectImageLoad(index: number, event: Event): void {
-    this.loadedImageIndices.update(prev => {
-      if (prev.has(index)) return prev;
-      const next = new Set(prev);
-      next.add(index);
-      return next;
-    });
-
-    if (index !== this.selectedIndex() || this.isFirstCardReady()) {
-      return;
-    }
-
-    const img = event.target as HTMLImageElement | null;
-    this.resolveImageElementReady(img);
-  }
-
-  protected onProjectImageError(index: number): void {
-    this.failedImageIndices.update(prev => {
-      if (prev.has(index)) return prev;
-      const next = new Set(prev);
-      next.add(index);
-      return next;
-    });
-
-    if (index === this.selectedIndex()) {
-      this.markFirstCardReady();
-    }
-  }
-
-  private resolveImageElementReady(img: HTMLImageElement | null): void {
-    if (img && typeof img.decode === 'function') {
-      img
-        .decode()
-        .catch(() => undefined)
-        .finally(() => {
-          if (!this.destroyRef.destroyed) this.markFirstCardReady();
+  constructor() {
+    if (!isPlatformBrowser(inject(PLATFORM_ID))) return;
+    effect(onCleanup => {
+      if (this.isLoading() || this.loadError()) return;
+      const projects = this.projects();
+      const timeout = setTimeout(() => {
+        this.previews.update(current => {
+          const missing = projects.filter(project => project.image && !current.has(project));
+          if (!missing.length) return current;
+          const settled = new Map(current);
+          missing.forEach(project => settled.set(project, null));
+          return settled;
         });
-      return;
-    }
-    this.markFirstCardReady();
+      }, PREVIEW_TIMEOUT_MS);
+      onCleanup(() => clearTimeout(timeout));
+    });
   }
 
-  private scheduleReadyTimeout(): void {
-    if (this.readyTimeoutId !== null || this.isFirstCardReady()) {
-      return;
-    }
-
-    this.readyTimeoutId = setTimeout(() => {
-      this.readyTimeoutId = null;
-      if (this.isFirstCardReady()) {
-        return;
-      }
-
-      const activeIdx = this.selectedIndex();
-      this.timedOutIndices.update(prev => {
-        if (prev.has(activeIdx)) return prev;
-        const next = new Set(prev);
-        next.add(activeIdx);
-        return next;
-      });
-      this.markFirstCardReady();
-    }, FIRST_CARD_READY_TIMEOUT_MS);
-  }
-
-  private clearReadyTimeout(): void {
-    if (this.readyTimeoutId !== null) {
-      clearTimeout(this.readyTimeoutId);
-      this.readyTimeoutId = null;
+  protected async loadPreview(project: ProjectCard, event: Event): Promise<void> {
+    const image = event.target as HTMLImageElement;
+    try {
+      await image.decode?.();
+      this.finishPreview(project, image.naturalWidth > 0 ? image : null);
+    } catch {
+      this.finishPreview(project, null);
     }
   }
 
-  private markFirstCardReady(): void {
-    this.clearReadyTimeout();
-    if (!this.isFirstCardReady()) {
-      this.isFirstCardReady.set(true);
-    }
+  protected finishPreview(project: ProjectCard, image: HTMLImageElement | null): void {
+    if (this.destroyRef.destroyed || !this.projects().includes(project)) return;
+    this.previews.update(previous => {
+      if (previous.has(project)) return previous;
+      const next = new Map(previous);
+      next.set(project, image);
+      return next;
+    });
   }
 
-  private isReducedMotion(): boolean {
-    if (this.gsapAnimation.isReducedMotion?.()) {
-      return true;
-    }
-    return (
-      typeof window !== 'undefined' &&
-      typeof window.matchMedia === 'function' &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    );
+  protected move(delta: number, event?: MouseEvent): void {
+    if (this.modalOpen()) return;
+    if (event?.currentTarget instanceof HTMLElement) this.animation.jellyTap(event.currentTarget);
+    this.carousel()?.move(delta);
+  }
+
+  protected openProject(index: number): void {
+    const slug = this.projects()[index]?.slug;
+    if (slug && this.ready() && !this.modalOpen()) this.sectionNav.openProject(slug);
+  }
+
+  @HostListener('window:keydown', ['$event'])
+  protected globalArrow(event: KeyboardEvent): void {
+    if (event.defaultPrevented || this.sectionNav.activeSection() !== 'proyectos' || this.modalOpen()) return;
+    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+    if (!this.ready() || this.projects().length < 2) return;
+    event.preventDefault();
+    this.move(event.key === 'ArrowLeft' ? -1 : 1);
   }
 }

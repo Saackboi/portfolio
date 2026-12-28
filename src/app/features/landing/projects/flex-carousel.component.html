@@ -1,0 +1,22 @@
+<div #viewport class="flex-carousel"
+  role="region" aria-roledescription="carrusel" aria-label="Vistas previas de proyectos" tabindex="0"
+  (keydown)="fallbackKey($event)" (pointerdown)="fallbackDown($event)"
+  (pointermove)="fallbackMove($event)" (pointerup)="fallbackUp($event)"
+  (pointercancel)="cancelPointer()" (pointerleave)="cancelPointer()" (wheel)="fallbackWheel($event)">
+  <canvas #canvas class="flex-carousel__canvas" aria-hidden="true" [hidden]="mode() !== 'webgl'"></canvas>
+  @if (fallback()) {
+    <div class="flex-carousel__fallback">
+      @for (entry of visibleItems(); track entry.offset) {
+        <button type="button" class="flex-carousel__card" [style.grid-column]="entry.offset + 2"
+          [attr.aria-label]="(entry.offset === 0 ? 'Abrir ' : 'Centrar ') + entry.item.title" tabindex="-1"
+          (click)="fallbackClick(entry.index)">
+          @if (entry.item.image; as image) {
+            <img crossorigin="anonymous" [src]="image.src" [alt]="entry.item.title" draggable="false">
+          } @else {
+            <span>Vista previa no disponible</span>
+          }
+        </button>
+      }
+    </div>
+  }
+</div>
