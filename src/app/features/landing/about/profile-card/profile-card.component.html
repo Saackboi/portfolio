@@ -1,0 +1,24 @@
+<article class="profile-card" aria-labelledby="profile-card-name"
+  (pointermove)="tilt($event)" (pointerleave)="resetTilt($event)" (pointercancel)="resetTilt($event)">
+  <div class="profile-card__face">
+    <div class="profile-card__portrait">
+      <img src="assets/shared/koji_avatar.png" width="4096" height="4096"
+        alt="" decoding="async" class="profile-card__image">
+      <div class="profile-card__holo" aria-hidden="true"></div>
+      <div class="profile-card__identity">
+        <h3 id="profile-card-name">Kevin Sánchez</h3>
+        <p>Desarrollador Full-Stack</p>
+      </div>
+    </div>
+    <footer class="profile-card__footer">
+      <div class="profile-card__account">
+        <strong>@Saackboi</strong>
+        <span class="profile-card__status">SYS_ONLINE</span>
+      </div>
+      <button #contactButton class="profile-card__contact" type="button" (click)="openContact()">
+        <span aria-hidden="true" class="material-symbols-outlined">mail</span>
+        Contacto
+      </button>
+    </footer>
+  </div>
+</article>
