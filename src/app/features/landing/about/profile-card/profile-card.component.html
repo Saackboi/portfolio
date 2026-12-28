@@ -21,6 +21,14 @@
       <div class="profile-card__account">
         <strong>@Saackboi</strong>
         <span class="profile-card__status">SYS_ONLINE</span>
+      </div>
+      <div class="profile-card__actions">
+        <button #contactButton class="contact-control profile-card__contact" type="button"
+          (click)="openContact()" aria-label="CONTACTO">
+          <span class="contact-control__status-dot" aria-hidden="true"></span>
+          <span class="contact-control__badge">CONTACTO</span>
+          <span aria-hidden="true" class="material-symbols-outlined contact-control__icon">mail</span>
+        </button>
         <div class="profile-card__socials" role="group" aria-label="Redes sociales">
           @for (social of socials(); track social.href) {
             <a class="profile-card__social" [href]="social.href" target="_blank" rel="noopener noreferrer"
@@ -32,12 +40,6 @@
           }
         </div>
       </div>
-      <button #contactButton class="contact-control profile-card__contact" type="button"
-        (click)="openContact()" aria-label="CONTACTO">
-        <span class="contact-control__status-dot" aria-hidden="true"></span>
-        <span class="contact-control__badge">CONTACTO</span>
-        <span aria-hidden="true" class="material-symbols-outlined contact-control__icon">mail</span>
-      </button>
     </footer>
   </div>
 </article>
