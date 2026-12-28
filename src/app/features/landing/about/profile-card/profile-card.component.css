@@ -149,14 +149,6 @@
   background: var(--color-secondary);
 }
 
-.profile-card__contact {
-  gap: .35rem;
-  padding-inline: .6rem;
-  font-size: .9rem;
-}
-
-.profile-card__contact .contact-control__icon { font-size: 1.1rem; }
-
 .profile-card__holo {
   position: absolute;
   inset: 0;

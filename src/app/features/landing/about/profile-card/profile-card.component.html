@@ -22,8 +22,10 @@
         <strong>@Saackboi</strong>
         <span class="profile-card__status">SYS_ONLINE</span>
       </div>
-      <button #contactButton class="contact-control profile-card__contact" type="button" (click)="openContact()">
-        Contacto
+      <button #contactButton class="contact-control profile-card__contact" type="button"
+        (click)="openContact()" aria-label="Hablemos: abrir contacto">
+        <span class="contact-control__status-dot" aria-hidden="true"></span>
+        <span class="contact-control__badge">HABLEMOS</span>
         <span aria-hidden="true" class="material-symbols-outlined contact-control__icon">mail</span>
       </button>
     </footer>
