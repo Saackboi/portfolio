@@ -79,6 +79,17 @@
   opacity: 1;
 }
 
+@media (width > 1024px) {
+  .hero__character {
+    transform-origin: 85% bottom;
+  }
+
+  .hero__character-canvas {
+    --canvas-y: 100%;
+    top: calc(var(--canvas-y) - 4px);
+  }
+}
+
 /* Left and bottom gradient overlay to blend seamlessly */
 .hero__artwork-overlay {
   @apply absolute inset-0 z-1;
@@ -250,6 +261,7 @@
   .hero__character-canvas {
     --canvas-x: 52%;
     --canvas-y: 100%;
+    top: calc(var(--canvas-y) - 4px);
   }
 
   .hero__intro {
