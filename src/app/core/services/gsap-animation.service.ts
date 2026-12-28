@@ -1,5 +1,6 @@
 import { Injectable, NgZone, inject } from '@angular/core';
 import gsap from 'gsap';
+import type { ModalMotion } from '../animations/modal.animation';
 import {
   ParallaxLayer,
   animateAboutEntrance,
@@ -83,13 +84,18 @@ export class GsapAnimationService {
     this.ngZone.runOutsideAngular(() => retroJitter(element));
   }
 
-  modalOpen(overlay: HTMLElement, dialog: HTMLElement): void {
-    this.animate(overlay, () => animateModalOpen(overlay, dialog));
+  modalOpen(overlay: HTMLElement, dialog: HTMLElement, motion?: ModalMotion): void {
+    this.animate(overlay, () => animateModalOpen(overlay, dialog, motion));
   }
 
-  modalClose(overlay: HTMLElement, dialog: HTMLElement, onComplete: () => void): void {
+  modalClose(
+    overlay: HTMLElement,
+    dialog: HTMLElement,
+    onComplete: () => void,
+    motion?: ModalMotion
+  ): void {
     const done = () => this.ngZone.run(onComplete);
-    if (!this.animate(overlay, () => animateModalClose(overlay, dialog, done), false)) done();
+    if (!this.animate(overlay, () => animateModalClose(overlay, dialog, done, motion), false)) done();
   }
 
   setupParallax(container: HTMLElement, layers: ParallaxLayer[]): () => void {

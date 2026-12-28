@@ -1,17 +1,20 @@
 <div class="game-viewport">
   @switch (activeSection()) {
     @case ('inicio') {
-      <div #screenView class="screen-view" [attr.inert]="isContactOpen() || activeProjectSlug() ? '' : null">
+      <div class="screen-view" (animate.enter)="enterSection($event)" (animate.leave)="leaveSection($event)"
+        [attr.inert]="isContactOpen() || activeProjectSlug() ? '' : null">
         <app-hero />
       </div>
     }
     @case ('sobre-mi') {
-      <div #screenView class="screen-view" [attr.inert]="isContactOpen() || activeProjectSlug() ? '' : null">
+      <div class="screen-view" (animate.enter)="enterSection($event)" (animate.leave)="leaveSection($event)"
+        [attr.inert]="isContactOpen() || activeProjectSlug() ? '' : null">
         <app-about-section />
       </div>
     }
     @case ('proyectos') {
-      <div #screenView class="screen-view" [attr.inert]="isContactOpen() || activeProjectSlug() ? '' : null">
+      <div class="screen-view" (animate.enter)="enterSection($event)" (animate.leave)="leaveSection($event)"
+        [attr.inert]="isContactOpen() || activeProjectSlug() ? '' : null">
         <app-project-gallery />
       </div>
     }

@@ -1,4 +1,5 @@
 import {
+  AnimationCallbackEvent,
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
@@ -6,11 +7,14 @@ import {
   HostListener,
   Injector,
   OnInit,
+  PLATFORM_ID,
   afterNextRender,
   effect,
   inject,
   viewChild
 } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
+import gsap from 'gsap';
 
 import { keepDialogFocus } from '../../core/animations/dialog-focus';
 import { GsapAnimationService } from '../../core/services/gsap-animation.service';
@@ -51,15 +55,32 @@ export class LandingPage implements OnInit {
 
   private readonly host: ElementRef<HTMLElement> = inject(ElementRef);
   private readonly injector = inject(Injector);
+  private readonly platformId = inject(PLATFORM_ID);
   private readonly contactOverlay = viewChild<ElementRef<HTMLElement>>('contactOverlay');
   private readonly contactDialog = viewChild<ElementRef<HTMLElement>>('contactDialog');
   private contactTrigger?: HTMLElement;
   private mountedContact?: HTMLElement;
   protected contactClosing = false;
+  private readonly sectionEntries = new Map<HTMLElement, (restore: boolean) => void>();
+  private finishSectionExit?: () => void;
 
   constructor() {
-    inject(DestroyRef).onDestroy(() => {
+    const destroy = inject(DestroyRef);
+    destroy.onDestroy(() => {
+      this.finishSectionExit?.();
+      this.sectionEntries.forEach((finish) => finish(true));
       if (this.mountedContact) this.gsapAnimation.stop(this.mountedContact);
+    });
+    afterNextRender(() => {
+      const preference = this.host.nativeElement.ownerDocument.defaultView?.matchMedia?.('(prefers-reduced-motion: reduce)');
+      const finishMotion = () => {
+        if (preference?.matches) {
+          this.finishSectionExit?.();
+          this.sectionEntries.forEach((finish) => finish(true));
+        }
+      };
+      preference?.addEventListener('change', finishMotion);
+      destroy.onDestroy(() => preference?.removeEventListener('change', finishMotion));
     });
     effect(() => {
       const overlay = this.contactOverlay()?.nativeElement;
@@ -68,7 +89,7 @@ export class LandingPage implements OnInit {
         afterNextRender(() => {
           if (this.contactOverlay()?.nativeElement !== overlay || this.contactClosing) return;
           this.mountedContact = overlay;
-          this.gsapAnimation.modalOpen(overlay, dialog);
+          this.gsapAnimation.modalOpen(overlay, dialog, 'contact');
           dialog.querySelector<HTMLElement>('.contact-overlay__close')?.focus({ preventScroll: true });
         }, { injector: this.injector });
       } else if (this.mountedContact) {
@@ -77,6 +98,97 @@ export class LandingPage implements OnInit {
         this.contactClosing = false;
       }
     });
+  }
+
+  protected enterSection(event: AnimationCallbackEvent): void {
+    const direction = this.sectionNav.transitionDirection();
+    if (!isPlatformBrowser(this.platformId) || !direction || this.gsapAnimation.isReducedMotion()) {
+      event.animationComplete();
+      return;
+    }
+
+    const element = event.target as HTMLElement;
+    this.sectionEntries.get(element)?.(true);
+    let tween: gsap.core.Tween | undefined;
+    const finish = (restore: boolean) => {
+      tween?.kill();
+      if (restore) {
+        element.style.removeProperty('transform');
+        element.style.removeProperty('opacity');
+      }
+      this.sectionEntries.delete(element);
+      event.animationComplete();
+    };
+    this.sectionEntries.set(element, finish);
+    try {
+      tween = gsap.fromTo(element, { x: direction * 18, opacity: 0.86 }, {
+        x: 0,
+        opacity: 1,
+        duration: 0.22,
+        ease: 'power2.out',
+        onComplete: () => finish(true)
+      });
+    } catch {
+      finish(true);
+    }
+  }
+
+  protected leaveSection(event: AnimationCallbackEvent): void {
+    if (!isPlatformBrowser(this.platformId)) {
+      event.animationComplete();
+      return;
+    }
+
+    const element = event.target as HTMLElement;
+    const direction = this.sectionNav.transitionDirection();
+    const document = element.ownerDocument;
+    const heldFocus = element.contains(document.activeElement);
+
+    this.finishSectionExit?.();
+    this.sectionEntries.get(element)?.(false);
+    element.classList.add('screen-view--leaving');
+    element.inert = true;
+    element.setAttribute('aria-hidden', 'true');
+
+    if (heldFocus) {
+      afterNextRender(() => {
+        if (this.isContactOpen() || this.activeProjectSlug() ||
+            (document.activeElement !== document.body && !element.contains(document.activeElement))) return;
+
+        const heading = this.host.nativeElement.querySelector<HTMLElement>(
+          '.screen-view:not(.screen-view--leaving) h1, .screen-view:not(.screen-view--leaving) h2'
+        );
+        if (!heading) return;
+        heading.tabIndex = -1;
+        heading.focus({ preventScroll: true });
+      }, { injector: this.injector });
+    }
+
+    if (!direction || this.gsapAnimation.isReducedMotion()) {
+      element.hidden = true;
+      event.animationComplete();
+      return;
+    }
+
+    let tween: gsap.core.Tween | undefined;
+    const finish = () => {
+      tween?.kill();
+      element.hidden = true;
+      this.finishSectionExit = undefined;
+      event.animationComplete();
+    };
+    this.finishSectionExit = finish;
+    try {
+      tween = gsap.to(element, {
+        x: -direction * 14,
+        opacity: 0,
+        duration: 0.15,
+        ease: 'power1.in',
+        onComplete: finish
+      });
+    } catch {
+      finish();
+    }
   }
 
   ngOnInit(): void {
@@ -118,7 +230,7 @@ export class LandingPage implements OnInit {
     };
     if (overlay && dialog) {
       this.contactClosing = true;
-      this.gsapAnimation.modalClose(overlay, dialog, close);
+      this.gsapAnimation.modalClose(overlay, dialog, close, 'contact');
     } else {
       close();
     }

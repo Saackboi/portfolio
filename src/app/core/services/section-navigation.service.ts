@@ -1,56 +1,59 @@
+import { DestroyRef, Injectable, PLATFORM_ID, inject, signal } from '@angular/core';
 import { DOCUMENT, isPlatformBrowser } from '@angular/common';
-import { Injectable, PLATFORM_ID, afterNextRender, inject, signal } from '@angular/core';
 
 export type SectionId = 'inicio' | 'sobre-mi' | 'proyectos';
 
+const sectionOrder: readonly SectionId[] = ['inicio', 'sobre-mi', 'proyectos'];
+
 @Injectable({ providedIn: 'root' })
 export class SectionNavigationService {
-  private readonly document = inject(DOCUMENT);
-  private readonly platformId = inject(PLATFORM_ID);
-  private readonly isBrowser = isPlatformBrowser(this.platformId);
+  private readonly view = isPlatformBrowser(inject(PLATFORM_ID)) ? inject(DOCUMENT).defaultView : null;
 
   readonly activeSection = signal<SectionId>('inicio');
+  readonly transitionDirection = signal(0);
   readonly isContactOpen = signal(false);
   readonly activeProjectSlug = signal<string | null>(null);
 
   constructor() {
-    if (this.isBrowser) {
-      // Defer hash sync until after initial hydration so SSR and first client render match.
-      afterNextRender(() => {
-        this.initFromHash();
-        this.document.defaultView?.addEventListener('hashchange', () => this.initFromHash());
-      });
-    }
+    this.initFromHash(false);
+    const view = this.view;
+    const onHashChange = () => this.initFromHash();
+    view?.addEventListener('hashchange', onHashChange);
+    inject(DestroyRef).onDestroy(() => view?.removeEventListener('hashchange', onHashChange));
   }
 
-  private initFromHash(): void {
-    const view = this.document.defaultView;
-    if (!this.isBrowser || !view) return;
-    const hash = view.location.hash.replace('#', '');
+  private initFromHash(animate = true): void {
+    if (!this.view) return;
+    const hash = this.view.location.hash.replace('#', '');
     if (hash === 'contacto') {
       this.isContactOpen.set(true);
       return;
     }
     if (hash.startsWith('proyecto-')) {
       const slug = hash.replace('proyecto-', '');
-      this.activeSection.set('proyectos');
+      this.activateSection('proyectos', animate);
       this.activeProjectSlug.set(slug);
       return;
     }
     if (hash === 'sobre-mi' || hash === 'proyectos' || hash === 'inicio') {
-      this.activeSection.set(hash as SectionId);
+      this.activateSection(hash, animate);
       this.activeProjectSlug.set(null);
     }
   }
 
   setSection(section: SectionId): void {
-    this.activeSection.set(section);
+    this.activateSection(section);
     this.activeProjectSlug.set(null);
-    const view = this.document.defaultView;
-    if (this.isBrowser && view) {
-      const newUrl = `${view.location.pathname}#${section}`;
-      view.history.replaceState(null, '', newUrl);
+    if (this.view) {
+      const newUrl = `${this.view.location.pathname}#${section}`;
+      this.view.history.replaceState(null, '', newUrl);
     }
+  }
+
+  private activateSection(section: SectionId, animate = true): void {
+    const distance = sectionOrder.indexOf(section) - sectionOrder.indexOf(this.activeSection());
+    this.transitionDirection.set(animate ? Math.sign(distance) : 0);
+    this.activeSection.set(section);
   }
 
   openContact(): void {
@@ -67,19 +70,17 @@ export class SectionNavigationService {
 
   openProject(slug: string): void {
     this.activeProjectSlug.set(slug);
-    const view = this.document.defaultView;
-    if (this.isBrowser && view) {
-      const newUrl = `${view.location.pathname}#proyecto-${slug}`;
-      view.history.replaceState(null, '', newUrl);
+    if (this.view) {
+      const newUrl = `${this.view.location.pathname}#proyecto-${slug}`;
+      this.view.history.replaceState(null, '', newUrl);
     }
   }
 
   closeProject(): void {
     this.activeProjectSlug.set(null);
-    const view = this.document.defaultView;
-    if (this.isBrowser && view) {
-      const newUrl = `${view.location.pathname}#proyectos`;
-      view.history.replaceState(null, '', newUrl);
+    if (this.view) {
+      const newUrl = `${this.view.location.pathname}#proyectos`;
+      this.view.history.replaceState(null, '', newUrl);
     }
   }
 }
