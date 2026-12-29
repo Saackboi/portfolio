@@ -1,15 +1,10 @@
 @reference "../../../../styles.css";
 
 .about {
-  @apply w-full h-dvh pb-28 bg-background-light dark:bg-[#0a0a0d] relative flex flex-col justify-start overflow-y-auto overflow-x-hidden;
-  --heading-space: 3.5rem;
-  padding-block-start: calc(var(--top-nav-height, 0rem) + var(--heading-space));
+  @apply w-full h-[calc(100dvh-4rem)] md:min-h-[calc(100dvh-4.5rem)] pt-14 pb-28 sm:pt-20 md:pt-24 bg-background-light dark:bg-[#0a0a0d] relative flex flex-col justify-start overflow-y-auto overflow-x-hidden;
   -webkit-overflow-scrolling: touch;
   transition: background-color 0.5s cubic-bezier(0.4, 0, 0.2, 1);
 }
-
-@media (min-width: 40rem) { .about { --heading-space: 5rem; } }
-@media (min-width: 48rem) { .about { --heading-space: 6rem; } }
 
 /* Dual Background Layers for Smooth Theme Cross-Fade */
 .about__tablero {

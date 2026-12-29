@@ -6,8 +6,7 @@
   position: relative;
   display: grid;
   align-items: center;
-  height: 100dvh;
-  padding-block-start: var(--top-nav-height, 0rem);
+  height: calc(100dvh - 4.5rem);
   min-height: 0;
   overflow: auto;
   color: var(--panel-ink);
@@ -165,6 +164,7 @@
 @media (max-width: 640px) {
   .projects {
     --stage-height: clamp(12rem, 45dvh, 25rem);
+    height: calc(100dvh - 4rem);
   }
 
   .projects__container { padding-block-end: 3.75rem; }
