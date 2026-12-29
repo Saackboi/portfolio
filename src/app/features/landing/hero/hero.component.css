@@ -264,6 +264,53 @@
   transform: translate(2px, -2px);
 }
 
+@media (min-width: 105rem) and (min-height: 45rem) and (min-aspect-ratio: 16/9) {
+  .hero__container {
+    max-width: none;
+    padding-inline: clamp(4.5rem, 5vw, 9rem);
+  }
+
+  .hero__intro {
+    /* Leave room for the foreground on shorter and taller wide displays. */
+    width: clamp(37rem, calc(100vw - 125dvh), 46rem);
+    max-width: 100%;
+    padding-block: 0;
+    gap: clamp(1.6rem, 1.7vw, 2.1rem);
+  }
+
+  .hero__intro > * { margin-block: 0; }
+
+  .hero__title {
+    font-size: clamp(2.1rem, 2.2vw, 2.65rem);
+    line-height: 1.1;
+  }
+
+  .hero__name {
+    font-size: clamp(4.15rem, calc((100vw - 125dvh) * 0.121), 5.25rem);
+    line-height: 1.03;
+  }
+
+  .hero__bio { max-width: 100%; gap: 0.65rem; }
+
+  .hero__role {
+    font-size: clamp(1.25rem, 1.18vw, 1.45rem);
+    line-height: 1.4;
+  }
+
+  .hero__summary {
+    max-width: clamp(32rem, calc(100vw - 125dvh - 1rem), 100%);
+    font-size: clamp(1.08rem, 1.02vw, 1.25rem);
+    line-height: 1.58;
+  }
+
+  .hero__cta { padding-block-start: 0.15rem; }
+
+  .hero__cta-link {
+    font-size: 1.2rem;
+    padding-inline: 1.7rem;
+  }
+}
+
 /* Tablet Portrait Specific Rules (iPad Air / Mini: 768px - 1024px) */
 @media (min-width: 769px) and (max-width: 1024px) {
   .hero {
