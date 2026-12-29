@@ -43,7 +43,8 @@
       <div class="hero__headline">
         <h1 class="hero__title">
           HOLA, MI NOMBRE ES
-          <span class="hero__name">KEVIN SÁNCHEZ</span>
+          <span appFuzzyText class="hero__name" text="KEVIN SÁNCHEZ" [enabled]="!initialSketchVisible()"
+            [fuzzRange]="10" [baseIntensity]="0.14" [hoverIntensity]="0.4"></span>
         </h1>
       </div>
 

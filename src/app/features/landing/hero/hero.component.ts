@@ -13,6 +13,7 @@ import { IMAGE_LOADER, ImageLoaderConfig, NgOptimizedImage, isPlatformBrowser } 
 
 import { GsapAnimationService } from '../../../core/services/gsap-animation.service';
 import { SectionNavigationService } from '../../../core/services/section-navigation.service';
+import { FuzzyTextComponent } from '../../../shared/fuzzy-text/fuzzy-text.component';
 import { HERO_CHARACTER_TIMELINE } from './hero-character.timeline';
 
 const { exposures, durationMs, width, height } = HERO_CHARACTER_TIMELINE;
@@ -28,7 +29,7 @@ function heroResponsiveImageLoader(config: ImageLoaderConfig): string {
 @Component({
   selector: 'app-hero',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [NgOptimizedImage],
+  imports: [NgOptimizedImage, FuzzyTextComponent],
   providers: [{ provide: IMAGE_LOADER, useValue: heroResponsiveImageLoader }],
   templateUrl: './hero.component.html',
   styleUrl: './hero.component.css'
@@ -40,6 +41,7 @@ export class HeroComponent implements AfterViewInit, OnDestroy {
 
   private readonly sectionNav = inject(SectionNavigationService);
   private readonly gsapAnimation = inject(GsapAnimationService);
+  protected readonly initialSketchVisible = this.gsapAnimation.initialSketchVisible;
   private readonly host = inject(ElementRef<HTMLElement>);
   private readonly platformId = inject(PLATFORM_ID);
   private readonly injector = inject(Injector);
