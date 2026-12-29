@@ -1,75 +1,53 @@
-<div class="know-me">
-  <div class="know-me__layout">
-    
-    <!-- Left: Developer Dossier Main Card -->
-    <div class="know-me__dossier">
-      <div class="know-me__tape know-me__tape--top"></div>
-
-      <div class="know-me__panel">
-        <!-- Dossier Top Header -->
-        <div class="know-me__header">
-          <div class="know-me__terminal-dots">
-            <span class="know-me__dot know-me__dot--red"></span>
-            <span class="know-me__dot know-me__dot--yellow"></span>
-            <span class="know-me__dot know-me__dot--green"></span>
-          </div>
-          <div class="know-me__meta-tags">
-            <span class="know-me__stamp">VERIFIED</span>
-            <span class="know-me__tag">DEV_DOSSIER.log</span>
-          </div>
+<div class="know-me__layout">
+  <article class="know-me__dossier" aria-labelledby="know-me-title">
+    <div class="know-me__panel">
+      <header class="know-me__header">
+        <div class="know-me__file">
+          <span class="material-symbols-outlined" aria-hidden="true">badge</span>
+          <span>DEV_DOSSIER.log</span>
         </div>
+        <span class="know-me__tape know-me__stamp">VERIFIED</span>
+      </header>
 
-        <!-- Title -->
-        <div class="know-me__title-row">
-          <h3 class="know-me__title">
-            <span class="material-symbols-outlined know-me__icon">badge</span>
-            ¡Conóceme!
-          </h3>
-        </div>
+      <div class="know-me__sheet">
+        <h3 class="know-me__title" id="know-me-title">¡Conóceme!</h3>
 
-        <!-- Bio Body -->
         <div class="know-me__body">
-          <p>
-            ¡Hola! Mi nombre es <strong class="know-me__highlight">{{ profile.name }}</strong>, {{ profile.jobTitle }}.
+          <p class="know-me__lead">
+            ¡Hola! Mi nombre es <strong>Kevin Sánchez</strong>, <span class="know-me__role">Desarrollador Full-Stack.</span>
           </p>
           <p>
             {{ profile.summary }} Tengo experiencia llevando proyectos de inicio a fin, desde entender qué necesita el cliente hasta tener el sistema funcionando y siendo usado por los usuarios.
           </p>
           <p>
-            Combino desarrollo con <strong class="know-me__highlight">automatización y buenas prácticas de infraestructura</strong> para que las soluciones sean rápidas, estables y fáciles de mantener. No hago las cosas solo para que se vean bien, las hago para que funcionen bien.
-          </p>
-          <p class="know-me__education">
-            <span class="material-symbols-outlined know-me__education-icon">verified</span>
-            <span>Desarrollo & Gestión de Software — <strong>Universidad Tecnológica de Panamá</strong>.</span>
+            Combino desarrollo con <strong>automatización y buenas prácticas de infraestructura</strong> para que las soluciones sean rápidas, estables y fáciles de mantener. No hago las cosas solo para que se vean bien, las hago para que funcionen bien.
           </p>
         </div>
 
-        <!-- ORIZON Brand Presence Link (Clean & Minimalist) -->
-        <a
-          [href]="profile.orizon.url + '#'"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="know-me__orizon-btn"
-          title="ORIZON — Build Beyond Limits"
-        >
-          <div class="know-me__orizon-logo-box">
-            <img
-              src="assets/about/orizon_logo.webp"
-              alt="ORIZON Logo"
-              class="know-me__orizon-img"
-            />
-          </div>
-          <div class="know-me__orizon-text">
-            <span class="know-me__orizon-title">{{ profile.orizon.name }}</span>
-            <span class="know-me__orizon-slogan">Build Beyond Limits</span>
-          </div>
-          <span class="material-symbols-outlined know-me__orizon-arrow">arrow_outward</span>
-        </a>
+        <p class="know-me__education">
+          <span class="material-symbols-outlined" aria-hidden="true">verified</span>
+          <span>Desarrollo &amp; Gestión de Software — <strong>Universidad Tecnológica de Panamá</strong>.</span>
+        </p>
       </div>
-
-      <div class="know-me__tape know-me__tape--bottom"></div>
     </div>
 
-    <app-profile-card class="know-me__profile" />
-  </div>
+    <a
+      href="https://orizonteam.tech/#"
+      target="_blank"
+      rel="noopener noreferrer"
+      class="know-me__orizon-btn"
+      title="ORIZON — Build Beyond Limits"
+    >
+      <span class="know-me__orizon-logo-box">
+        <img src="assets/about/orizon_logo.webp" alt="ORIZON Logo" class="know-me__orizon-img" />
+      </span>
+      <span class="know-me__orizon-text">
+        <span class="know-me__orizon-title">ORIZON</span>
+        <span class="know-me__orizon-slogan">Build Beyond Limits</span>
+      </span>
+      <span class="material-symbols-outlined know-me__orizon-arrow" aria-hidden="true">arrow_outward</span>
+    </a>
+  </article>
+
+  <app-profile-card class="know-me__profile" />
 </div>
