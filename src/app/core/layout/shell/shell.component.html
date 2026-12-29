@@ -2,7 +2,14 @@
 @if (!isDetailRoute()) {
   <app-top-nav />
 }
-<main [class.pt-16]="!isDetailRoute()" [class.md:pt-18]="!isDetailRoute()" class="bg-[#1a1a1a] h-dvh max-h-dvh overflow-hidden flex flex-col">
+<main
+  [class.pt-16]="!isDetailRoute()"
+  [class.md:pt-18]="!isDetailRoute()"
+  [class.h-dvh]="!isDetailRoute()"
+  [class.max-h-dvh]="!isDetailRoute()"
+  [class.overflow-hidden]="!isDetailRoute()"
+  class="bg-[#1a1a1a] flex flex-col"
+>
   <!-- Feature routes render here. -->
   <router-outlet (activate)="onRouteActivate()" />
 </main>

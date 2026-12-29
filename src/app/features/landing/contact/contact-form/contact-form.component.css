@@ -98,3 +98,16 @@
   border-color: #ff3b30;
   box-shadow: 0 0 12px rgba(255, 59, 48, 0.6);
 }
+
+.contact-form__noscript {
+  font-size: 0.85rem;
+  font-weight: 700;
+  margin-top: 0.75rem;
+  padding: 0.65rem 0.85rem;
+  border: 2px solid #000000;
+  background-color: rgba(255, 214, 10, 0.25);
+}
+
+:host-context(html.js-enabled) .contact-form__noscript {
+  display: none;
+}

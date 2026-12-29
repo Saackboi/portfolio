@@ -1,26 +1,32 @@
-import { Injectable, inject, signal } from '@angular/core';
-import { DOCUMENT } from '@angular/common';
+import { DOCUMENT, isPlatformBrowser } from '@angular/common';
+import { Injectable, PLATFORM_ID, afterNextRender, inject, signal } from '@angular/core';
 
 export type SectionId = 'inicio' | 'sobre-mi' | 'proyectos';
 
 @Injectable({ providedIn: 'root' })
 export class SectionNavigationService {
   private readonly document = inject(DOCUMENT);
+  private readonly platformId = inject(PLATFORM_ID);
+  private readonly isBrowser = isPlatformBrowser(this.platformId);
 
   readonly activeSection = signal<SectionId>('inicio');
   readonly isContactOpen = signal(false);
   readonly activeProjectSlug = signal<string | null>(null);
 
   constructor() {
-    this.initFromHash();
-    if (typeof window !== 'undefined') {
-      window.addEventListener('hashchange', () => this.initFromHash());
+    if (this.isBrowser) {
+      // Defer hash sync until after initial hydration so SSR and first client render match.
+      afterNextRender(() => {
+        this.initFromHash();
+        this.document.defaultView?.addEventListener('hashchange', () => this.initFromHash());
+      });
     }
   }
 
   private initFromHash(): void {
-    if (typeof window === 'undefined') return;
-    const hash = window.location.hash.replace('#', '');
+    const view = this.document.defaultView;
+    if (!this.isBrowser || !view) return;
+    const hash = view.location.hash.replace('#', '');
     if (hash === 'contacto') {
       this.isContactOpen.set(true);
       return;
@@ -40,9 +46,10 @@ export class SectionNavigationService {
   setSection(section: SectionId): void {
     this.activeSection.set(section);
     this.activeProjectSlug.set(null);
-    if (typeof window !== 'undefined') {
-      const newUrl = `${window.location.pathname}#${section}`;
-      window.history.replaceState(null, '', newUrl);
+    const view = this.document.defaultView;
+    if (this.isBrowser && view) {
+      const newUrl = `${view.location.pathname}#${section}`;
+      view.history.replaceState(null, '', newUrl);
     }
   }
 
@@ -60,17 +67,19 @@ export class SectionNavigationService {
 
   openProject(slug: string): void {
     this.activeProjectSlug.set(slug);
-    if (typeof window !== 'undefined') {
-      const newUrl = `${window.location.pathname}#proyecto-${slug}`;
-      window.history.replaceState(null, '', newUrl);
+    const view = this.document.defaultView;
+    if (this.isBrowser && view) {
+      const newUrl = `${view.location.pathname}#proyecto-${slug}`;
+      view.history.replaceState(null, '', newUrl);
     }
   }
 
   closeProject(): void {
     this.activeProjectSlug.set(null);
-    if (typeof window !== 'undefined') {
-      const newUrl = `${window.location.pathname}#proyectos`;
-      window.history.replaceState(null, '', newUrl);
+    const view = this.document.defaultView;
+    if (this.isBrowser && view) {
+      const newUrl = `${view.location.pathname}#proyectos`;
+      view.history.replaceState(null, '', newUrl);
     }
   }
 }

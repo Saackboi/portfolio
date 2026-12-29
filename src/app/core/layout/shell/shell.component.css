@@ -2,3 +2,9 @@
 :host {
   display: block;
 }
+
+:host-context(html.no-js) main {
+  height: auto !important;
+  max-height: none !important;
+  overflow: visible !important;
+}

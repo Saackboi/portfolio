@@ -9,6 +9,7 @@ import {
   computed,
   effect,
   inject,
+  input,
   signal
 } from '@angular/core';
 import { NgOptimizedImage } from '@angular/common';
@@ -30,6 +31,8 @@ export const FIRST_CARD_READY_TIMEOUT_MS = 8000;
   styleUrl: './project-gallery.component.css'
 })
 export class ProjectGalleryComponent {
+  readonly isActive = input<boolean>(true);
+
   private readonly portfolioContent = inject(PortfolioContentService);
   private readonly sectionNav = inject(SectionNavigationService);
   private readonly gsapAnimation = inject(GsapAnimationService);
@@ -47,7 +50,7 @@ export class ProjectGalleryComponent {
 
     // Keep skeleton visible while Firebase loads and while the first active card/image prepares.
     effect(() => {
-      const preparing = this.showRealStage() && !this.isFirstCardReady();
+      const preparing = this.isActive() && this.showRealStage() && !this.isFirstCardReady();
       if (!preparing) {
         this.clearReadyTimeout();
         return;
@@ -79,7 +82,7 @@ export class ProjectGalleryComponent {
 
     // Run GSAP entrance only after real cards exist and the first card is ready.
     effect(() => {
-      if (!this.isStageReady() || this.hasPlayedEntrance) {
+      if (!this.isActive() || !this.isStageReady() || this.hasPlayedEntrance) {
         return;
       }
       this.hasPlayedEntrance = true;
@@ -154,8 +157,11 @@ export class ProjectGalleryComponent {
   protected readonly isStageReady = computed(
     () => this.showRealStage() && this.isFirstCardReady()
   );
+  protected readonly isPreparingStage = computed(
+    () => this.isActive() && this.showRealStage() && !this.isFirstCardReady()
+  );
   protected readonly showSkeleton = computed(
-    () => this.isLoading() || (this.showRealStage() && !this.isFirstCardReady())
+    () => this.isLoading() || this.isPreparingStage()
   );
 
   private touchStartX = 0;

@@ -62,7 +62,8 @@ export class HeroComponent implements AfterViewInit, OnDestroy {
     this.cleanupParallax?.();
   }
 
-  goToProjects(event?: MouseEvent): void {
+  goToProjects(event?: Event): void {
+    event?.preventDefault();
     if (event?.currentTarget instanceof HTMLElement) {
       this.gsapAnimation.jellyTap(event.currentTarget);
     }
