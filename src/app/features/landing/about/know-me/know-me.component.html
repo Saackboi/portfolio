@@ -30,7 +30,7 @@
         <!-- Bio Body -->
         <div class="know-me__body">
           <p>
-            ¡Hola! Mi nombre es <strong class="know-me__highlight">Kevin Sánchez</strong>, Desarrollador Full-Stack.
+            ¡Hola! Mi nombre es <strong class="know-me__highlight">{{ profile.name }}</strong>, {{ profile.jobTitle }}.
           </p>
           <p>
             Me especializo en construir sistemas completos para negocios que necesitan algo más que una página web. Tengo experiencia llevando proyectos de inicio a fin, desde entender qué necesita el cliente hasta tener el sistema funcionando y siendo usado por los usuarios.
@@ -46,7 +46,7 @@
 
         <!-- ORIZON Brand Presence Link (Clean & Minimalist) -->
         <a
-          href="https://orizonteam.tech/#"
+          [href]="profile.orizon.url + '#'"
           target="_blank"
           rel="noopener noreferrer"
           class="know-me__orizon-btn"
@@ -60,7 +60,7 @@
             />
           </div>
           <div class="know-me__orizon-text">
-            <span class="know-me__orizon-title">ORIZON</span>
+            <span class="know-me__orizon-title">{{ profile.orizon.name }}</span>
             <span class="know-me__orizon-slogan">Build Beyond Limits</span>
           </div>
           <span class="material-symbols-outlined know-me__orizon-arrow">arrow_outward</span>
