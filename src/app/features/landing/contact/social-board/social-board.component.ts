@@ -1,5 +1,7 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 
+import { publicProfile } from '../../public-profile';
+
 type SocialLink = {
   label: string;
   href: string;
@@ -19,14 +21,14 @@ export class SocialBoardComponent {
   protected readonly socials = signal<SocialLink[]>([
     {
       label: 'GITHUB',
-      href: 'https://github.com/Saackboi',
+      href: publicProfile.githubUrl,
       icon: 'github',
       tone: 'dark',
       tilt: 'left'
     },
     {
       label: 'LINKEDIN',
-      href: 'https://www.linkedin.com/in/kevinsanchez06',
+      href: publicProfile.linkedInUrl,
       icon: 'linkedin',
       tone: 'secondary',
       tilt: 'right'
