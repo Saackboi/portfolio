@@ -73,6 +73,10 @@
     overflow-x: hidden;
   }
 
+  @media (min-width: 64.0625rem) {
+    html:has(.game-viewport--document-scroll) { scrollbar-gutter: auto; }
+  }
+
   body {
     font-family: var(--font-body);
     background-color: var(--color-background-light);

@@ -127,6 +127,31 @@
   @apply w-full;
 }
 
+@media (min-width: 64.0625rem) and (max-height: 58rem) {
+  .about {
+    --heading-space: clamp(1rem, calc(18dvh - 7.5rem), 3rem);
+    --dossier-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    --dossier-inset-block: clamp(0.8rem, 1.7dvh, 1.2rem);
+    --dossier-section-gap: clamp(0.65rem, 1.4dvh, 0.9rem);
+    --dossier-paragraph-gap: 0.55rem;
+    --dossier-line-height: 1.5;
+    padding-block-end: clamp(0.75rem, 1.8dvh, 1rem);
+  }
+
+  .about__title { font-size: clamp(2.65rem, 5.85dvh, 3.35rem); }
+  .about__subtitle { max-width: 51rem; }
+}
+
+@media (min-width: 64.0625rem) and (max-height: 52rem) {
+  .about { --heading-space: 0.65rem; }
+  .about__heading { margin-bottom: 0.65rem; }
+  .about__title { font-size: clamp(2.45rem, 5.25dvh, 2.9rem); }
+}
+
+@media (min-width: 64.0625rem) and (max-width: 92rem) and (max-height: 58rem) {
+  :host-context(.gift-widget-enabled) .about { --dossier-link-offset: 4.5rem; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .about,
   .about__tablero { transition: none; }

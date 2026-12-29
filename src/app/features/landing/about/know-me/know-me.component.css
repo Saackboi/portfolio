@@ -8,7 +8,7 @@
 /* 2-Column Grid: Left Dossier Card, Right Profile Card */
 .know-me__layout {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: var(--dossier-columns, 1fr 1fr);
   gap: 2rem;
   align-items: stretch;
 }
@@ -30,7 +30,7 @@
 .know-me__panel {
   background-color: #faf8f2;
   background-image: radial-gradient(circle at 50% 0%, rgba(255, 255, 255, 0.95) 0%, rgba(244, 241, 230, 1) 100%);
-  padding: 1.6rem clamp(1.4rem, 2.15vw, 2rem);
+  padding: var(--dossier-inset-block, 1.6rem) clamp(1.4rem, 2.15vw, 2rem);
   border: 3px solid #000000;
   box-shadow: 0 16px 36px rgba(0, 0, 0, 0.28), 7px 7px 0px 0px rgba(0, 0, 0, 1);
   position: relative;
@@ -38,7 +38,7 @@
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 1.1rem;
+  gap: var(--dossier-section-gap, 1.1rem);
   transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
@@ -154,9 +154,9 @@
   display: flex;
   flex-direction: column;
   max-inline-size: 62ch;
-  gap: 0.8rem;
+  gap: var(--dossier-paragraph-gap, 0.8rem);
   font-size: clamp(1.025rem, 1.28vw, 1.18rem);
-  line-height: 1.6;
+  line-height: var(--dossier-line-height, 1.6);
   overflow-wrap: anywhere;
   color: #18181b;
   font-weight: 500;
@@ -212,6 +212,7 @@
   display: flex;
   align-items: center;
   gap: 0.9rem;
+  margin-inline-start: var(--dossier-link-offset, 0rem);
   padding: 0.6rem 0.9rem;
   background-color: #eaf3de;
   border: 2px solid #27500a;
