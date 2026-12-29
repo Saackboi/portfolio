@@ -9,12 +9,14 @@
   --nav-marker: #b8172d;
   --nav-cv: #ffd923;
   --nav-cv-halo: #241700;
+  --nav-target: 2.75rem;
 
   position: fixed;
   z-index: 50;
   inset: 0 0 auto;
   color: var(--nav-ink);
-  text-shadow: 1px 1px var(--nav-halo), -1px -1px var(--nav-halo), 0 0 5px var(--nav-halo);
+  text-shadow: 1px 0 var(--nav-halo), -1px 0 var(--nav-halo), 0 1px var(--nav-halo),
+    0 -1px var(--nav-halo), 0 0 5px var(--nav-halo);
 }
 
 :host-context(.dark) .top-nav {
@@ -34,6 +36,8 @@
 }
 
 @media (min-width: 48rem) {
+  .top-nav { --nav-target: 3rem; }
+
   .top-nav__row {
     display: grid;
     grid-template-columns: minmax(max-content, 1fr) auto minmax(max-content, 1fr);
@@ -54,7 +58,9 @@
 }
 
 .top-nav__logo {
-  @apply w-12 h-12 bg-primary flex items-center justify-center overflow-hidden;
+  @apply bg-primary flex items-center justify-center overflow-hidden;
+  width: clamp(3.25rem, 6.9vw, 3.625rem);
+  aspect-ratio: 1;
   border: 2px solid #141014;
   border-radius: 2px;
   box-shadow: 1px 2px 4px #10090e8c;
@@ -65,7 +71,7 @@
 .top-nav__brand-text { display: flex; flex-direction: column; line-height: 1; }
 
 .top-nav__title {
-  font: 400 1.875rem/1 var(--font-display);
+  font: 400 clamp(2.125rem, 4.4vw, 2.5rem)/0.95 var(--font-display);
   letter-spacing: -0.05em;
 }
 
@@ -74,13 +80,13 @@
   align-items: center;
   gap: 0.3rem;
   margin-top: 0.15rem;
-  font: 700 0.65rem/1 var(--font-body);
+  font: 700 clamp(0.72rem, 1.45vw, 0.8rem)/1 var(--font-body);
   letter-spacing: 0.05em;
 }
 
 .top-nav__status-dot {
-  width: 0.45rem;
-  height: 0.45rem;
+  width: 0.5rem;
+  height: 0.5rem;
   border-radius: 50%;
   background-color: var(--color-secondary);
   box-shadow: 0 0 0 1px #12301a, 0 0 6px var(--color-secondary);
@@ -93,9 +99,9 @@
   display: inline-flex;
   align-items: center;
   gap: 0.45rem;
-  min-height: 2.5rem;
+  min-height: var(--nav-target);
   padding: 0.35rem 0.75rem;
-  font: 750 0.92rem/1.1 system-ui, sans-serif;
+  font: 750 clamp(1.025rem, 1.9vw, 1.25rem)/1.1 system-ui, sans-serif;
   letter-spacing: 0.015em;
   text-transform: uppercase;
   text-shadow: inherit;
@@ -103,7 +109,7 @@
 }
 
 .top-nav__link-num {
-  font: 700 0.7rem/1 var(--font-body);
+  font: 700 0.8rem/1 var(--font-body);
 }
 
 .top-nav__link--active::after,
@@ -113,7 +119,7 @@
   left: 0.55rem;
   right: 0.55rem;
   bottom: 0.28rem;
-  height: 0.27rem;
+  height: 0.32rem;
   background: var(--nav-marker);
   clip-path: polygon(0 67%, 14% 27%, 76% 8%, 98% 22%, 100% 61%, 40% 62%, 4% 100%);
   rotate: -1deg;
@@ -125,25 +131,27 @@
 .top-nav__cv-btn {
   display: inline-flex;
   align-items: center;
-  gap: 0.35rem;
-  height: 2.5rem;
+  justify-content: center;
+  gap: 0.4rem;
+  min-width: var(--nav-target);
+  min-height: var(--nav-target);
   padding-inline: 0.55rem;
   color: var(--nav-cv);
   text-shadow: 1px 1px var(--nav-cv-halo), -1px -1px var(--nav-cv-halo), 0 0 4px var(--nav-cv-halo);
-  font: 400 0.85rem/1 var(--font-display);
+  font: 400 clamp(1.02rem, 2.2vw, 1.2rem)/1 var(--font-display);
   text-transform: uppercase;
   text-decoration: none;
 }
 
-.top-nav__cv-icon { font-size: 1.15rem; }
-.top-nav__cv-arrow { font-size: 0.95rem; }
+.top-nav__cv-icon { font-size: 1.35rem; }
+.top-nav__cv-arrow { font-size: 1.12rem; }
 
 .top-nav__toggle,
 .top-nav__mobile-toggle {
   display: grid;
   place-items: center;
-  width: 2.5rem;
-  height: 2.5rem;
+  width: var(--nav-target);
+  height: var(--nav-target);
   padding: 0;
   border: 0;
   color: inherit;
@@ -152,7 +160,21 @@
 }
 
 .top-nav__mobile-toggle { @apply md:hidden; }
-.top-nav__toggle-icon { font-size: 1.35rem; pointer-events: none; }
+.top-nav__toggle-icon { font-size: clamp(1.62rem, 3.5vw, 1.875rem); pointer-events: none; }
+
+@media (max-width: 24rem) {
+  .top-nav__container { padding-inline: 0.625rem; }
+  .top-nav__brand,
+  .top-nav__actions { gap: 0.35rem; }
+  .top-nav__logo { width: clamp(3rem, 14vw, 3.25rem); }
+  .top-nav__cv-btn { gap: 0.25rem; padding-inline: 0.3rem; }
+}
+
+@media (max-width: 22rem) {
+  .top-nav__container { padding-inline: 0.5rem; }
+  .top-nav__cv-icon,
+  .top-nav__cv-arrow { display: none; }
+}
 
 .top-nav__panel {
   display: flex;
@@ -170,14 +192,14 @@
 
 .top-nav__panel-link {
   position: relative;
-  min-height: 2.75rem;
-  padding: 0.55rem;
+  min-height: 3rem;
+  padding: 0.6rem 0.65rem;
   text-align: left;
   text-transform: uppercase;
-  font: 400 1.14rem/1.2 var(--font-display);
+  font: 400 1.3rem/1.2 var(--font-display);
 }
 
-.top-nav__panel-link--active::after { width: 6.75rem; right: auto; }
+.top-nav__panel-link--active::after { width: 7.5rem; right: auto; }
 
 .top-nav__panel-link--cv {
   display: flex;
