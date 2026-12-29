@@ -37,4 +37,24 @@ describe('SeoService', () => {
     const canonical = doc.querySelector("link[rel='canonical']");
     expect(canonical?.getAttribute('href')).toBe('https://kojidev.me/');
   });
+
+  it('updates a single canonical across project routes and marks missing pages noindex', () => {
+    const seo = TestBed.inject(SeoService);
+    const meta = TestBed.inject(Meta);
+
+    seo.setOpenGraph({ url: '/projects/orizon-page/' });
+    seo.setOpenGraph({ url: '/projects/cel-utp/' });
+    expect(document.querySelectorAll('link[rel="canonical"]')).toHaveLength(1);
+    expect(document.querySelector('link[rel="canonical"]')?.getAttribute('href'))
+      .toBe('https://kojidev.me/projects/cel-utp/');
+    expect(meta.getTag("property='og:url'")?.content).toBe('https://kojidev.me/projects/cel-utp/');
+
+    seo.setNotFound();
+    expect(document.querySelector('link[rel="canonical"]')).toBeNull();
+    expect(meta.getTag("property='og:url'")).toBeNull();
+    expect(meta.getTag("name='robots'")?.content).toBe('noindex');
+
+    seo.setOpenGraph({ url: '/' });
+    expect(meta.getTag("name='robots'")).toBeNull();
+  });
 });

@@ -55,6 +55,7 @@ export class PortfolioContentService {
   private readonly emptyPayload: PortfolioPayload = { projects: [], techStack: [] };
 
   private readonly data = signal<PortfolioPayload>(this.emptyPayload);
+  private readonly prerenderedProjectSlugs = signal<ReadonlySet<string> | null>(null);
   private readonly loadingState = signal(true);
   private readonly loadedState = signal(false);
   private readonly errorState = signal<string | null>(null);
@@ -62,6 +63,9 @@ export class PortfolioContentService {
   private loadPromise: Promise<void> | null = null;
 
   readonly projects = computed(() => this.data().projects);
+  readonly indexableProjectSlugs = computed(() => this.prerenderedProjectSlugs() ?? new Set(
+    this.projects().flatMap(({ slug }) => slug ? [slug] : [])
+  ));
   readonly techStack = computed(() => this.data().techStack);
   readonly loading = computed(() => this.loadingState());
   readonly error = computed(() => this.errorState());
@@ -73,6 +77,9 @@ export class PortfolioContentService {
         error: null
       });
       this.transferState.remove(PORTFOLIO_CONTENT_KEY);
+      this.prerenderedProjectSlugs.set(new Set(
+        transferred.payload.projects.flatMap(({ slug }) => slug ? [slug] : [])
+      ));
       this.data.set(this.restoreDomInlineImages(transferred.payload));
       this.errorState.set(transferred.error);
       this.loadingState.set(false);
@@ -309,13 +316,16 @@ export class PortfolioContentService {
     return {
       ...payload,
       projects: payload.projects.map(project => {
-        if (project.image !== SSR_DOM_IMAGE_MARKER) {
-          return project;
-        }
         const key = project.slug || project.title;
         return {
           ...project,
-          image: domImages.get(key) ?? ''
+          image: project.image === SSR_DOM_IMAGE_MARKER ? domImages.get(key) ?? '' : project.image,
+          heroImage: project.heroImage || domImages.get(`${key}:hero`),
+          archImage: project.archImage || domImages.get(`${key}:architecture`),
+          gallery: project.gallery?.map((shot, index) => ({
+            ...shot,
+            src: shot.src || domImages.get(`${key}:gallery:${index}`) || ''
+          }))
         };
       })
     };

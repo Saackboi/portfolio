@@ -8,20 +8,21 @@
           <div class="project-dossier__stamp">Top Secret</div>
           <div class="project-dossier__header">
             <span class="material-symbols-outlined project-dossier__icon">inventory_2</span>
-            <h2 class="project-dossier__title">Project Scope // Dossier</h2>
+            <h2 class="project-dossier__title">Propósito del proyecto</h2>
           </div>
-          @if (project.longDescription) {
+          @if (project.longDescription || project.description) {
             <p class="project-dossier__intro">
-              &gt; {{ project.longDescription }}
+              {{ project.longDescription || project.description }}
             </p>
           }
           @if (project.technicalChallenges?.length) {
+            <h3>Desafíos técnicos y soluciones</h3>
             <ul class="project-dossier__list">
               @for (challenge of project.technicalChallenges; track challenge; let index = $index) {
                 <li class="project-dossier__item">
                   <span class="project-dossier__index">{{ (index + 1).toString().padStart(2, '0') }}</span>
                   <div class="project-dossier__content">
-                    <h3 class="project-dossier__item-title">{{ challenge.title }}</h3>
+                    <h4 class="project-dossier__item-title">{{ challenge.title }}</h4>
                     @if (challenge.description) {
                       <p class="project-dossier__item-desc">{{ challenge.description }}</p>
                     }
@@ -31,8 +32,9 @@
             </ul>
           }
           <div class="project-dossier__footer">
-            <span class="project-dossier__footer-tag">AUTH: K. SANCHEZ</span>
-            <span>DATE: {{ project.year }}</span>
+            @if (project.year) {
+              <span>Año del proyecto: {{ project.year }}</span>
+            }
             @if (project.slug) {
               <span class="project-dossier__footer-tag">SLUG: {{ project.slug | uppercase }}</span>
             }
@@ -56,7 +58,9 @@
               <img
                 [alt]="project.title + ' architecture'"
                 class="project-architecture__image"
-                [ngSrc]="project.archImage"
+                [src]="project.archImage"
+                [attr.data-ssr-img]="project.archImage.startsWith('data:') ? (project.slug || project.title) + ':architecture' : null"
+                loading="lazy"
                 width="800"
                 height="600"
               />
@@ -67,12 +71,6 @@
               <span class="project-architecture__placeholder-text">ARCHITECTURE IMAGE</span>
             </div>
           }
-          <div class="project-architecture__stats">
-            <div class="project-architecture__stat">Latency: 24ms</div>
-            <div class="project-architecture__stat">Uptime: 99.9%</div>
-            <div class="project-architecture__stat">Req/s: 450</div>
-            <div class="project-architecture__stat">Status: Operational</div>
-          </div>
         </div>
       </div>
     </div>
@@ -94,7 +92,7 @@
       >
         <img
           class="project-architecture__modal-image"
-          [ngSrc]="project.archImage"
+                [src]="project.archImage"
           [alt]="project.title + ' architecture diagram'"
           width="1600"
           height="1200"

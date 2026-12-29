@@ -120,16 +120,21 @@
                           <span class="polaroid-frame__code">{{ p.code }} • {{ p.year }}</span>
                         </div>
 
-                        @if (i === selectedIndex() || !isActive()) {
+                        @if (p.slug && indexableProjectSlugs().has(p.slug)) {
                           <a
-                            [href]="p.slug ? '#dossier-' + p.slug : '#proyectos'"
+                            [href]="projectPath(p.slug)"
                             class="polaroid-frame__cta"
-                            (click)="openProject(p.slug, $event)"
-                            [attr.tabindex]="isStageReady() || !isActive() ? null : -1"
+                            [class.polaroid-frame__cta--inactive]="isActive() && i !== selectedIndex()"
+                            (click)="$event.stopPropagation()"
+                            [attr.tabindex]="!isActive() || (isStageReady() && i === selectedIndex()) ? null : -1"
                             [attr.aria-label]="'Ver proyecto ' + p.title"
                           >
                             VER PROYECTO →
                           </a>
+                        } @else if (p.slug && isActive() && i === selectedIndex()) {
+                          <button type="button" class="polaroid-frame__cta" (click)="openProject(p.slug, $event)">
+                            VER PROYECTO →
+                          </button>
                         }
                       </div>
                     </article>

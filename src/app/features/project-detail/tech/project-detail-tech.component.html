@@ -3,11 +3,11 @@
     <div class="project-tech__noise"></div>
     <div class="project-tech__mark">TOOLS</div>
     <div class="project-tech__container">
-      <h2 class="project-tech__title">Stack Tecnologico</h2>
-      <div class="project-tech__grid">
+      <h2 class="project-tech__title">Tecnologías</h2>
+      <ul class="project-tech__grid">
         @for (tech of project.techStackDetail; track tech) {
           @if (techCardFor(tech); as card) {
-            <article
+            <li
               class="project-tech__card {{ card.variant }}"
               [style.--tech-bg]="card.color"
               [style.--tech-border]="card.border"
@@ -29,10 +29,10 @@
                   <span class="project-tech__tag">{{ card.tagLabel }}</span>
                 }
               </div>
-            </article>
+            </li>
           }
         }
-      </div>
+      </ul>
     </div>
   </section>
 }

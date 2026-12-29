@@ -23,13 +23,16 @@ export class SeoService {
 
   setOpenGraph(options: { title?: string; description?: string; image?: string; url?: string }): void {
     const { title, description, image, url } = options;
+    this.meta.removeTag("name='robots'");
     if (title) {
       this.meta.updateTag({ property: 'og:title', content: title });
       this.meta.updateTag({ name: 'twitter:title', content: title });
+      this.meta.updateTag({ itemprop: 'name', content: title }, "itemprop='name'");
     }
     if (description) {
       this.meta.updateTag({ property: 'og:description', content: description });
       this.meta.updateTag({ name: 'twitter:description', content: description });
+      this.meta.updateTag({ itemprop: 'description', content: description }, "itemprop='description'");
     }
     if (image) {
       const fullImage = image.startsWith('http')
@@ -38,6 +41,8 @@ export class SeoService {
       this.meta.updateTag({ property: 'og:image', content: fullImage });
       this.meta.updateTag({ name: 'twitter:image', content: fullImage });
       this.meta.updateTag({ name: 'twitter:card', content: 'summary_large_image' });
+      this.meta.updateTag({ itemprop: 'image', content: fullImage }, "itemprop='image'");
+      this.document.querySelector("link[rel='image_src']")?.setAttribute('href', fullImage);
     }
     if (url) {
       const fullUrl = url.startsWith('http')
@@ -46,6 +51,14 @@ export class SeoService {
       this.meta.updateTag({ property: 'og:url', content: fullUrl });
       this.setCanonical(fullUrl);
     }
+  }
+
+  setNotFound(): void {
+    this.setTitle('Página no encontrada | Kevin Sánchez');
+    this.setDescription('La página que buscas no está disponible.');
+    this.meta.updateTag({ name: 'robots', content: 'noindex' });
+    this.meta.removeTag("property='og:url'");
+    this.document.querySelector("link[rel='canonical']")?.remove();
   }
 
   setCanonical(url: string): void {

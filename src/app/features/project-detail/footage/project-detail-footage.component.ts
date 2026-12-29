@@ -1,12 +1,10 @@
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, HostListener, Input, inject } from '@angular/core';
-import { NgOptimizedImage } from '@angular/common';
 
 import { ProjectCard } from '../../../core/models/portfolio-content.model';
 
 @Component({
   selector: 'app-project-detail-footage',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [NgOptimizedImage],
   templateUrl: './project-detail-footage.component.html',
   styleUrl: './project-detail-footage.component.css'
 })

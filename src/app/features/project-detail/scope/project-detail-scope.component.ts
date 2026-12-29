@@ -1,12 +1,12 @@
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, HostListener, Input, inject } from '@angular/core';
-import { CommonModule, NgOptimizedImage } from '@angular/common';
+import { UpperCasePipe } from '@angular/common';
 
 import { ProjectCard } from '../../../core/models/portfolio-content.model';
 
 @Component({
   selector: 'app-project-detail-scope',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CommonModule, NgOptimizedImage],
+  imports: [UpperCasePipe],
   templateUrl: './project-detail-scope.component.html',
   styleUrl: './project-detail-scope.component.css'
 })
