@@ -86,63 +86,108 @@ export class HeroComponent implements AfterViewInit, OnDestroy {
     const doc = hero.ownerDocument;
     const window = doc.defaultView;
     const background = hero.querySelector<HTMLImageElement>('.hero__artwork-image--bg');
-    const frames = [...hero.querySelectorAll<HTMLImageElement>('.hero__character-frame')];
+    const canvas = hero.querySelector('.hero__character-canvas');
+    const frames = [...(canvas?.querySelectorAll<HTMLImageElement>('.hero__character-frame') ?? [])];
 
-    if (!background || !window?.matchMedia || !frames[0]?.animate) return;
+    if (!background || !canvas || !window?.matchMedia || frames.length !== frameFiles.length ||
+        frames.some(frame => typeof frame.animate !== 'function' || typeof frame.decode !== 'function')) return;
 
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const animations: Animation[] = [];
+    let animations: Animation[] = [];
+    let phase: 'idle' | 'loading' | 'starting' | 'active' | 'fallback' = 'idle';
     let inViewport = !window.IntersectionObserver;
     let backgroundLoaded = background.complete;
-    let startedLoading = false;
     let destroyed = false;
 
-    const updatePlayback = () => {
-      if (motion.matches) {
-        animations.forEach((animation) => animation.cancel());
-        return;
-      }
+    const restorePoster = (next: 'idle' | 'fallback' = 'fallback') => {
+      canvas.classList.remove('hero__character-canvas--animated');
+      const batch = animations;
+      animations = [];
+      phase = next;
+      batch.forEach(animation => animation.cancel());
+    };
 
+    const updatePlayback = () => {
+      if (phase !== 'active') return;
       const playing = inViewport && !doc.hidden;
-      for (const animation of animations) {
-        if (playing && animation.playState !== 'running') animation.play();
-        if (!playing && animation.playState === 'running') animation.pause();
+      try {
+        for (const animation of animations) {
+          if (playing && animation.playState !== 'running') animation.play();
+          if (!playing && animation.playState === 'running') animation.pause();
+        }
+      } catch {
+        restorePoster();
       }
     };
 
     const loadFrames = async () => {
-      if (startedLoading || !backgroundLoaded || !inViewport || doc.hidden || motion.matches ||
+      if (phase !== 'idle' || !backgroundLoaded || !inViewport || doc.hidden || motion.matches ||
           this.gsapAnimation.initialSketchVisible()) return;
-      startedLoading = true;
+      phase = 'loading';
 
       try {
-        await Promise.all(frames.map((frame) => {
-          const source = frame.dataset['frameSrc'];
-          if (source) frame.src = source;
-          return frame.decode();
-        }));
+        const sources = frames.map((frame, index) =>
+          index === 0 ? frame.getAttribute('src') : frame.dataset['frameSrc']);
+        if (sources.some(source => !source?.trim())) {
+          restorePoster();
+          return;
+        }
+        frames.slice(1).forEach((frame, index) => { frame.src = sources[index + 1]!; });
+        await Promise.all(frames.map(frame => frame.decode()));
       } catch {
+        if (!destroyed) restorePoster();
         return;
       }
 
       if (destroyed) return;
+      if (motion.matches) {
+        restorePoster('idle');
+        return;
+      }
 
-      frames.forEach((frame, index) => {
-        const keyframes = exposures.map(({ file, startMs }) => ({
-          offset: startMs / durationMs,
-          opacity: file === frameFiles[index] ? 1 : 0,
-          easing: 'steps(1, end)'
-        }));
-        keyframes.push({ ...keyframes[0], offset: 1 });
-        animations.push(frame.animate(keyframes, {
-          duration: durationMs,
-          iterations: Infinity
-        }));
-      });
-      updatePlayback();
+      phase = 'starting';
+      const batch = animations;
+      try {
+        frames.forEach((frame, index) => {
+          const keyframes = exposures.map(({ file, startMs }) => ({
+            offset: startMs / durationMs,
+            opacity: file === frameFiles[index] ? 1 : 0,
+            easing: 'steps(1, end)'
+          }));
+          keyframes.push({ ...keyframes[0], offset: 1 });
+          const animation = frame.animate(keyframes, { duration: durationMs, iterations: Infinity });
+          batch.push(animation);
+          // Cancel rejects finished even during startup. Ignore callbacks from a retired batch.
+          void animation.finished.catch(() => {
+            if (animations === batch) restorePoster();
+          });
+          animation.pause();
+          animation.currentTime = 0;
+        });
+        batch.forEach(animation => animation.play());
+        await Promise.all(batch.map(animation => animation.ready));
+        if (animations !== batch) return;
+
+        const startTime = doc.timeline?.currentTime ?? batch[0].startTime;
+        if (startTime == null || batch.some(animation => animation.playState !== 'running')) {
+          restorePoster();
+          return;
+        }
+        // Release the poster at cel_00, with every opacity track sharing the same clock.
+        batch.forEach(animation => { animation.startTime = startTime; });
+        phase = 'active';
+        updatePlayback();
+        if (animations === batch) canvas.classList.add('hero__character-canvas--animated');
+      } catch {
+        if (animations === batch) restorePoster();
+      }
     };
 
     const sync = () => {
+      if (motion.matches) {
+        if (phase === 'starting' || phase === 'active') restorePoster('idle');
+        return;
+      }
       updatePlayback();
       void loadFrames();
     };
@@ -173,7 +218,7 @@ export class HeroComponent implements AfterViewInit, OnDestroy {
       background.removeEventListener('load', onBackgroundLoad);
       motion.removeEventListener('change', sync);
       doc.removeEventListener('visibilitychange', sync);
-      animations.forEach((animation) => animation.cancel());
+      restorePoster();
     };
   }
 

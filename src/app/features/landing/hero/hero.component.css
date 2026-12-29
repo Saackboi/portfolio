@@ -78,8 +78,18 @@
   opacity: 0;
 }
 
-.hero__character-poster {
-  opacity: 1;
+.hero__character-canvas:not(.hero__character-canvas--animated) .hero__character-frame:not(.hero__character-poster) {
+  visibility: hidden;
+}
+
+.hero__character-canvas:not(.hero__character-canvas--animated) .hero__character-poster {
+  /* A pending WAAPI effect must not dim the decoded poster. */
+  opacity: 1 !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero__character-frame:not(.hero__character-poster) { visibility: hidden; }
+  .hero__character-poster { opacity: 1 !important; }
 }
 
 @media (width > 1024px) {
