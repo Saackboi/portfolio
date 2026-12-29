@@ -4,7 +4,7 @@ import {
   input, output, PLATFORM_ID, signal, viewChild
 } from '@angular/core';
 import { mountThreeScene } from '../three-scene-host';
-import { CRUMPLE_CLOSE_FOLD, CRUMPLE_HOLD_MS, isCrumpleComplete } from './crumple-gesture';
+import { CRUMPLE_CLOSE_FOLD, isCrumpleComplete } from './crumple-gesture';
 import { shouldDismissPaperDrop } from './paper-drop';
 import type { PaperPoint, PaperScene } from './paper-scene';
 
@@ -43,7 +43,6 @@ export class PaperCrumpleComponent {
   private readonly injector = inject(Injector);
   private mounted?: ReturnType<typeof mountThreeScene<PaperScene>>;
   private hold?: Hold;
-  private holdTimer?: number;
   private fold = 0;
 
   constructor() {
@@ -62,7 +61,6 @@ export class PaperCrumpleComponent {
             this.viewport().nativeElement,
             canvas => createPaperScene(canvas, image, () => this.status.set('ready'), active => this.active.set(active), amount => {
               this.fold = amount;
-              this.tryCrumpleDismissal();
             }),
             () => this.showFallback()
           );
@@ -100,20 +98,24 @@ export class PaperCrumpleComponent {
     const hold = this.hold;
     if (!hold || !('pointer' in hold) || hold.pointer !== event.pointerId) return;
     this.moveHold(hold, { x: event.clientX - hold.start.x, y: event.clientY - hold.start.y });
-    this.tryCrumpleDismissal();
   }
 
   protected pointerFinish(event: PointerEvent, cancelled = false): void {
     const hold = this.hold;
     if (!hold || !('pointer' in hold) || hold.pointer !== event.pointerId) return;
+    if (cancelled || this.closing()) {
+      this.release(true);
+      return;
+    }
     const viewport = this.viewport().nativeElement.getBoundingClientRect();
     const { clientWidth: width, clientHeight: height } = this.sheet().nativeElement;
-    if (!cancelled && shouldDismissPaperDrop(hold.start, { x: event.clientX, y: event.clientY }, viewport, { width, height })) {
-      this.moveHold(hold, { x: event.clientX - hold.start.x, y: event.clientY - hold.start.y });
+    const end = { x: event.clientX, y: event.clientY };
+    if (shouldDismissPaperDrop(hold.start, end, viewport, { width, height })) {
+      this.moveHold(hold, { x: end.x - hold.start.x, y: end.y - hold.start.y });
       this.dismissGesture();
       return;
     }
-    this.release(cancelled);
+    this.release();
   }
 
   protected keyDown(event: KeyboardEvent): void {
@@ -129,7 +131,6 @@ export class PaperCrumpleComponent {
       event.preventDefault();
       const step = Math.max(18, Math.min(42, this.paperShortSide() * 0.085));
       this.moveHold(hold, { x: hold.offset.x + direction.x * step, y: hold.offset.y + direction.y * step });
-      this.tryCrumpleDismissal();
       return;
     }
     if (event.key !== ' ' && event.key !== 'Enter') return;
@@ -140,8 +141,16 @@ export class PaperCrumpleComponent {
   }
 
   protected keyUp(event: KeyboardEvent): void {
-    if (!this.hold || !('key' in this.hold) || this.hold.key !== event.key) return;
+    const hold = this.hold;
+    if (!hold || !('key' in hold) || hold.key !== event.key) return;
     event.preventDefault();
+    const elapsed = performance.now() - hold.startedAt;
+    const displacement = Math.hypot(hold.offset.x, hold.offset.y);
+    const folded = !hold.scene || this.fold >= CRUMPLE_CLOSE_FOLD;
+    if (!this.closing() && isCrumpleComplete(elapsed, displacement, this.paperShortSide(), folded)) {
+      this.dismissGesture();
+      return;
+    }
     this.release();
   }
 
@@ -161,7 +170,6 @@ export class PaperCrumpleComponent {
   }
 
   private endHold(): void {
-    window.clearTimeout(this.holdTimer);
     const hold = this.hold;
     this.hold = undefined;
     this.held.set(false);
@@ -176,7 +184,6 @@ export class PaperCrumpleComponent {
     this.held.set(true);
     scene?.hold(this.scenePoint(start));
     this.mounted?.invalidate();
-    this.holdTimer = window.setTimeout(() => this.tryCrumpleDismissal(), CRUMPLE_HOLD_MS);
   }
 
   private moveHold(hold: Hold, offset: PaperPoint): void {
@@ -197,16 +204,6 @@ export class PaperCrumpleComponent {
   private paperShortSide(): number {
     const sheet = this.sheet().nativeElement;
     return Math.min(sheet.clientWidth, sheet.clientHeight);
-  }
-
-  private tryCrumpleDismissal(): void {
-    const hold = this.hold;
-    if (!hold || this.closing() || (hold.scene && this.fold < CRUMPLE_CLOSE_FOLD)) return;
-    const elapsed = performance.now() - hold.startedAt;
-    if (elapsed < CRUMPLE_HOLD_MS) return;
-    if (isCrumpleComplete(elapsed, Math.hypot(hold.offset.x, hold.offset.y), this.paperShortSide(), true)) {
-      this.dismissGesture();
-    }
   }
 
   private dismissGesture(): void {
