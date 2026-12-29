@@ -1,7 +1,8 @@
 @reference "../../../../styles.css";
 
 .hero {
-  @apply relative w-full min-h-[calc(100dvh-4.5rem)] flex items-center overflow-hidden bg-background-light dark:bg-background-dark;
+  @apply relative w-full min-h-dvh flex items-center overflow-hidden bg-background-light dark:bg-background-dark;
+  padding-block-start: calc(var(--top-nav-height, 0rem) + var(--hero-top-gutter, 2rem));
 }
 
 /* Background Artwork Layer (Escenario) - Ultra Smooth Masked Fade */
@@ -37,7 +38,9 @@
 
 /* Foreground Character Layer (Cuerpo) - Desktop Full Scale */
 .hero__artwork--body {
-  @apply absolute top-0 right-0 w-full lg:w-[76%] xl:w-[72%] 2xl:w-[68%] h-full pointer-events-none z-5 overflow-hidden;
+  @apply absolute right-0 w-full lg:w-[76%] xl:w-[72%] 2xl:w-[68%] pointer-events-none z-5 overflow-hidden;
+  top: var(--top-nav-height, 0rem);
+  height: calc(100% - var(--top-nav-height, 0rem));
   transform: translateZ(0);
   backface-visibility: hidden;
 }
@@ -264,12 +267,12 @@
 /* Tablet Portrait Specific Rules (iPad Air / Mini: 768px - 1024px) */
 @media (min-width: 769px) and (max-width: 1024px) {
   .hero {
-    @apply min-h-[calc(100dvh-4.5rem)] py-8 px-6;
+    @apply pb-8 px-6;
   }
 
   .hero__artwork--body {
     width: 60%;
-    height: 90%;
+    height: calc((100% - var(--top-nav-height, 0rem)) * 0.9);
     right: 0;
     bottom: 0;
     top: auto;
@@ -308,9 +311,10 @@
 /* Mobile View: Centered Typography with Character Floating in Background */
 @media (max-width: 768px) {
   .hero {
-    height: calc(100dvh - 4rem);
-    max-height: calc(100dvh - 4rem);
-    @apply w-full flex flex-col justify-end items-center pt-2 pb-4 px-3.5 relative overflow-hidden;
+    height: 100dvh;
+    max-height: 100dvh;
+    @apply w-full flex flex-col justify-end items-center pb-4 px-3.5 relative overflow-hidden;
+    --hero-top-gutter: 0.5rem;
     padding-block-end: calc(1rem + var(--gift-widget-clearance, 0px));
     touch-action: pan-x pan-y;
   }
@@ -320,7 +324,7 @@
     display: block;
     position: absolute;
     width: 100%;
-    height: 100%;
+    height: calc(100% - var(--top-nav-height, 0rem));
     bottom: 0;
     top: auto;
     left: 50%;

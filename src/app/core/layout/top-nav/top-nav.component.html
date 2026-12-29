@@ -27,6 +27,7 @@
           href="#inicio"
           class="top-nav__link"
           [class.top-nav__link--active]="activeSection() === 'inicio'"
+          [attr.aria-current]="activeSection() === 'inicio' ? 'page' : null"
           (click)="navigateTo('inicio', $event)"
         >
           <span class="top-nav__link-num">01</span>
@@ -36,6 +37,7 @@
           href="#sobre-mi"
           class="top-nav__link"
           [class.top-nav__link--active]="activeSection() === 'sobre-mi'"
+          [attr.aria-current]="activeSection() === 'sobre-mi' ? 'page' : null"
           (click)="navigateTo('sobre-mi', $event)"
         >
           <span class="top-nav__link-num">02</span>
@@ -45,6 +47,7 @@
           href="#proyectos"
           class="top-nav__link"
           [class.top-nav__link--active]="activeSection() === 'proyectos'"
+          [attr.aria-current]="activeSection() === 'proyectos' ? 'page' : null"
           (click)="navigateTo('proyectos', $event)"
         >
           <span class="top-nav__link-num">03</span>
@@ -68,9 +71,9 @@
             class="top-nav__cv-btn"
             title="Ver Currículum Vitae (PDF)"
           >
-            <span class="material-symbols-outlined top-nav__cv-icon">description</span>
+            <span class="material-symbols-outlined top-nav__cv-icon" aria-hidden="true">description</span>
             <span class="top-nav__cv-text">CV</span>
-            <span class="material-symbols-outlined top-nav__cv-arrow">arrow_outward</span>
+            <span class="material-symbols-outlined top-nav__cv-arrow" aria-hidden="true">arrow_outward</span>
           </a>
         }
         <button
@@ -101,7 +104,8 @@
         type="button"
         class="top-nav__panel-link"
         [class.top-nav__panel-link--active]="activeSection() === 'inicio'"
-        (click)="navigateTo('inicio', $event)"
+        [attr.aria-current]="activeSection() === 'inicio' ? 'page' : null"
+        (click)="navigateTo('inicio')"
       >
         Inicio
       </a>
@@ -109,7 +113,8 @@
         href="#sobre-mi"
         class="top-nav__panel-link"
         [class.top-nav__panel-link--active]="activeSection() === 'sobre-mi'"
-        (click)="navigateTo('sobre-mi', $event)"
+        [attr.aria-current]="activeSection() === 'sobre-mi' ? 'page' : null"
+        (click)="navigateTo('sobre-mi')"
       >
         Sobre Mí
       </a>
@@ -117,7 +122,8 @@
         href="#proyectos"
         class="top-nav__panel-link"
         [class.top-nav__panel-link--active]="activeSection() === 'proyectos'"
-        (click)="navigateTo('proyectos', $event)"
+        [attr.aria-current]="activeSection() === 'proyectos' ? 'page' : null"
+        (click)="navigateTo('proyectos')"
       >
         Proyectos
       </a>
@@ -129,7 +135,7 @@
           class="top-nav__panel-link top-nav__panel-link--cv"
           (click)="closeMenu()"
         >
-          <span class="material-symbols-outlined">description</span>
+          <span class="material-symbols-outlined" aria-hidden="true">description</span>
           <span>VER CV (PDF)</span>
         </a>
       }

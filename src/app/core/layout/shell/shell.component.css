@@ -1,6 +1,12 @@
-/* Reserve space for the fixed nav so content does not hide behind it. */
 :host {
+  --top-nav-height: 4rem;
   display: block;
+}
+
+.shell-main--with-nav { padding-block-start: var(--top-nav-height); }
+
+@media (min-width: 48rem) {
+  :host { --top-nav-height: 4.5rem; }
 }
 
 @media (max-width: 768px) {
