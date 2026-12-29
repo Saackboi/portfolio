@@ -21,6 +21,17 @@
   pointer-events: none;
 }
 
+.game-viewport--document-scroll,
+.game-viewport--document-scroll .screen-view--about {
+  height: auto;
+  min-height: 100dvh;
+  overflow: clip visible;
+}
+
+.game-viewport--document-scroll .screen-view--leaving {
+  height: 100dvh;
+}
+
 .game-viewport:has(.screen-view--leaving) {
   isolation: isolate;
 }

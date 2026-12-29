@@ -1,15 +1,21 @@
 @reference "../../../../styles.css";
 
 .about {
-  @apply w-full h-dvh pb-28 bg-background-light dark:bg-[#0a0a0d] relative flex flex-col justify-start overflow-y-auto overflow-x-hidden;
-  --heading-space: 3.5rem;
+  @apply w-full min-h-dvh bg-background-light dark:bg-[#0a0a0d] relative flex flex-col justify-start;
+  --heading-space: 2.5rem;
   padding-block-start: calc(var(--top-nav-height, 0rem) + var(--heading-space));
-  -webkit-overflow-scrolling: touch;
+  padding-block-end: 4rem;
   transition: background-color 0.5s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-@media (min-width: 40rem) { .about { --heading-space: 5rem; } }
-@media (min-width: 48rem) { .about { --heading-space: 6rem; } }
+@media (min-width: 40rem) { .about { --heading-space: 4rem; } }
+
+@media (min-width: 48rem) {
+  .about {
+    --heading-space: clamp(3.5rem, 7.7dvh, 5rem);
+    padding-block-end: clamp(2rem, 4dvh, 3rem);
+  }
+}
 
 /* Dual Background Layers for Smooth Theme Cross-Fade */
 .about__tablero {
@@ -50,13 +56,13 @@
 }
 
 .about__container {
-  @apply container mx-auto px-4 sm:px-6 lg:px-8 relative z-10 max-w-6xl pb-20 md:pb-12;
+  @apply container mx-auto px-4 sm:px-6 lg:px-8 relative z-10 max-w-6xl;
 }
 
 .about__heading {
   position: relative;
   text-align: center;
-  margin-bottom: clamp(1.4rem, 2.8vh, 2.2rem);
+  margin-bottom: clamp(0.8rem, 1.5dvh, 1.1rem);
   flex-shrink: 0;
 }
 

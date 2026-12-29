@@ -5,6 +5,13 @@
 
 .shell-main--with-nav { padding-block-start: var(--top-nav-height); }
 
+.shell-main--with-nav:has(> app-landing-page > .game-viewport--document-scroll) {
+  height: auto;
+  min-height: 100dvh;
+  max-height: none;
+  overflow: visible;
+}
+
 @media (min-width: 48rem) {
   :host { --top-nav-height: 4.5rem; }
 }

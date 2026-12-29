@@ -1,4 +1,4 @@
-<div class="game-viewport">
+<div class="game-viewport" [class.game-viewport--document-scroll]="activeSection() === 'sobre-mi'">
   @switch (activeSection()) {
     @case ('inicio') {
       <div class="screen-view" (animate.enter)="enterSection($event)" (animate.leave)="leaveSection($event)"
@@ -7,7 +7,7 @@
       </div>
     }
     @case ('sobre-mi') {
-      <div class="screen-view" (animate.enter)="enterSection($event)" (animate.leave)="leaveSection($event)"
+      <div class="screen-view screen-view--about" (animate.enter)="enterSection($event)" (animate.leave)="leaveSection($event)"
         [attr.inert]="isContactOpen() || activeProjectSlug() ? '' : null">
         <app-about-section />
       </div>
