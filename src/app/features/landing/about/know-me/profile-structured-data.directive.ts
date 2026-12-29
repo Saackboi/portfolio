@@ -15,6 +15,7 @@ const profilePage = {
     name: publicProfile.name,
     alternateName: publicProfile.alternateName,
     jobTitle: publicProfile.jobTitle,
+    description: publicProfile.summary,
     sameAs: [publicProfile.githubUrl, publicProfile.linkedInUrl],
     // The ORIZON site linked from the profile lists Kevin as a co-founder.
     affiliation: {

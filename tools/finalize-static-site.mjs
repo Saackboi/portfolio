@@ -26,8 +26,24 @@ function canonical(document) {
   return new URL(links[0].href);
 }
 
+function markdownText(value) {
+  assert.ok(typeof value === 'string' && value.trim(), 'Expected nonempty public text');
+  return value.trim().replace(/\s+/g, ' ')
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/[\\`*_\[\]]/g, '\\$&');
+}
+
+function markdownLink(label, url) {
+  const target = new URL(url);
+  assert.equal(target.protocol, 'https:');
+  assert.ok(!target.username && !target.password && !target.search && !target.hash,
+    'Expected a clean public URL');
+  const href = target.href.replace(/\(/g, '%28').replace(/\)/g, '%29');
+  return `- [${markdownText(label)}](${href})`;
+}
+
 assert.ok(Object.hasOwn(routes, '/'), 'The homepage must be prerendered');
-const home = await readPage(join(browser, 'index.html'), document => {
+const { url: home, person } = await readPage(join(browser, 'index.html'), document => {
   const projectLinks = [...document.querySelectorAll('app-project-gallery a[href^="/projects/"]')]
     .map(link => link.getAttribute('href'));
   assert.deepEqual([...new Set(projectLinks)].sort(), projectRoutes.map(route => `${route}/`),
@@ -36,20 +52,27 @@ const home = await readPage(join(browser, 'index.html'), document => {
   const url = canonical(document);
   assert.equal(url.href, `${url.origin}/`, 'Expected the homepage canonical at the site root');
   assert.equal(url.protocol, 'https:');
-  return url;
+  // Read the verified profile already published by Angular in the static homepage.
+  const profile = [...document.head.querySelectorAll('script[type="application/ld+json"]')]
+    .map(script => JSON.parse(script.textContent))
+    .find(entry => entry['@type'] === 'ProfilePage');
+  assert.equal(profile?.url, url.href, 'Expected public profile JSON-LD for the homepage');
+  assert.equal(profile.mainEntity?.['@type'], 'Person');
+  return { url, person: profile.mainEntity };
 });
 
 const locations = [home.href];
+const projectLinks = [];
 for (const route of projectRoutes) {
   const directory = join(browser, route.slice(1));
-  const url = await readPage(join(directory, 'index.html'), async document => {
+  const { url, title } = await readPage(join(directory, 'index.html'), async document => {
     const url = canonical(document);
+    const title = document.querySelector('article.project-detail h1')?.textContent.trim();
     const description = document.querySelector('meta[name="description"]')?.content;
     const openGraph = name => document.querySelector(`meta[property="og:${name}"]`)?.content;
     assert.equal(url.href, new URL(`${route}/`, home).href);
     assert.equal(openGraph('url'), url.href);
-    assert.ok(document.querySelector('article.project-detail h1')?.textContent.trim(),
-      `Missing project HTML for ${route}`);
+    assert.ok(title, `Missing project HTML for ${route}`);
     assert.ok(description && openGraph('description') === description, `Missing description for ${route}`);
     assert.equal(openGraph('title'), document.title);
     const shareImage = new URL(openGraph('image'));
@@ -67,9 +90,10 @@ for (const route of projectRoutes) {
         .toFile(join(directory, 'social-preview.jpg'));
     }
 
-    return url;
+    return { url, title };
   });
   locations.push(url.href);
+  projectLinks.push(markdownLink(title, url));
 }
 
 await readPage(join(browser, '404.html'), document => {
@@ -86,5 +110,26 @@ const sitemap = [
   '</urlset>',
   ''
 ].join('\n');
+
+// Include the official GitHub profile, which is accessible without signing in.
+const githubUrl = person.sameAs.find(url => new URL(url).origin === 'https://github.com');
+const llms = [
+  `# ${markdownText(person.name)} (${markdownText(person.alternateName)})`,
+  '',
+  `> ${markdownText(person.jobTitle)}. «${markdownText(person.description)}»`,
+  '',
+  '## Proyectos públicos',
+  '',
+  ...projectLinks,
+  '',
+  '## Enlaces oficiales',
+  '',
+  markdownLink('Portafolio', home),
+  markdownLink('GitHub', githubUrl),
+  markdownLink(person.affiliation.name, person.affiliation.url),
+  ''
+].join('\n');
+
 await writeFile(join(browser, 'sitemap.xml'), sitemap);
-console.log(`Generated sitemap with ${locations.length} canonical URLs (${projectRoutes.length} projects).`);
+await writeFile(join(browser, 'llms.txt'), llms);
+console.log(`Generated sitemap.xml and llms.txt for ${locations.length} canonical URLs (${projectRoutes.length} projects).`);

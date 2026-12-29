@@ -43,6 +43,7 @@ describe('profile structured data', () => {
         name: 'Kevin Sánchez',
         alternateName: 'Koji',
         jobTitle: 'Desarrollador Full-Stack',
+        description: 'Me especializo en construir sistemas completos para negocios que necesitan algo más que una página web.',
         sameAs: [githubUrl, linkedInUrl],
         affiliation: {
           '@type': 'Organization',
@@ -53,6 +54,9 @@ describe('profile structured data', () => {
     });
     expect(initialDocument.querySelector('.know-me__body p')?.textContent).toContain(
       'Kevin Sánchez, Desarrollador Full-Stack.'
+    );
+    expect(initialDocument.querySelector('.know-me__body')?.textContent).toContain(
+      profile.mainEntity.description
     );
     for (const url of [githubUrl, linkedInUrl, 'https://orizonteam.tech/#']) {
       expect(initialDocument.querySelector(`a[href="${url}"]`)).not.toBeNull();
