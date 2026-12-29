@@ -1,4 +1,4 @@
-﻿.projects {
+.projects {
   --stage-height: clamp(14rem, 56dvh, 35rem);
   --panel-ink: var(--color-dark);
   --panel-paper: #f7f4ee;
@@ -174,4 +174,30 @@
 @media (prefers-reduced-motion: no-preference) {
   .projects::before { transition: opacity .55s cubic-bezier(.4, 0, .2, 1); }
   .projects__nav-btn { transition: box-shadow .18s ease; }
+}
+
+.projects__static-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17.5rem), 1fr));
+  gap: 1.5rem;
+}
+
+.projects__static-list .projects__caption { width: 100%; margin: 0; }
+
+.projects__static-list img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: contain;
+  margin-bottom: .75rem;
+}
+
+.projects__detail-link { text-decoration: underline; }
+
+:host-context(html.no-js) .projects {
+  height: auto;
+  min-height: 0;
+  max-height: none;
+  overflow: visible;
+  padding: 3rem 0;
 }

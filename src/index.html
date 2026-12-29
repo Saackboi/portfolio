@@ -5,8 +5,7 @@
   <title>Kevin Sánchez — Desarrollador Full-Stack | .NET & Angular</title>
   <base href="/">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <script>document.documentElement.classList.remove('no-js');document.documentElement.classList.add('js-enabled');</script>
-  <noscript><style>#initial-loading-sketch{display:none!important}</style></noscript>
+  <script>document.documentElement.classList.replace('no-js', 'js-enabled');</script>
   <meta name="author" content="Kevin Sánchez">
   <meta name="description" content="Desarrollador Full-Stack especializado en .NET y Angular. Construyo sistemas completos y escalables de inicio a fin, combinando arquitectura sólida, automatización y buenas prácticas de infraestructura.">
   <meta name="keywords" content="Kevin Sánchez, Full-Stack, .NET, C#, Angular, SQL Server, Docker, Azure, TypeScript, Portfolio, Desarrollador Web">
@@ -69,13 +68,7 @@
   >
   <noscript>
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
-    <style>
-      #initial-loading-sketch{display:none}
-      .initial-fallback{box-sizing:border-box;min-height:100svh;display:grid;align-content:center;justify-items:start;gap:1rem;padding:clamp(2rem,8vw,8rem);color:#fff;background:linear-gradient(90deg,#0b0b0ee6,#0b0b0e55),#0b0b0e url("assets/shared/escenario.webp") center/cover no-repeat}
-      .initial-fallback h1{margin:0;font:clamp(2.5rem,7vw,5rem)/1.1 "Permanent Marker",sans-serif;color:#5ded84}
-      .initial-fallback p{margin:0}
-      .initial-fallback a{color:inherit;text-decoration:underline}
-    </style>
+    <style>#initial-loading-sketch{display:none!important}</style>
   </noscript>
   <style>
     .initial-sketch{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;overflow:hidden;background:#0b0b0e url("assets/backgrounds/bg_loading_inicio.webp") center/cover no-repeat}
@@ -86,7 +79,9 @@
     .initial-sketch__eye--playing .initial-sketch__eye-poster{visibility:hidden}
     .initial-sketch__text{font-family:"Permanent Marker",cursive,sans-serif;font-size:.95rem;text-transform:uppercase;letter-spacing:.14em;color:#fff;margin:0;animation:initial-flicker 1.6s ease-in-out infinite}
     @keyframes initial-flicker{0%,100%{opacity:1}50%{opacity:.6}}
+    html.no-js .initial-sketch{display:none!important}
     @media (prefers-reduced-motion:reduce){
+      .initial-sketch{display:none!important}
       .initial-sketch__eye img.initial-sketch__eye-animation{display:none}
       .initial-sketch__eye--playing .initial-sketch__eye-poster{visibility:visible}
       .initial-sketch__text{animation:none}
@@ -104,14 +99,6 @@
       <p class="initial-sketch__text">Bocetando...</p>
     </div>
   </div>
-  <noscript>
-    <main class="initial-fallback">
-      <h1>Kevin Sánchez</h1>
-      <p>Desarrollador Full-Stack · .NET y Angular</p>
-      <p>Activa JavaScript para navegar por el portafolio.</p>
-      <a href="Kevin_Sanchez_CV.pdf">Ver CV (PDF)</a>
-    </main>
-  </noscript>
   <script>
     (() => {
       const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');

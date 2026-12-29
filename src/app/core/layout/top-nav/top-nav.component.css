@@ -227,3 +227,24 @@
   .top-nav__cv-btn:hover { text-decoration: underline; text-underline-offset: 0.25em; }
   .top-nav__toggle:hover .top-nav__toggle-icon { color: var(--nav-cv); }
 }
+
+.top-nav__link--nojs { display: none; }
+
+:host-context(html.no-js) .top-nav__link--nojs { display: inline-flex; }
+
+:host-context(html.no-js) .top-nav {
+  position: relative;
+}
+
+@media (max-width: 47.99rem) {
+  :host-context(html.no-js) .top-nav__row { flex-wrap: wrap; height: auto; min-height: var(--top-nav-height); }
+  :host-context(html.no-js) .top-nav__links {
+    display: flex;
+    flex-wrap: wrap;
+    order: 1;
+    width: 100%;
+  }
+}
+
+:host-context(html.no-js) .top-nav__mobile-toggle,
+:host-context(html.no-js) .top-nav__toggle { display: none; }

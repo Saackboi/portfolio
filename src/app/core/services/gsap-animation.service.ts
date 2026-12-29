@@ -1,5 +1,5 @@
-import { Injectable, NgZone, inject, signal } from '@angular/core';
-import { DOCUMENT } from '@angular/common';
+import { Injectable, NgZone, PLATFORM_ID, inject, signal } from '@angular/core';
+import { DOCUMENT, isPlatformBrowser } from '@angular/common';
 import gsap from 'gsap';
 import type { ModalMotion } from '../animations/modal.animation';
 import {
@@ -25,6 +25,8 @@ export type { ParallaxLayer };
 @Injectable({ providedIn: 'root' })
 export class GsapAnimationService {
   private readonly ngZone = inject(NgZone);
+  private readonly platformId = inject(PLATFORM_ID);
+  private readonly isBrowser = isPlatformBrowser(this.platformId);
   private readonly document = inject(DOCUMENT);
   private readonly scopes = new WeakMap<HTMLElement, gsap.Context>();
   private readonly sketchVisible = signal(!!this.document.getElementById('initial-loading-sketch'));
@@ -49,7 +51,7 @@ export class GsapAnimationService {
   }
 
   private animate(scope: HTMLElement, setup: () => void, replace = true): boolean {
-    if (!scope.ownerDocument.defaultView) return false;
+    if (!this.isBrowser || !scope.ownerDocument.defaultView) return false;
     if (replace) this.stop(scope);
     return this.ngZone.runOutsideAngular(() => {
       const context = this.scopes.get(scope) ?? gsap.context(() => {}, scope);

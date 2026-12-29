@@ -2,9 +2,7 @@
 <nav class="top-nav" aria-label="Navegación principal">
   <div class="top-nav__container">
     <div class="top-nav__row">
-      <div class="top-nav__brand" (click)="navigateTo('inicio', $event)"
-        (keydown.enter)="navigateTo('inicio', $event)" (keydown.space)="$event.preventDefault()"
-        (keyup.space)="navigateTo('inicio', $event)" role="button" tabindex="0">
+      <a href="/#inicio" class="top-nav__brand" (click)="navigateTo('inicio', $event)">
         <div class="top-nav__logo">
           <img
             alt="Logo Kevin"
@@ -24,7 +22,7 @@
       </a>
       <div class="top-nav__links">
         <a
-          href="#inicio"
+          href="/#inicio"
           class="top-nav__link"
           [class.top-nav__link--active]="activeSection() === 'inicio'"
           [attr.aria-current]="activeSection() === 'inicio' ? 'page' : null"
@@ -34,7 +32,7 @@
           <span>Inicio</span>
         </a>
         <a
-          href="#sobre-mi"
+          href="/#sobre-mi"
           class="top-nav__link"
           [class.top-nav__link--active]="activeSection() === 'sobre-mi'"
           [attr.aria-current]="activeSection() === 'sobre-mi' ? 'page' : null"
@@ -44,7 +42,7 @@
           <span>Sobre Mí</span>
         </a>
         <a
-          href="#proyectos"
+          href="/#proyectos"
           class="top-nav__link"
           [class.top-nav__link--active]="activeSection() === 'proyectos'"
           [attr.aria-current]="activeSection() === 'proyectos' ? 'page' : null"
@@ -53,11 +51,7 @@
           <span class="top-nav__link-num">03</span>
           <span>Proyectos</span>
         </a>
-        <a
-          href="#contacto"
-          class="top-nav__link top-nav__link--nojs"
-          (click)="openContact($event)"
-        >
+        <a href="/#contacto" class="top-nav__link top-nav__link--nojs">
           <span class="top-nav__link-num">04</span>
           <span>Contacto</span>
         </a>
@@ -96,34 +90,35 @@
           <span class="material-symbols-outlined top-nav__toggle-icon">{{ isMenuOpen() ? 'close' : 'menu' }}</span>
         </button>
       </div>
+
     </div>
   </div>
   @if (isMenuOpen()) {
     <div id="mobile-navigation" class="top-nav__panel">
-      <button
-        type="button"
+      <a
+        href="/#inicio"
         class="top-nav__panel-link"
         [class.top-nav__panel-link--active]="activeSection() === 'inicio'"
         [attr.aria-current]="activeSection() === 'inicio' ? 'page' : null"
-        (click)="navigateTo('inicio')"
+        (click)="navigateTo('inicio', $event)"
       >
         Inicio
       </a>
       <a
-        href="#sobre-mi"
+        href="/#sobre-mi"
         class="top-nav__panel-link"
         [class.top-nav__panel-link--active]="activeSection() === 'sobre-mi'"
         [attr.aria-current]="activeSection() === 'sobre-mi' ? 'page' : null"
-        (click)="navigateTo('sobre-mi')"
+        (click)="navigateTo('sobre-mi', $event)"
       >
         Sobre Mí
       </a>
       <a
-        href="#proyectos"
+        href="/#proyectos"
         class="top-nav__panel-link"
         [class.top-nav__panel-link--active]="activeSection() === 'proyectos'"
         [attr.aria-current]="activeSection() === 'proyectos' ? 'page' : null"
-        (click)="navigateTo('proyectos')"
+        (click)="navigateTo('proyectos', $event)"
       >
         Proyectos
       </a>

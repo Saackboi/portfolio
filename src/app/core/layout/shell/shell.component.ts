@@ -27,6 +27,7 @@ export const INITIAL_SKETCH_MIN_DURATION_MS = 900;
   styleUrl: './shell.component.css'
 })
 export class ShellComponent implements OnInit {
+
   private readonly portfolioContent = inject(PortfolioContentService);
   private readonly document = inject(DOCUMENT);
   private readonly platformId = inject(PLATFORM_ID);
@@ -114,13 +115,17 @@ export class ShellComponent implements OnInit {
 
   ngOnInit(): void {
     void this.portfolioContent.load(0);
+    this.syncDetailRoute();
     this.navigation.subscribe(() => {
-      const isDetail = this.route.firstChild?.snapshot.routeConfig?.path === 'projects/:slug';
-      this.isDetailRoute.set(isDetail);
-      if (isDetail && isPlatformBrowser(this.platformId)) {
+      this.syncDetailRoute();
+      if (this.isDetailRoute() && isPlatformBrowser(this.platformId)) {
         this.document.defaultView?.scrollTo({ top: 0, left: 0, behavior: 'instant' });
       }
     });
+  }
+
+  private syncDetailRoute(): void {
+    this.isDetailRoute.set(!!this.route.snapshot.firstChild?.data['project']);
   }
 
   protected onRouteActivate(): void {

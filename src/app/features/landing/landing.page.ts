@@ -11,6 +11,7 @@ import {
   afterNextRender,
   effect,
   inject,
+  signal,
   viewChild
 } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
@@ -50,8 +51,10 @@ export class LandingPage implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
   private readonly sectionNav = inject(SectionNavigationService);
   private readonly gsapAnimation = inject(GsapAnimationService);
+  private readonly portfolioContent = inject(PortfolioContentService);
   private readonly backgrounds = inject(LandingBackgroundsService);
 
+  protected readonly interactive = signal(false);
   protected readonly activeSection = this.sectionNav.activeSection;
   protected readonly isContactOpen = this.sectionNav.isContactOpen;
   protected readonly activeProjectSlug = this.sectionNav.activeProjectSlug;
@@ -77,6 +80,12 @@ export class LandingPage implements OnInit {
       if (this.mountedContact) this.gsapAnimation.stop(this.mountedContact);
     });
     afterNextRender(() => {
+      let animateFragment = false;
+      this.route.fragment.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(fragment => {
+        this.sectionNav.syncFromFragment(fragment ?? 'inicio', animateFragment);
+        animateFragment = true;
+      });
+      this.interactive.set(true);
       this.backgrounds.warm();
       const preference = this.host.nativeElement.ownerDocument.defaultView?.matchMedia?.('(prefers-reduced-motion: reduce)');
       const finishMotion = () => {
@@ -198,12 +207,6 @@ export class LandingPage implements OnInit {
   }
 
   ngOnInit(): void {
-    let animateFragment = false;
-    this.route.fragment.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(fragment => {
-      this.sectionNav.syncFromFragment(fragment ?? 'inicio', animateFragment);
-      animateFragment = true;
-    });
-
     const title = 'Kevin Sánchez — Desarrollador Full-Stack | .NET & Angular';
     const description =
       'Desarrollador Full-Stack especializado en .NET y Angular. Construyo sistemas completos y escalables de inicio a fin, combinando arquitectura sólida, automatización y buenas prácticas de infraestructura.';

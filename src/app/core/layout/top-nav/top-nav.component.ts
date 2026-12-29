@@ -24,26 +24,15 @@ export class TopNavComponent {
   private readonly mobileToggle = viewChild<ElementRef<HTMLButtonElement>>('mobileToggle');
 
   navigateTo(section: SectionId, event?: Event): void {
-    if (event?.currentTarget instanceof HTMLElement) {
-      this.gsapAnimation.jellyTap(event.currentTarget);
-    }
-    if (this.route.firstChild?.snapshot.routeConfig?.path === '**') {
-      void this.router.navigate(['/'], { fragment: section });
-    } else {
-      this.sectionNav.setSection(section);
-    }
-    this.closeMenu();
-  }
-
-  openContact(event?: Event): void {
+    if (event instanceof MouseEvent && (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)) return;
     event?.preventDefault();
     if (event?.currentTarget instanceof HTMLElement) {
       this.gsapAnimation.jellyTap(event.currentTarget);
     }
-    if (this.route.firstChild?.snapshot.routeConfig?.path === '**') {
-      void this.router.navigate(['/'], { fragment: 'contacto' });
+    if (this.route.firstChild?.snapshot.routeConfig?.path !== '') {
+      void this.router.navigate(['/'], { fragment: section });
     } else {
-      this.sectionNav.openContact();
+      this.sectionNav.setSection(section);
     }
     this.closeMenu();
   }

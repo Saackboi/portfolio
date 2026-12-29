@@ -1,10 +1,11 @@
-﻿import { isPlatformBrowser } from '@angular/common';
+import { isPlatformBrowser } from '@angular/common';
 import {
   ChangeDetectionStrategy, Component, DestroyRef, HostListener, PLATFORM_ID,
-  computed, effect, inject, signal, viewChild
+  computed, effect, inject, input, signal, viewChild
 } from '@angular/core';
 
 import { ProjectCard } from '../../../core/models/portfolio-content.model';
+import { projectPath } from '../../../core/models/project-route';
 import { GsapAnimationService } from '../../../core/services/gsap-animation.service';
 import { PortfolioContentService } from '../../../core/services/portfolio-content.service';
 import { SectionNavigationService } from '../../../core/services/section-navigation.service';
@@ -21,7 +22,7 @@ export const PREVIEW_TIMEOUT_MS = 8000;
   styleUrl: './project-gallery.component.css'
 })
 export class ProjectGalleryComponent {
-  readonly isActive = input<boolean>(true);
+  readonly staticView = input(false);
 
   private readonly portfolioContent = inject(PortfolioContentService);
   private readonly sectionNav = inject(SectionNavigationService);
@@ -30,9 +31,9 @@ export class ProjectGalleryComponent {
   private readonly carousel = viewChild(FlexCarouselComponent);
   private readonly previews = signal<ReadonlyMap<ProjectCard, HTMLImageElement | null>>(new Map());
 
-  protected readonly projects = this.portfolioContent.projects;
   protected readonly indexableProjectSlugs = this.portfolioContent.indexableProjectSlugs;
   protected readonly projectPath = projectPath;
+  protected readonly projects = this.portfolioContent.projects;
   protected readonly isLoading = this.portfolioContent.loading;
   protected readonly loadError = this.portfolioContent.error;
   protected readonly selectedIndex = signal(0);
@@ -51,7 +52,7 @@ export class ProjectGalleryComponent {
   constructor() {
     if (!isPlatformBrowser(inject(PLATFORM_ID))) return;
     effect(onCleanup => {
-      if (this.isLoading() || this.loadError()) return;
+      if (this.staticView() || this.isLoading() || this.loadError()) return;
       const projects = this.projects();
       const timeout = setTimeout(() => {
         this.previews.update(current => {

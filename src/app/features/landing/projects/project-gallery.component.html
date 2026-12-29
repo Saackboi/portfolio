@@ -1,4 +1,4 @@
-﻿<section id="proyectos" class="projects" aria-labelledby="projects-title">
+<section id="proyectos" class="projects" aria-labelledby="projects-title">
   <div class="projects__container">
     <header class="projects__heading">
       <h2 id="projects-title" class="projects__title" tabindex="-1">Proyectos</h2>
@@ -13,6 +13,22 @@
       <div class="projects__status" role="status">
         <strong>Sin proyectos</strong>
         <p>No hay proyectos disponibles para mostrar.</p>
+      </div>
+    } @else if (staticView()) {
+      <div class="projects__static-list">
+        @for (project of projects(); track project.slug ?? project.title) {
+          <article class="projects__caption">
+            @if (project.image) {
+              <img [src]="project.image" [alt]="project.title" loading="lazy"
+                [attr.data-ssr-img]="project.slug || project.title">
+            }
+            <h3 class="projects__caption-title">{{ project.title }}</h3>
+            <p class="projects__caption-text">{{ project.description }}</p>
+            @if (project.slug && indexableProjectSlugs().has(project.slug)) {
+              <a class="projects__detail-link" [href]="projectPath(project.slug)">Ver proyecto {{ project.title }}</a>
+            }
+          </article>
+        }
       </div>
     } @else if (ready()) {
       <div class="projects__gallery" [inert]="modalOpen()">
@@ -46,6 +62,10 @@
               @if (project.code || project.year) {
                 <span>{{ project.code }}@if (project.code && project.year) { • }{{ project.year }}</span>
               }
+              @if (project.slug && indexableProjectSlugs().has(project.slug)) {
+                <a class="projects__detail-link" [href]="projectPath(project.slug)"
+                  [attr.aria-label]="'Ver proyecto ' + project.title">Ver proyecto</a>
+              }
             </div>
           </article>
         }
@@ -60,7 +80,7 @@
       </div>
     }
 
-    @if (!isLoading() && !loadError()) {
+    @if (!staticView() && !isLoading() && !loadError()) {
       <div hidden>
         @for (project of pending(); track project) {
           <img class="projects__preload" crossorigin="anonymous" [src]="project.image"

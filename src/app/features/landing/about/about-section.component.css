@@ -156,3 +156,16 @@
   .about,
   .about__tablero { transition: none; }
 }
+
+:host-context(html.no-js) .about {
+  height: auto;
+  min-height: 0;
+  overflow: visible;
+  padding-top: 3rem;
+  padding-bottom: 3rem;
+}
+
+:host-context(html.no-js) .about__tablero,
+:host-context(html.no-js) .about__noise {
+  position: absolute;
+}

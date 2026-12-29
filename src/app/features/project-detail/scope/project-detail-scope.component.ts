@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, HostListener, Input, inject } from '@angular/core';
-import { CommonModule, NgOptimizedImage } from '@angular/common';
+import { UpperCasePipe } from '@angular/common';
 
 import { isReducedMotion } from '../../../core/animations/reduced-motion';
 import { ProjectCard } from '../../../core/models/portfolio-content.model';

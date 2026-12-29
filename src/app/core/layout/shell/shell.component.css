@@ -3,7 +3,11 @@
   display: block;
 }
 
-.shell-main--with-nav { padding-block-start: var(--top-nav-height); }
+.shell-main--with-nav {
+  height: 100dvh;
+  overflow: hidden;
+  padding-block-start: var(--top-nav-height);
+}
 
 .shell-main--with-nav:has(> app-landing-page > .game-viewport--document-scroll) {
   height: auto;
@@ -11,6 +15,14 @@
   max-height: none;
   overflow: visible;
 }
+
+:host-context(html.no-js) .shell-main--with-nav {
+  height: auto;
+  overflow: visible;
+  padding-block-start: 0;
+}
+
+:host-context(html.no-js) .gift-widget { display: none; }
 
 @media (min-width: 48rem) {
   :host { --top-nav-height: 4.5rem; }

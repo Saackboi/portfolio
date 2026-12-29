@@ -1,4 +1,4 @@
-import { DestroyRef, Injectable, PLATFORM_ID, inject, signal } from '@angular/core';
+import { DestroyRef, Injectable, PLATFORM_ID, afterNextRender, inject, signal } from '@angular/core';
 import { DOCUMENT, isPlatformBrowser } from '@angular/common';
 
 export type SectionId = 'inicio' | 'sobre-mi' | 'proyectos';
@@ -15,11 +15,14 @@ export class SectionNavigationService {
   readonly activeProjectSlug = signal<string | null>(null);
 
   constructor() {
-    this.initFromHash(false);
-    const view = this.view;
-    const onHashChange = () => this.initFromHash();
-    view?.addEventListener('hashchange', onHashChange);
-    inject(DestroyRef).onDestroy(() => view?.removeEventListener('hashchange', onHashChange));
+    const destroyRef = inject(DestroyRef);
+    afterNextRender(() => {
+      this.initFromHash(false);
+      const view = this.view;
+      const onHashChange = () => this.initFromHash();
+      view?.addEventListener('hashchange', onHashChange);
+      destroyRef.onDestroy(() => view?.removeEventListener('hashchange', onHashChange));
+    });
   }
 
   private initFromHash(animate = true): void {

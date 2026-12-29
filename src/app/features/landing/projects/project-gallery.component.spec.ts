@@ -1,4 +1,4 @@
-﻿import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
@@ -48,7 +48,7 @@ describe('ProjectGalleryComponent', () => {
     TestBed.configureTestingModule({
       imports: [ProjectGalleryComponent],
       providers: [
-        { provide: PortfolioContentService, useValue: { loading, error, projects } },
+        { provide: PortfolioContentService, useValue: { loading, error, projects, indexableProjectSlugs: () => new Set(['orizon', 'kodex']) } },
         { provide: GsapAnimationService, useValue: { jellyTap: vi.fn() } },
         { provide: SectionNavigationService, useValue: {
           activeSection: signal('proyectos'),
@@ -163,6 +163,18 @@ describe('ProjectGalleryComponent', () => {
     expect(el.querySelector('.projects__caption-title')?.textContent).toBe('ORIZON');
   });
 
+  it('renders the static previews and links for the deployed project catalog', async () => {
+    const { fixture, el, setProjects } = setup();
+    fixture.componentRef.setInput('staticView', true);
+    setProjects([...MOCK_PROJECTS, { ...MOCK_PROJECTS[0], slug: 'added-after-build' }]);
+    await fixture.whenStable();
+
+    expect(el.querySelector('app-flex-carousel, .projects__stage--loading')).toBeNull();
+    expect(el.querySelectorAll('img[data-ssr-img][loading="lazy"]')).toHaveLength(3);
+    expect(Array.from(el.querySelectorAll('a'), link => link.getAttribute('href')))
+      .toEqual(['/projects/orizon/', '/projects/kodex/']);
+  });
+
   it('renders error and empty states when the catalog returns no projects', async () => {
     const { fixture, el, error, loading } = setup();
     error.set('No se pudo conectar con el catálogo de proyectos.');
@@ -174,43 +186,6 @@ describe('ProjectGalleryComponent', () => {
 
     error.set(null);
     await fixture.whenStable();
-    expect(el.textContent).toContain('Sin proyectos');
-  });
-
-  it('renders semantic project content visible without aria-hidden or loading skeleton when isActive is false (SSR/no-JS)', async () => {
-    const { fixture, loadingSignal, projectsSignal, mockGsapAnimation } = setup();
-    fixture.componentRef.setInput('isActive', false);
-    projectsSignal.set(MOCK_PROJECTS);
-    loadingSignal.set(false);
-    await fixture.whenStable();
-
-    const el = fixture.nativeElement as HTMLElement;
-    const realLayer = el.querySelector('.projects__real-layer');
-    expect(realLayer).toBeTruthy();
-    expect(realLayer?.getAttribute('aria-hidden')).toBeNull();
-    expect(realLayer?.classList.contains('projects__real-layer--preparing')).toBe(false);
-    expect(el.querySelector('.projects__loading-layer')).toBeNull();
-
-    const images = el.querySelectorAll('img.polaroid-frame__photo');
-    expect(images.length).toBe(2);
-    expect(images[0].getAttribute('loading')).toBe('lazy');
-    expect(Array.from(el.querySelectorAll('a.polaroid-frame__cta'), link => link.getAttribute('href')))
-      .toEqual(['/projects/orizon/', '/projects/kodex/']);
-    expect(el.textContent).toContain('ORIZON');
-    expect(el.textContent).toContain('KODEX');
-    expect(mockGsapAnimation.deskEntrance).not.toHaveBeenCalled();
-  });
-
-  it('renders deterministic empty fallback without skeleton when hydrated from empty TransferState', async () => {
-    const { fixture, loadingSignal, projectsSignal } = setup();
-    fixture.componentRef.setInput('isActive', false);
-    projectsSignal.set([]);
-    loadingSignal.set(false);
-    await fixture.whenStable();
-
-    const el = fixture.nativeElement as HTMLElement;
-    expect(el.querySelector('.projects__loading-layer')).toBeNull();
-    expect(el.querySelector('.projects__status')).toBeTruthy();
     expect(el.textContent).toContain('Sin proyectos');
   });
 });

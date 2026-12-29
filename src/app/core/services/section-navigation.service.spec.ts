@@ -1,6 +1,10 @@
+import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { afterEach, describe, expect, it } from 'vitest';
 import { SectionNavigationService } from './section-navigation.service';
+
+@Component({ template: '' })
+class RenderHost {}
 
 describe('SectionNavigationService', () => {
   const originalUrl = window.location.href;
@@ -14,6 +18,8 @@ describe('SectionNavigationService', () => {
     window.history.replaceState(null, '', '#sobre-mi');
     const navigation = TestBed.inject(SectionNavigationService);
 
+    expect(navigation.activeSection()).toBe('inicio');
+    TestBed.createComponent(RenderHost).detectChanges();
     expect(navigation.activeSection()).toBe('sobre-mi');
     expect(navigation.transitionDirection()).toBe(0);
 
