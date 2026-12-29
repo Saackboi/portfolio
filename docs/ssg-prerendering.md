@@ -4,13 +4,17 @@
 El portfolio utiliza **Angular Static Site Generation (`outputMode: "static"`)** configurado en `angular.json` junto con:
 - `src/main.server.ts`: punto de entrada para renderizado en build.
 - `src/app/app.config.server.ts`: activa `provideServerRendering(withRoutes(serverRoutes))` y ejecuta `PortfolioContentService.load(0)` vía `provideAppInitializer` únicamente en el contexto de build/servidor.
-- `src/app/app.routes.server.ts`: prerenderiza `/` (`RenderMode.Prerender`) y deja `**` en `RenderMode.Client`.
+- `src/app/app.routes.server.ts`: prerenderiza `/` y `/projects/:slug`. `getPrerenderParams` usa el mismo catálogo público filtrado que la galería y valida que todos los slugs sean únicos y aptos para una URL.
 - `src/app/app.config.ts`: habilita `provideClientHydration(withEventReplay())` y `provideHttpClient(withFetch())`.
 
 Al compilar (`npm run build`), Angular genera HTML estático prerenderizado directamente en `dist/Portfolio/browser/index.html` y omite cualquier servidor Node persistente (`ignoreServer` activo por `outputMode: "static"`). El resultado se despliega directamente en **GitHub Pages** mediante `.github/workflows/deploy-pages.yml`.
 
 ### Evaluación de rutas `/projects/:slug`
-Actualmente `src/app/app.routes.ts` redirige `projects/:slug` hacia `/#proyecto-:slug` para abrir el dossier modal dentro de la portada, mientras que `.github/workflows/deploy-pages.yml` publica `dist/Portfolio/browser/index.csr.html` (cuando existe) como `404.html` para fallback SPA en GitHub Pages. La infraestructura SSG instalada queda lista para que la issue `#104` active rutas individuales prerenderizadas (`/projects/:slug` con `RenderMode.Prerender` + `getPrerenderParams`) sin cambiar el modelo de despliegue estático.
+Cada ficha pública se genera en `dist/Portfolio/browser/projects/<slug>/index.html`. La URL canónica incluye la barra final que GitHub Pages usa para los directorios. La galería enlaza directamente a estas fichas y conserva el dossier modal al pulsar la tarjeta o visitar un enlace existente `/#proyecto-<slug>`.
+
+`npm run build` ejecuta `tools/finalize-static-site.mjs` para comprobar que las fichas prerenderizadas, los metadatos y los enlaces coincidan, y generar `dist/Portfolio/browser/sitemap.xml` con la portada y las fichas canónicas. El catálogo no ofrece una fecha de modificación. Para las portadas almacenadas como imágenes inline, el proceso también genera una imagen pública apta para Open Graph a partir del HTML de la ficha.
+
+GitHub Pages sirve `404.html` para rutas inexistentes. Prueba un acceso directo, una recarga y un enlace de la galería sin JavaScript al validar el artefacto. Después de desplegar, envía el sitemap y comprueba una URL de proyecto en Google Search Console.
 
 ---
 
@@ -27,7 +31,7 @@ Durante `ng build` en CI (`.github/workflows/deploy-pages.yml`), el paso `Create
    - **Límite sobre filtrado de publicados/sensibles**: en el código cliente/SSG se conservan únicamente las colecciones públicas (`projects` y `techStack`) y los campos que la app pública ya presenta, aplicando un filtro defensivo best-effort (`published !== false`, `draft !== true`, `private !== true`). Dado que la configuración real de reglas y esquema en Firebase no está versionada en el repo, **no se puede afirmar desde el código público que el build o Firestore impidan la exposición de borradores/datos sensibles si existieran documentos sin esas banderas o reglas permisivas**.
    - **Estado de aceptación de seguridad**: **Pendiente** de verificación externa sobre las `firestore.rules` desplegadas en Firebase.
 3. **Configuración de EmailJS**: las claves de EmailJS en `environment` no se incluyen en `TransferState` ni en el markup prerenderizado de `index.html`.
-4. **Actualizaciones dinámicas del CMS en el cliente**: tras hidratar desde `TransferState` sin mostrar skeleton ni provocar parpadeos (`loadingState` se mantiene en `false`), el navegador ejecuta una recarga silenciosa en segundo plano contra Firestore. Así, cualquier cambio publicado en el CMS aparece dinámicamente en visitas interactivas incluso antes de regenerar el HTML estático, y las imágenes diferidas del modal quedan completas.
+4. **Actualizaciones dinámicas del CMS en el cliente**: tras hidratar desde `TransferState`, el navegador actualiza el catálogo en segundo plano y completa las imágenes diferidas del modal. Los enlaces a fichas estáticas solo se habilitan para los slugs del catálogo usado al prerenderizar. Agregar o cambiar un slug requiere un nuevo despliegue.
 
 ---
 

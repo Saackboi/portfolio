@@ -1,5 +1,5 @@
 import { afterEach, describe, it, expect, vi } from 'vitest';
-import { signal } from '@angular/core';
+import { computed, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 
@@ -49,7 +49,8 @@ describe('ProjectGalleryComponent', () => {
     const mockPortfolioContent = {
       loading: loadingSignal.asReadonly(),
       error: errorSignal.asReadonly(),
-      projects: projectsSignal.asReadonly()
+      projects: projectsSignal.asReadonly(),
+      indexableProjectSlugs: computed(() => new Set(projectsSignal().map(project => project.slug)))
     };
 
     const mockGsapAnimation = {
@@ -263,7 +264,8 @@ describe('ProjectGalleryComponent', () => {
     const images = el.querySelectorAll('img.polaroid-frame__photo');
     expect(images.length).toBe(2);
     expect(images[0].getAttribute('loading')).toBe('lazy');
-    expect(el.querySelectorAll('a.polaroid-frame__cta').length).toBe(2);
+    expect(Array.from(el.querySelectorAll('a.polaroid-frame__cta'), link => link.getAttribute('href')))
+      .toEqual(['/projects/orizon/', '/projects/kodex/']);
     expect(el.textContent).toContain('ORIZON');
     expect(el.textContent).toContain('KODEX');
     expect(mockGsapAnimation.deskEntrance).not.toHaveBeenCalled();

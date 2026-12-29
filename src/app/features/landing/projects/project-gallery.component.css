@@ -470,6 +470,10 @@
   flex-shrink: 0;
 }
 
+.polaroid-frame__cta--inactive {
+  display: none;
+}
+
 .polaroid-frame__cta::before {
   content: '';
   position: absolute;

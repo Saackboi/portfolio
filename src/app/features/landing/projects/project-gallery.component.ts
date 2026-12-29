@@ -13,13 +13,13 @@ import {
   signal
 } from '@angular/core';
 import { NgOptimizedImage } from '@angular/common';
-import { Router } from '@angular/router';
 import gsap from 'gsap';
 
 import { GsapAnimationService } from '../../../core/services/gsap-animation.service';
 import { PortfolioContentService } from '../../../core/services/portfolio-content.service';
 import { SectionNavigationService } from '../../../core/services/section-navigation.service';
 import { ProjectCard } from '../../../core/models/portfolio-content.model';
+import { projectPath } from '../../../core/models/project-route';
 
 export const FIRST_CARD_READY_TIMEOUT_MS = 8000;
 
@@ -39,7 +39,6 @@ export class ProjectGalleryComponent {
   private readonly host = inject(ElementRef<HTMLElement>);
   private readonly injector = inject(Injector);
   private readonly destroyRef = inject(DestroyRef);
-  private readonly router = inject(Router);
 
   private readyTimeoutId: ReturnType<typeof setTimeout> | null = null;
   private hasPlayedEntrance = false;
@@ -140,6 +139,8 @@ export class ProjectGalleryComponent {
   }
 
   protected readonly projects = this.portfolioContent.projects;
+  protected readonly indexableProjectSlugs = this.portfolioContent.indexableProjectSlugs;
+  protected readonly projectPath = projectPath;
   protected readonly isLoading = this.portfolioContent.loading;
   protected readonly loadError = this.portfolioContent.error;
   protected readonly selectedIndex = signal<number>(0);

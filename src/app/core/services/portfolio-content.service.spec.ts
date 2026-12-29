@@ -3,7 +3,8 @@ import { PLATFORM_ID, TransferState, makeStateKey } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { PortfolioPayload } from '../models/portfolio-content.model';
+import { PortfolioPayload, ProjectCard } from '../models/portfolio-content.model';
+import { getProjectPrerenderParams } from '../models/project-route';
 import { PRERENDER_STRICT_POLICY, PortfolioContentService } from './portfolio-content.service';
 
 type TransferredPortfolioState = {
@@ -59,6 +60,7 @@ describe('PortfolioContentService', () => {
 
     expect(service.loading()).toBe(false);
     expect(service.projects()).toEqual(HYDRATED_PAYLOAD.projects);
+    expect([...service.indexableProjectSlugs()]).toEqual(['orizon-page']);
     expect(service.techStack()).toEqual(HYDRATED_PAYLOAD.techStack);
     expect(transferState.hasKey(PORTFOLIO_CONTENT_KEY)).toBe(false);
 
@@ -80,6 +82,12 @@ describe('PortfolioContentService', () => {
     domImg.setAttribute('data-ssr-img', 'orizon-page');
     domImg.setAttribute('src', 'data:image/webp;base64,INLINE_IMG');
     document.body.appendChild(domImg);
+    for (const [key, value] of [['architecture', 'ARCH_IMG'], ['gallery:0', 'GAL_IMG']]) {
+      const detailImage = document.createElement('img');
+      detailImage.setAttribute('data-ssr-img', `orizon-page:${key}`);
+      detailImage.setAttribute('src', `data:image/webp;base64,${value}`);
+      document.body.appendChild(detailImage);
+    }
 
     const serverTransferState = new TransferState();
     TestBed.configureTestingModule({
@@ -126,6 +134,8 @@ describe('PortfolioContentService', () => {
 
     const browserService = TestBed.inject(PortfolioContentService);
     expect(browserService.projects()[0].image).toBe('data:image/webp;base64,INLINE_IMG');
+    expect(browserService.projects()[0].archImage).toBe('data:image/webp;base64,ARCH_IMG');
+    expect(browserService.projects()[0].gallery?.[0].src).toBe('data:image/webp;base64,GAL_IMG');
   });
 
   it('fails server prerender in strict release policy when Firebase config is missing or Firestore fails', async () => {
@@ -185,7 +195,7 @@ describe('PortfolioContentService', () => {
 
     const service = TestBed.inject(PortfolioContentService) as unknown as {
       isHiddenDocument: (raw: Record<string, unknown>) => boolean;
-      sanitizeProject: (raw: Record<string, unknown>) => Record<string, unknown>;
+      sanitizeProject: (raw: Record<string, unknown>) => ProjectCard;
     };
 
     expect(service.isHiddenDocument({ title: 'Public' })).toBe(false);
@@ -210,5 +220,18 @@ describe('PortfolioContentService', () => {
     expect(sanitized['image']).toBe('/assets/demo.webp');
     expect('internalNotes' in sanitized).toBe(false);
     expect('adminEmail' in sanitized).toBe(false);
+
+    const records = [
+      { slug: 'public-legacy' },
+      { slug: 'explicit-public', published: true },
+      { slug: 'a-draft', draft: true, published: true },
+      { slug: 'a-private-project', private: true, published: true },
+      { slug: 'unpublished', published: false }
+    ];
+    const projects = records.filter(raw => !service.isHiddenDocument(raw))
+      .map(raw => service.sanitizeProject(raw));
+    expect(getProjectPrerenderParams(projects)).toEqual([
+      { slug: 'public-legacy' }, { slug: 'explicit-public' }
+    ]);
   });
 });

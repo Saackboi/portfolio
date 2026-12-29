@@ -21,9 +21,9 @@
                 <img
                   [alt]="shot.caption"
                   class="project-footage__photo"
-                  [ngSrc]="shot.src"
-                  fill
-                  sizes="(min-width: 1024px) 30vw, (min-width: 768px) 45vw, 90vw"
+                  [src]="shot.src"
+                  [attr.data-ssr-img]="shot.src.startsWith('data:') ? (project.slug || project.title) + ':gallery:' + index : null"
+                  loading="lazy"
                 />
               </div>
               <div class="project-footage__caption">
@@ -50,7 +50,7 @@
         >
           <img
             class="project-footage__modal-image"
-            [ngSrc]="shot.src"
+            [src]="shot.src"
             [alt]="shot.caption"
             width="1200"
             height="900"
