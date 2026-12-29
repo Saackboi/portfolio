@@ -26,7 +26,11 @@
   --nav-marker: #ff4153;
 }
 
-.top-nav__container { @apply max-w-7xl mx-auto px-4 sm:px-6 lg:px-8; }
+.top-nav__container {
+  --nav-gutter: 0.75rem;
+  /* Use the larger safe inset on both sides so the middle stays centered. */
+  padding-inline: max(var(--nav-gutter), env(safe-area-inset-left), env(safe-area-inset-right));
+}
 
 .top-nav__row {
   display: flex;
@@ -37,10 +41,12 @@
 
 @media (min-width: 48rem) {
   .top-nav { --nav-target: 3rem; }
+  .top-nav__container { --nav-gutter: clamp(1rem, 1.8vw, 2rem); }
 
   .top-nav__row {
     display: grid;
-    grid-template-columns: minmax(max-content, 1fr) auto minmax(max-content, 1fr);
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    column-gap: 0.5rem;
   }
 
   .top-nav__brand { justify-self: start; }
@@ -163,7 +169,7 @@
 .top-nav__toggle-icon { font-size: clamp(1.62rem, 3.5vw, 1.875rem); pointer-events: none; }
 
 @media (max-width: 24rem) {
-  .top-nav__container { padding-inline: 0.625rem; }
+  .top-nav__container { --nav-gutter: 0.625rem; }
   .top-nav__brand,
   .top-nav__actions { gap: 0.35rem; }
   .top-nav__logo { width: clamp(3rem, 14vw, 3.25rem); }
@@ -171,7 +177,7 @@
 }
 
 @media (max-width: 22rem) {
-  .top-nav__container { padding-inline: 0.5rem; }
+  .top-nav__container { --nav-gutter: 0.5rem; }
   .top-nav__cv-icon,
   .top-nav__cv-arrow { display: none; }
 }
