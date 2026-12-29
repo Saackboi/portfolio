@@ -1,7 +1,8 @@
-<div class="project-modal" (click)="onBackdropClick($event)">
+<div class="project-modal" (click)="onBackdropClick($event)" (keydown)="onDialogKeydown($event)">
   <div class="project-modal__backdrop"></div>
 
-  <div class="project-modal__container" role="dialog" aria-modal="true" [attr.aria-label]="project()?.title">
+  <div class="project-modal__container" role="dialog" aria-modal="true" tabindex="-1"
+    [attr.inert]="previewImage() ? '' : null" [attr.aria-label]="project()?.title">
     <!-- Masking Tape Accents on Container -->
     <div class="project-modal__corner-tape project-modal__corner-tape--tl"></div>
     <div class="project-modal__corner-tape project-modal__corner-tape--tr"></div>
@@ -357,6 +358,10 @@
   @if (previewImage()) {
     <div
       class="project-modal__lightbox"
+      role="dialog"
+      aria-modal="true"
+      tabindex="-1"
+      [attr.aria-label]="previewImage()!.caption"
       [class.project-modal__lightbox--closing]="isLightboxClosing()"
       (click)="closeImagePreview()"
     >

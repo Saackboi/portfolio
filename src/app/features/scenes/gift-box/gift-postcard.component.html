@@ -1,0 +1,5 @@
+﻿<dialog #dialog class="postcard-dialog" role="dialog" aria-modal="true" aria-label="Postal navideña de Koji"
+  [class.postcard-dialog--closing]="closing()" (cancel)="cancel($event)" (keydown)="onKeyDown($event)"
+  (animationend)="onAnimationEnd($event)">
+  <app-paper-crumple [image]="image()" [closing]="closing()" (discarded)="dismiss()" />
+</dialog>

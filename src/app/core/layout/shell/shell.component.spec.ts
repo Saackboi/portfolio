@@ -1,20 +1,27 @@
 import { afterEach, describe, it, expect, vi } from 'vitest';
-import { Component, signal } from '@angular/core';
+import { Component, PLATFORM_ID, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 
+import { GsapAnimationService } from '../../services/gsap-animation.service';
 import { PortfolioContentService } from '../../services/portfolio-content.service';
 import { INITIAL_SKETCH_MIN_DURATION_MS, ShellComponent } from './shell.component';
 
 @Component({ standalone: true, template: '<p>dummy</p>' })
 class DummyRouteComponent {}
 
+@Component({ standalone: true, template: '<img data-initial-hero-image alt="">' })
+class HeroRouteComponent {}
+
 describe('ShellComponent', () => {
   const originalMatchMedia = window.matchMedia;
+  const originalDecode = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, 'decode');
 
   afterEach(() => {
     vi.useRealTimers();
     vi.restoreAllMocks();
+    if (originalDecode) Object.defineProperty(HTMLImageElement.prototype, 'decode', originalDecode);
+    else Reflect.deleteProperty(HTMLImageElement.prototype, 'decode');
     document.getElementById('initial-loading-sketch')?.remove();
     Object.defineProperty(window, 'matchMedia', {
       configurable: true,
@@ -22,6 +29,10 @@ describe('ShellComponent', () => {
       value: originalMatchMedia
     });
   });
+
+  function mockDecode(decode: () => Promise<void>): void {
+    Object.defineProperty(HTMLImageElement.prototype, 'decode', { configurable: true, value: decode });
+  }
 
   function mockReducedMotion(matches: boolean): void {
     Object.defineProperty(window, 'matchMedia', {
@@ -53,10 +64,14 @@ describe('ShellComponent', () => {
     cmsLoading?: boolean;
     perfNow?: number;
     withInitialSketch?: boolean;
+    platform?: 'browser' | 'server';
+    deferExit?: boolean;
   }) {
     mockReducedMotion(options?.reducedMotion ?? false);
     if (options?.perfNow !== undefined) {
-      vi.spyOn(performance, 'now').mockReturnValue(options.perfNow);
+      const elapsed = options.perfNow;
+      const startedAt = Date.now();
+      vi.spyOn(performance, 'now').mockImplementation(() => elapsed + Date.now() - startedAt);
     }
     if (options?.withInitialSketch) {
       appendInitialSketch();
@@ -70,15 +85,27 @@ describe('ShellComponent', () => {
       error: signal<string | null>(null).asReadonly(),
       load: vi.fn().mockResolvedValue(undefined)
     };
+    const initialSketchVisible = signal(!!document.getElementById('initial-loading-sketch'));
+    const animations = {
+      initialSketchVisible,
+      finishInitialSketch: () => initialSketchVisible.set(false),
+      initialSketchExit: vi.fn((_sketch: HTMLElement, finish: () => void) => {
+        if (!options?.deferExit) finish();
+      }),
+      stop: vi.fn()
+    };
 
     await TestBed.configureTestingModule({
       imports: [ShellComponent],
       providers: [
         provideRouter([
           { path: '', component: DummyRouteComponent },
+          { path: 'hero', component: HeroRouteComponent },
           { path: 'other', component: DummyRouteComponent }
         ]),
-        { provide: PortfolioContentService, useValue: mockPortfolioContent }
+        { provide: PLATFORM_ID, useValue: options?.platform ?? 'browser' },
+        { provide: PortfolioContentService, useValue: mockPortfolioContent },
+        { provide: GsapAnimationService, useValue: animations }
       ]
     }).compileComponents();
 
@@ -86,7 +113,7 @@ describe('ShellComponent', () => {
     const router = TestBed.inject(Router);
     fixture.detectChanges();
 
-    return { fixture, router, loadingSignal, mockPortfolioContent };
+    return { fixture, router, loadingSignal, mockPortfolioContent, animations };
   }
 
   it('renders top-nav and main outlet immediately without duplicate app-loading-sketch while CMS loads', async () => {
@@ -99,10 +126,9 @@ describe('ShellComponent', () => {
     expect(el.querySelector('main router-outlet')).toBeTruthy();
   });
 
-  it('hands off from static initial-loading-sketch after route activation and remaining 900ms from navigation start', async () => {
+  it('waits for the route render and the remaining navigation time, even while CMS is still loading', async () => {
     vi.useFakeTimers();
     expect(INITIAL_SKETCH_MIN_DURATION_MS).toBe(900);
-
     const { fixture, router } = await setup({
       cmsLoading: true,
       reducedMotion: false,
@@ -116,16 +142,54 @@ describe('ShellComponent', () => {
     fixture.detectChanges();
     await fixture.whenStable();
 
-    // 900 - 200 = 700ms remaining; still visible at 650ms
-    vi.advanceTimersByTime(650);
+    await vi.advanceTimersByTimeAsync(650);
     expect(document.getElementById('initial-loading-sketch')).toBeTruthy();
 
-    // Removed once remaining 700ms completes without waiting for CMS
-    vi.advanceTimersByTime(50);
+    // Another activation during the handoff must not restart the original timer.
+    await router.navigateByUrl('/other');
+    fixture.detectChanges();
+    await fixture.whenStable();
+    await vi.advanceTimersByTimeAsync(50);
     expect(document.getElementById('initial-loading-sketch')).toBeNull();
   });
 
-  it('removes static initial-loading-sketch immediately on route activation when elapsed >= 900ms', async () => {
+  it('waits for the hero image to decode, then removes the sketch only after its exit', async () => {
+    let decode!: () => void;
+    mockDecode(() =>
+      new Promise<void>(resolve => { decode = resolve; })
+    );
+    const { fixture, router, animations } = await setup({ withInitialSketch: true, perfNow: 1100, deferExit: true });
+
+    await router.navigateByUrl('/hero');
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const sketch = document.getElementById('initial-loading-sketch');
+    expect(sketch).toBeTruthy();
+    expect(animations.initialSketchExit).not.toHaveBeenCalled();
+
+    decode();
+    await vi.waitFor(() => expect(animations.initialSketchExit).toHaveBeenCalledOnce());
+    expect(document.getElementById('initial-loading-sketch')).toBe(sketch);
+    animations.initialSketchExit.mock.calls[0][1]();
+    expect(document.getElementById('initial-loading-sketch')).toBeNull();
+  });
+
+  it('exits on the current route when navigation replaces a hero still decoding', async () => {
+    mockDecode(() => new Promise(() => {}));
+    const { fixture, router, animations } = await setup({ withInitialSketch: true, perfNow: 1100 });
+
+    await router.navigateByUrl('/hero');
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(animations.initialSketchExit).not.toHaveBeenCalled();
+
+    await router.navigateByUrl('/other');
+    fixture.detectChanges();
+    await vi.waitFor(() => expect(animations.initialSketchExit).toHaveBeenCalledOnce());
+    expect(document.getElementById('initial-loading-sketch')).toBeNull();
+  });
+
+  it('does not recreate the initial sketch on subsequent route activations', async () => {
     const { fixture, router } = await setup({
       cmsLoading: true,
       reducedMotion: false,
@@ -137,7 +201,7 @@ describe('ShellComponent', () => {
     fixture.detectChanges();
     await fixture.whenStable();
 
-    expect(document.getElementById('initial-loading-sketch')).toBeNull();
+    await vi.waitFor(() => expect(document.getElementById('initial-loading-sketch')).toBeNull());
 
     // Navigating again does not re-create or fail
     await router.navigateByUrl('/other');
@@ -154,5 +218,19 @@ describe('ShellComponent', () => {
     });
 
     expect(document.getElementById('initial-loading-sketch')).toBeNull();
+  });
+
+  it('leaves the static sketch untouched during server route activation', async () => {
+    const { fixture, router } = await setup({
+      platform: 'server',
+      withInitialSketch: true,
+      perfNow: 1100
+    });
+
+    await router.navigateByUrl('/');
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    expect(document.getElementById('initial-loading-sketch')).toBeTruthy();
   });
 });

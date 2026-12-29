@@ -1,0 +1,30 @@
+<div #sceneHost class="gift-scene" [class.gift-scene--ready]="ready()" aria-hidden="true"></div>
+<span class="sr-only" role="status">{{ announcement() }}</span>
+
+@if (showFocusStage()) {
+  <div #focusStage class="gift-focus" role="dialog" aria-modal="true" aria-label="Abriendo el regalo"
+    tabindex="-1" (click)="reset()"></div>
+}
+
+@if (phase() === 'closed' || (fallbackOpening() && showFocusStage())) {
+  <span class="gift-poster" [class.gift-poster--ready]="ready()"
+    [class.gift-poster--waiting]="fallbackOpening()" aria-hidden="true">
+    <span class="gift-poster__bow"></span>
+    <span class="gift-poster__box"></span>
+    <span class="gift-poster__lid"></span>
+  </span>
+}
+
+@switch (phase()) {
+  @case ('closed') {
+    @if (openOnClick()) {
+      <button #trigger type="button" class="gift-trigger" [style.--gift-hit-size.px]="validSize() * 0.6"
+        [attr.aria-label]="label()" (click)="open()"></button>
+    }
+  }
+  @case ('open') {
+    @if (postcard(); as image) {
+      <app-gift-postcard [image]="image" (dismissed)="reset()" />
+    }
+  }
+}

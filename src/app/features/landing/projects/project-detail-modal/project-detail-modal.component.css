@@ -12,6 +12,7 @@
 .project-modal__backdrop {
   position: absolute;
   inset: 0;
+  pointer-events: none;
   background: rgba(10, 10, 14, 0.92);
 }
 
@@ -159,7 +160,7 @@
   text-decoration: none;
   border: 2px solid #000;
   box-shadow: 3px 3px 0 0 #000;
-  transition: all 0.2s ease;
+  transition: transform 0.2s ease, background-color 0.2s, color 0.2s, box-shadow 0.2s;
   white-space: nowrap;
 }
 .project-modal__cta-primary:hover {
@@ -183,7 +184,7 @@
   text-decoration: none;
   border: 2px solid #000000;
   box-shadow: 3px 3px 0 0 rgba(0, 0, 0, 0.8);
-  transition: all 0.2s ease;
+  transition: transform 0.2s ease, background-color 0.2s, color 0.2s, box-shadow 0.2s;
   white-space: nowrap;
 }
 :host-context(.dark) .project-modal__cta-github {
@@ -292,7 +293,7 @@
   border: 2px solid #000;
   box-shadow: 3px 3px 0 0 rgba(0, 0, 0, 0.9);
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: background-color 0.15s, color 0.15s, border-color 0.15s, transform 0.15s ease, box-shadow 0.15s;
 }
 :host-context(.dark) .project-modal__nav-btn {
   background: #1f1f23;
@@ -340,7 +341,7 @@
   border: 1.5px solid rgba(0, 0, 0, 0.25);
   color: #000;
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: background-color 0.15s, color 0.15s, border-color 0.15s;
 }
 :host-context(.dark) .project-modal__switch-btn { background: rgba(255, 255, 255, 0.06); border-color: rgba(255, 255, 255, 0.25); color: #fff; }
 .project-modal__switch-btn:hover { background: var(--color-primary); color: #fff; border-color: #000; }
@@ -358,7 +359,7 @@
   animation: modalScreenIn 0.2s cubic-bezier(0.2, 1, 0.3, 1) both;
 }
 @keyframes modalScreenIn {
-  from { opacity: 0; transform: translateY(6px); }
+  from { opacity: 0.82; transform: translateY(6px); }
   to { opacity: 1; transform: translateY(0); }
 }
 
@@ -785,7 +786,8 @@
 }
 
 .project-modal__lightbox--closing {
-  opacity: 0;
+  animation: lightboxFadeOut 180ms ease-out forwards;
+  pointer-events: none;
 }
 
 .project-modal__lightbox-content {
@@ -799,13 +801,26 @@
 }
 
 @keyframes lightboxFadeIn {
-  from { opacity: 0; }
+  from { opacity: 0.7; }
   to { opacity: 1; }
 }
 
+@keyframes lightboxFadeOut {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
 @keyframes lightboxScaleIn {
-  from { opacity: 0; transform: scale(0.88); }
+  from { opacity: 0.8; transform: scale(0.96); }
   to { opacity: 1; transform: scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .project-modal__lightbox-content,
+  .project-modal__screen,
+  .project-modal__lightbox {
+    animation: none;
+  }
 }
 
 .project-modal__lightbox-img {

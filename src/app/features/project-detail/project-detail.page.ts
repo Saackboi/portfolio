@@ -9,7 +9,7 @@ import { ProjectDetailCtaComponent } from './cta/project-detail-cta.component';
 import { ProjectDetailFootageComponent } from './footage/project-detail-footage.component';
 import { ProjectDetailHeroComponent } from './hero/project-detail-hero.component';
 import { ProjectDetailNavComponent } from './nav/project-detail-nav.component';
-import { NotFoundComponent } from './not-found.component';
+import { NotFoundPage } from '../not-found/not-found.page';
 import { ProjectDetailScopeComponent } from './scope/project-detail-scope.component';
 import { ProjectDetailTechComponent } from './tech/project-detail-tech.component';
 
@@ -23,7 +23,7 @@ import { ProjectDetailTechComponent } from './tech/project-detail-tech.component
     ProjectDetailTechComponent,
     ProjectDetailFootageComponent,
     ProjectDetailCtaComponent,
-    NotFoundComponent
+    NotFoundPage
   ],
   templateUrl: './project-detail.page.html',
   styleUrl: '../../shared/styles/project-detail.shared.css'

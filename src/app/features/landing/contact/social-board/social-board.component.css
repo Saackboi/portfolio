@@ -146,3 +146,11 @@
     @apply hidden;
   }
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .social-board__button,
+  .social-board__button-left .social-board__icon,
+  .social-board__label {
+    transition-property: box-shadow;
+  }
+}

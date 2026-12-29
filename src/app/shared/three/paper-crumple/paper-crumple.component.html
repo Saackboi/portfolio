@@ -1,0 +1,23 @@
+<div class="paper-stage" [attr.data-status]="status()" [attr.data-deformed]="active()">
+  <div #sheet class="paper-sheet" [class.paper-sheet--held]="held()"
+    [style.aspect-ratio]="image().naturalWidth + '/' + image().naturalHeight"
+    [style.transform]="'translate(' + staticOffset().x + 'px, ' + staticOffset().y + 'px)'">
+    <div #imageSlot class="paper-print" [class.paper-print--hidden]="active()"></div>
+    <button #control class="paper-hold" type="button" [attr.aria-pressed]="held()"
+      [attr.aria-label]="image().alt + '. Arrastra la postal y suéltala junto a un borde para cerrar. Si la sueltas en el centro, se restaura. Con el teclado, mantén Espacio o Enter, desplaza la postal con las flechas y suelta la tecla. También puedes cerrar con Escape.'"
+      (pointerdown)="pointerDown($event)" (pointermove)="pointerMove($event)" (pointerup)="pointerFinish($event)"
+      (pointercancel)="pointerFinish($event, true)" (lostpointercapture)="pointerFinish($event, true)"
+      (keydown)="keyDown($event)" (keyup)="keyUp($event)" (blur)="release(true)"></button>
+    <div class="paper-hint" aria-hidden="true">
+      <p>Suelta junto a un borde para cerrar</p>
+      <p>
+        <span class="paper-hint__desktop">Arrastra y suelta · Mantén Espacio/Enter, usa flechas y suelta</span>
+        <span class="paper-hint__touch">Mantén presionado, arrastra y suelta</span>
+      </p>
+    </div>
+  </div>
+  <div #viewport class="paper-canvas" aria-hidden="true" [class.paper-canvas--visible]="active()"></div>
+  <span class="sr-only" role="status">
+    @if (status() === 'fallback') { Se muestra la postal original. }
+  </span>
+</div>

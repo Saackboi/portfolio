@@ -1,0 +1,16 @@
+<section #fieldHost class="not-found" [attr.data-theme]="theme()" aria-labelledby="not-found-title">
+  <canvas #canvas class="not-found__canvas" aria-hidden="true"></canvas>
+  @if (!fieldReady()) {
+    <span appFuzzyText class="not-found__code" [text]="code()" [enabled]="!initialSketchVisible()"
+      [intro]="true"></span>
+  }
+
+  <div class="not-found__body">
+    <h1 #heading id="not-found-title" tabindex="-1">{{ title() }}</h1>
+    <p>{{ message() }}</p>
+    <div class="not-found__actions">
+      <a class="not-found__link not-found__link--home" [routerLink]="homeHref()">{{ homeLabel() }}</a>
+      <a class="not-found__link" routerLink="/" fragment="proyectos">Ver proyectos</a>
+    </div>
+  </div>
+</section>

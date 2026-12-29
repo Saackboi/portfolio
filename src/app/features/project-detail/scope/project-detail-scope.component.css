@@ -356,3 +356,12 @@
     max-height: 70vh;
   }
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .project-architecture__modal,
+  .project-architecture__modal--closing,
+  .project-architecture__modal-content,
+  .project-architecture__modal-content--closing {
+    animation: none;
+  }
+}

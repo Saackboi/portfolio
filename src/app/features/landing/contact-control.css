@@ -1,0 +1,57 @@
+@reference '../../../styles.css';
+
+.contact-control {
+  @apply gap-2.5 px-4 py-2.5 sm:px-5 sm:py-3;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  border: 3px solid var(--color-primary);
+  background: black;
+  color: white;
+  box-shadow: 4px 4px 0 var(--color-primary);
+  cursor: pointer;
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: .05em;
+  text-transform: uppercase;
+  user-select: none;
+}
+
+:host-context(.dark) .contact-control {
+  box-shadow: 4px 4px 0 var(--color-primary), 0 0 12px color-mix(in srgb, var(--color-primary) 35%, transparent);
+}
+
+.contact-control__badge { @apply text-sm sm:text-base; }
+
+.contact-control__status-dot {
+  @apply size-2.5 shrink-0 rounded-full;
+  background: var(--color-secondary);
+  box-shadow: 0 0 8px var(--color-secondary);
+}
+
+.contact-control__icon { @apply text-lg sm:text-xl font-bold text-primary; }
+.contact-control:focus-visible { outline: 2px solid white; outline-offset: -4px; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .contact-control__status-dot { animation: contact-control-pulse 2s cubic-bezier(.4, 0, .6, 1) infinite; }
+}
+
+:host-context(.motion-page-hidden) .contact-control__status-dot { animation-play-state: paused; }
+
+@keyframes contact-control-pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: .5; transform: scale(.85); }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .contact-control:hover {
+    background: var(--color-dark);
+    box-shadow: 6px 6px 0 var(--color-primary), 0 0 20px color-mix(in srgb, var(--color-primary) 60%, transparent);
+  }
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .contact-control { transition: transform .2s ease-out, background-color .2s ease-out, box-shadow .2s ease-out; }
+  .contact-control:hover { transform: translateY(-2px) scale(1.04); }
+  .contact-control:active { transform: scale(.97); }
+}

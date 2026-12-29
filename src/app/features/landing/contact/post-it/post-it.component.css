@@ -48,3 +48,9 @@
     @apply text-[10px] leading-snug;
   }
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .post-it {
+    transition-property: box-shadow;
+  }
+}

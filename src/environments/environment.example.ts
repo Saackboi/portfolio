@@ -1,5 +1,8 @@
 export const environment = {
   production: false,
+  features: {
+    giftBox: true
+  },
   firebase: {
     apiKey: '',
     authDomain: '',

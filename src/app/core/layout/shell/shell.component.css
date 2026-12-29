@@ -1,10 +1,56 @@
-/* Reserve space for the fixed nav so content does not hide behind it. */
 :host {
+  --top-nav-height: 4rem;
   display: block;
 }
 
-:host-context(html.no-js) main {
-  height: auto !important;
-  max-height: none !important;
-  overflow: visible !important;
+.shell-main--with-nav {
+  height: 100dvh;
+  overflow: hidden;
+  padding-block-start: var(--top-nav-height);
+}
+
+.shell-main--with-nav:has(> app-landing-page > .game-viewport--document-scroll) {
+  height: auto;
+  min-height: 100dvh;
+  max-height: none;
+  overflow: visible;
+}
+
+:host-context(html.no-js) .shell-main--with-nav {
+  height: auto;
+  overflow: visible;
+  padding-block-start: 0;
+}
+
+:host-context(html.no-js) .gift-widget { display: none; }
+
+@media (min-width: 48rem) {
+  :host { --top-nav-height: 4.5rem; }
+}
+
+@media (max-width: 768px) {
+  :host(.gift-widget-enabled) {
+    --gift-widget-clearance: 1.5rem;
+  }
+}
+
+.gift-widget {
+  position: fixed;
+  z-index: 30;
+  inset-inline-start: max(0.25rem, env(safe-area-inset-left));
+  /* The box sits in the middle of a transparent canvas. Keep the visible box near the corner. */
+  inset-block-end: calc(env(safe-area-inset-bottom, 0px) - 2rem);
+  width: clamp(125px, 32vw, 136px);
+  height: auto;
+  aspect-ratio: 1;
+  pointer-events: none;
+}
+
+.gift-widget--focusing { z-index: 100; }
+
+@media (min-width: 48rem) {
+  .gift-widget {
+    inset-block-end: calc(env(safe-area-inset-bottom, 0px) - 2.25rem);
+    width: clamp(180px, 16vw, 220px);
+  }
 }

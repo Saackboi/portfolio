@@ -13,9 +13,14 @@ export function setupParallax(container: HTMLElement, layers: ParallaxLayer[]): 
   }
 
   // Pre-configure ultra-fast quickTo setters for 120 FPS tracking
-  const quickLayers = layers
+  let destroyed = false;
+  const context = gsap.context(() => {}, container);
+  const motion = window.matchMedia?.('(prefers-reduced-motion: reduce)');
+  const noHover = window.matchMedia?.('(hover: none)');
+  const quickLayers = context.add(() => layers
     .filter((l) => Boolean(l.element))
     .map(({ element, depth, tilt }) => {
+      const willChange = element.style.willChange;
       element.style.willChange = 'transform';
 
       const setX = gsap.quickTo(element, 'x', { duration: 0.4, ease: 'power2.out' });
@@ -38,9 +43,10 @@ export function setupParallax(container: HTMLElement, layers: ParallaxLayer[]): 
         setY,
         setRotateX,
         setRotateY,
-        element
+        element,
+        willChange
       };
-    });
+    }));
 
   let rect: DOMRect | null = null;
   let hasMotion = false;
@@ -54,6 +60,7 @@ export function setupParallax(container: HTMLElement, layers: ParallaxLayer[]): 
   };
 
   const applyParallax = (relX: number, relY: number) => {
+    if (motion?.matches || container.ownerDocument.hidden) return;
     for (let i = 0; i < quickLayers.length; i++) {
       const q = quickLayers[i];
       q.setX(relX * q.depth);
@@ -67,6 +74,7 @@ export function setupParallax(container: HTMLElement, layers: ParallaxLayer[]): 
 
   // Mouse move handler for desktop
   const onMouseMove = (event: MouseEvent) => {
+    if (noHover?.matches) return;
     if (!rect) {
       rect = container.getBoundingClientRect();
     }
@@ -130,6 +138,20 @@ export function setupParallax(container: HTMLElement, layers: ParallaxLayer[]): 
     }
   };
 
+  const suspendMotion = () => {
+    if (!motion?.matches && !container.ownerDocument.hidden) return;
+    for (const layer of quickLayers) {
+      for (const setter of [layer.setX, layer.setY, layer.setRotateX, layer.setRotateY]) {
+        if (!setter) continue;
+        if (motion?.matches) {
+          setter(0);
+          setter.tween.progress(1);
+        }
+        setter.tween.pause();
+      }
+    }
+  };
+
   // Request iOS 13+ permission on user touch
   const requestSensorsPermission = () => {
     if (
@@ -140,7 +162,7 @@ export function setupParallax(container: HTMLElement, layers: ParallaxLayer[]): 
       (DeviceOrientationEvent as unknown as { requestPermission: () => Promise<string> })
         .requestPermission()
         .then((state) => {
-          if (state === 'granted') {
+          if (!destroyed && state === 'granted') {
             window.addEventListener('deviceorientation', onDeviceOrientation, { passive: true });
           }
         })
@@ -155,7 +177,7 @@ export function setupParallax(container: HTMLElement, layers: ParallaxLayer[]): 
       (DeviceMotionEvent as unknown as { requestPermission: () => Promise<string> })
         .requestPermission()
         .then((state) => {
-          if (state === 'granted') {
+          if (!destroyed && state === 'granted') {
             window.addEventListener('devicemotion', onDeviceMotion, { passive: true });
           }
         })
@@ -169,6 +191,8 @@ export function setupParallax(container: HTMLElement, layers: ParallaxLayer[]): 
   container.addEventListener('touchstart', requestSensorsPermission, { passive: true, once: true });
   container.addEventListener('touchmove', onTouchMove, { passive: true });
   window.addEventListener('resize', invalidateRect, { passive: true });
+  motion?.addEventListener?.('change', suspendMotion);
+  container.ownerDocument.addEventListener('visibilitychange', suspendMotion);
 
   // Direct sensor attachment
   if (typeof window !== 'undefined') {
@@ -177,18 +201,20 @@ export function setupParallax(container: HTMLElement, layers: ParallaxLayer[]): 
   }
 
   return () => {
+    destroyed = true;
     container.removeEventListener('mouseenter', updateRect);
     container.removeEventListener('mousemove', onMouseMove);
     container.removeEventListener('mouseleave', onMouseLeave);
     container.removeEventListener('touchstart', requestSensorsPermission);
     container.removeEventListener('touchmove', onTouchMove);
     window.removeEventListener('resize', invalidateRect);
+    motion?.removeEventListener?.('change', suspendMotion);
+    container.ownerDocument.removeEventListener('visibilitychange', suspendMotion);
     if (typeof window !== 'undefined') {
       window.removeEventListener('deviceorientation', onDeviceOrientation);
       window.removeEventListener('devicemotion', onDeviceMotion);
     }
-    quickLayers.forEach((q) => {
-      q.element.style.willChange = 'auto';
-    });
+    context.revert();
+    quickLayers.forEach(({ element, willChange }) => element.style.willChange = willChange);
   };
 }

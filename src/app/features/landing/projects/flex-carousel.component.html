@@ -1,0 +1,40 @@
+<!-- Keep the landing page's modal focus target on the carousel controls. -->
+<div #viewport class="flex-carousel polaroid-frame__cta"
+  role="region" aria-roledescription="carrusel" aria-label="Vistas previas de proyectos"
+  aria-describedby="project-carousel-keys" tabindex="0"
+  (keydown)="fallbackKey($event)" (pointerdown)="fallbackDown($event)"
+  (pointermove)="fallbackMove($event)" (pointerup)="fallbackUp($event)"
+  (pointercancel)="cancelPointer()" (pointerleave)="cancelPointer()" (wheel)="fallbackWheel($event)">
+  <canvas #canvas class="flex-carousel__canvas" aria-hidden="true" [hidden]="mode() !== 'webgl'"></canvas>
+  <span class="sr-only" id="project-carousel-keys">Usa las flechas para recorrer los proyectos y Enter para abrir el proyecto seleccionado.</span>
+  @if (fallback()) {
+    <div class="flex-carousel__fallback" [style.--card-height]="cardHeight()" [style.--widest-aspect]="widestAspect()">
+      @let visible = visibleItems();
+      <div class="flex-carousel__side flex-carousel__side--left">
+        @for (entry of visible.left; track entry.index) {
+          <ng-container [ngTemplateOutlet]="preview" [ngTemplateOutletContext]="{ $implicit: entry }" />
+        }
+      </div>
+      @if (visible.center; as entry) {
+        <ng-container [ngTemplateOutlet]="preview" [ngTemplateOutletContext]="{ $implicit: entry }" />
+      }
+      <div class="flex-carousel__side">
+        @for (entry of visible.right; track entry.index) {
+          <ng-container [ngTemplateOutlet]="preview" [ngTemplateOutletContext]="{ $implicit: entry }" />
+        }
+      </div>
+    </div>
+  }
+</div>
+
+<ng-template #preview let-entry>
+  <button type="button" class="flex-carousel__card" tabindex="-1"
+    [style.aspect-ratio]="entry.item.image ? entry.item.image.naturalWidth / entry.item.image.naturalHeight : 640 / 420"
+    [attr.aria-label]="'Abrir ' + entry.item.title" (click)="fallbackClick(entry.index, $event)">
+    @if (entry.item.image; as image) {
+      <img crossorigin="anonymous" [src]="image.src" [alt]="entry.item.title" draggable="false">
+    } @else {
+      <span>Vista previa no disponible</span>
+    }
+  </button>
+</ng-template>

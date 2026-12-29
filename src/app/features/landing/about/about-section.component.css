@@ -1,9 +1,20 @@
 @reference "../../../../styles.css";
 
 .about {
-  @apply w-full h-[calc(100dvh-4rem)] md:min-h-[calc(100dvh-4.5rem)] pt-14 pb-28 sm:pt-20 md:pt-24 bg-background-light dark:bg-[#0a0a0d] relative flex flex-col justify-start overflow-y-auto overflow-x-hidden;
-  -webkit-overflow-scrolling: touch;
+  @apply w-full min-h-dvh bg-background-light dark:bg-[#0a0a0d] relative flex flex-col justify-start;
+  --heading-space: 2.5rem;
+  padding-block-start: calc(var(--top-nav-height, 0rem) + var(--heading-space));
+  padding-block-end: 4rem;
   transition: background-color 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+@media (min-width: 40rem) { .about { --heading-space: 4rem; } }
+
+@media (min-width: 48rem) {
+  .about {
+    --heading-space: clamp(3.5rem, 7.7dvh, 5rem);
+    padding-block-end: clamp(2rem, 4dvh, 3rem);
+  }
 }
 
 /* Dual Background Layers for Smooth Theme Cross-Fade */
@@ -45,13 +56,13 @@
 }
 
 .about__container {
-  @apply container mx-auto px-4 sm:px-6 lg:px-8 relative z-10 max-w-6xl pb-20 md:pb-12;
+  @apply container mx-auto px-4 sm:px-6 lg:px-8 relative z-10 max-w-6xl;
 }
 
 .about__heading {
   position: relative;
   text-align: center;
-  margin-bottom: clamp(1.4rem, 2.8vh, 2.2rem);
+  margin-bottom: clamp(0.8rem, 1.5dvh, 1.1rem);
   flex-shrink: 0;
 }
 
@@ -114,6 +125,36 @@
 /* Stage container for 2-column dossier content */
 .about__content-stage {
   @apply w-full;
+}
+
+@media (min-width: 64.0625rem) and (max-height: 58rem) {
+  .about {
+    --heading-space: clamp(1rem, calc(18dvh - 7.5rem), 3rem);
+    --dossier-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    --dossier-inset-block: clamp(0.8rem, 1.7dvh, 1.2rem);
+    --dossier-section-gap: clamp(0.65rem, 1.4dvh, 0.9rem);
+    --dossier-paragraph-gap: 0.55rem;
+    --dossier-line-height: 1.5;
+    padding-block-end: clamp(0.75rem, 1.8dvh, 1rem);
+  }
+
+  .about__title { font-size: clamp(2.65rem, 5.85dvh, 3.35rem); }
+  .about__subtitle { max-width: 51rem; }
+}
+
+@media (min-width: 64.0625rem) and (max-height: 52rem) {
+  .about { --heading-space: 0.65rem; }
+  .about__heading { margin-bottom: 0.65rem; }
+  .about__title { font-size: clamp(2.45rem, 5.25dvh, 2.9rem); }
+}
+
+@media (min-width: 64.0625rem) and (max-width: 92rem) and (max-height: 58rem) {
+  :host-context(.gift-widget-enabled) .about { --dossier-link-offset: 4.5rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .about,
+  .about__tablero { transition: none; }
 }
 
 :host-context(html.no-js) .about {

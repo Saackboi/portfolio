@@ -1,15 +1,12 @@
 <!-- Global shell keeps navigation persistent across routes and hands off from the static pre-bootstrap sketch once the initial route renders. -->
 @if (!isDetailRoute()) {
-  <app-top-nav />
+  <app-top-nav [inert]="isGiftFocusing()" />
 }
-<main
-  [class.pt-16]="!isDetailRoute()"
-  [class.md:pt-18]="!isDetailRoute()"
-  [class.h-dvh]="!isDetailRoute()"
-  [class.max-h-dvh]="!isDetailRoute()"
-  [class.overflow-hidden]="!isDetailRoute()"
-  class="bg-[#1a1a1a] flex flex-col"
->
+<main [inert]="isGiftFocusing()" [class.shell-main--with-nav]="!isDetailRoute()" class="bg-[#1a1a1a] flex flex-col">
   <!-- Feature routes render here. -->
-  <router-outlet (activate)="onRouteActivate()" />
+  <router-outlet (activate)="onRouteActivate()" (attach)="onRouteActivate()" />
 </main>
+@if (showGiftBox) {
+  <app-gift-box class="gift-widget" [renderScene]="!initialSketchVisible()" postcardSrc="assets/shared/Koji_Postal_Navidad.png"
+    postcardAlt="Koji con gorro navideño entre regalos y cintas en la nieve" (focusing)="isGiftFocusing.set($event)" />
+}

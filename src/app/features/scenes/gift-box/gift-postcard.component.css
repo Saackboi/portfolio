@@ -1,0 +1,29 @@
+﻿.postcard-dialog {
+  position: fixed;
+  inset: 0;
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  background: transparent;
+  pointer-events: auto;
+}
+
+.postcard-dialog::backdrop {
+  background: var(--gift-backdrop, rgb(12 10 17 / 78%));
+}
+
+.postcard-dialog--closing { animation: postcard-exit 180ms ease-in both; }
+.postcard-dialog--closing::backdrop { animation: postcard-backdrop-exit 180ms ease-in both; }
+
+@keyframes postcard-exit { to { opacity: 0; } }
+@keyframes postcard-backdrop-exit { to { opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .postcard-dialog--closing,
+  .postcard-dialog--closing::backdrop { animation: none; }
+}

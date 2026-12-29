@@ -1,16 +1,12 @@
-import { afterEach, describe, it, expect, vi } from 'vitest';
-import { computed, signal } from '@angular/core';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
 
 import { ProjectCard } from '../../../core/models/portfolio-content.model';
 import { GsapAnimationService } from '../../../core/services/gsap-animation.service';
 import { PortfolioContentService } from '../../../core/services/portfolio-content.service';
 import { SectionNavigationService } from '../../../core/services/section-navigation.service';
-import {
-  FIRST_CARD_READY_TIMEOUT_MS,
-  ProjectGalleryComponent
-} from './project-gallery.component';
+import { PREVIEW_TIMEOUT_MS, ProjectGalleryComponent } from './project-gallery.component';
 
 const MOCK_PROJECTS: ProjectCard[] = [
   {
@@ -25,6 +21,7 @@ const MOCK_PROJECTS: ProjectCard[] = [
   },
   {
     title: 'KODEX',
+    subtitle: 'Arquitectura digital',
     description: 'Editor de arquitectura',
     year: '2025',
     code: 'PRJ-02',
@@ -41,40 +38,24 @@ describe('ProjectGalleryComponent', () => {
     vi.restoreAllMocks();
   });
 
-  function setup(options?: { reducedMotion?: boolean }) {
-    const loadingSignal = signal(true);
-    const errorSignal = signal<string | null>(null);
-    const projectsSignal = signal<ProjectCard[]>([]);
-
-    const mockPortfolioContent = {
-      loading: loadingSignal.asReadonly(),
-      error: errorSignal.asReadonly(),
-      projects: projectsSignal.asReadonly(),
-      indexableProjectSlugs: computed(() => new Set(projectsSignal().map(project => project.slug)))
-    };
-
-    const mockGsapAnimation = {
-      isReducedMotion: vi.fn(() => options?.reducedMotion ?? false),
-      deskEntrance: vi.fn(),
-      jellyTap: vi.fn(),
-      carouselSlide: vi.fn(),
-      projectZoom: vi.fn()
-    };
-
-    const mockSectionNav = {
-      activeSection: signal<'inicio' | 'sobre-mi' | 'proyectos'>('proyectos').asReadonly(),
-      activeProjectSlug: signal<string | null>(null).asReadonly(),
-      isContactOpen: signal(false).asReadonly(),
-      openProject: vi.fn()
-    };
+  function setup() {
+    const loading = signal(true);
+    const error = signal<string | null>(null);
+    const projects = signal<ProjectCard[]>([]);
+    const openProject = vi.fn();
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
 
     TestBed.configureTestingModule({
       imports: [ProjectGalleryComponent],
       providers: [
-        provideRouter([]),
-        { provide: PortfolioContentService, useValue: mockPortfolioContent },
-        { provide: GsapAnimationService, useValue: mockGsapAnimation },
-        { provide: SectionNavigationService, useValue: mockSectionNav }
+        { provide: PortfolioContentService, useValue: { loading, error, projects, indexableProjectSlugs: () => new Set(['orizon', 'kodex']) } },
+        { provide: GsapAnimationService, useValue: { jellyTap: vi.fn() } },
+        { provide: SectionNavigationService, useValue: {
+          activeSection: signal('proyectos'),
+          activeProjectSlug: signal(null),
+          isContactOpen: signal(false),
+          openProject
+        } }
       ]
     });
 
@@ -82,205 +63,129 @@ describe('ProjectGalleryComponent', () => {
     fixture.detectChanges();
 
     return {
-      fixture,
-      loadingSignal,
-      errorSignal,
-      projectsSignal,
-      mockGsapAnimation
+      fixture, error, loading, openProject,
+      el: fixture.nativeElement as HTMLElement,
+      setProjects(list = MOCK_PROJECTS) {
+        projects.set(list);
+        loading.set(false);
+        fixture.detectChanges();
+      }
     };
   }
 
-  it('keeps skeleton visible through Firebase load and first image load, then reveals without user interaction', async () => {
-    const { fixture, loadingSignal, projectsSignal, mockGsapAnimation } = setup();
-    const el = fixture.nativeElement as HTMLElement;
+  function decodedImage(image: HTMLImageElement, decode = Promise.resolve()): void {
+    Object.defineProperty(image, 'naturalWidth', { value: 640 });
+    Object.defineProperty(image, 'decode', { value: () => decode });
+    image.dispatchEvent(new Event('load'));
+  }
 
-    expect(el.querySelector('.projects__stage--loading')).toBeTruthy();
-    expect(el.textContent).toContain('Cargando proyectos...');
-    expect(el.querySelectorAll('article.polaroid-frame').length).toBe(0);
-    expect(mockGsapAnimation.deskEntrance).not.toHaveBeenCalled();
+  it('withholds real cards until the catalog images have decoded', async () => {
+    const { fixture, el, setProjects } = setup();
+    expect(el.textContent).toContain('Sincronizando catálogo');
 
-    // Simulate async Firestore completion outside any click/tap handler.
-    await Promise.resolve().then(() => {
-      projectsSignal.set(MOCK_PROJECTS);
-      loadingSignal.set(false);
-    });
-
-    await fixture.whenStable();
-
-    // Skeleton must remain visible while the first active card image is still loading.
-    expect(el.querySelector('.projects__stage--loading')).toBeTruthy();
-    expect(el.textContent).toContain('Preparando la primera tarjeta...');
-    expect(el.querySelector('.projects__real-layer--preparing')).toBeTruthy();
-    expect(mockGsapAnimation.deskEntrance).not.toHaveBeenCalled();
-
-    const images = el.querySelectorAll('img.polaroid-frame__photo');
-    expect(images.length).toBe(2);
-    expect(images[0].getAttribute('loading')).toBe('eager');
-    expect(images[0].getAttribute('fetchpriority')).toBe('high');
-    expect(images[1].getAttribute('loading')).toBe('eager');
-
-    // First active image finishes loading without user interaction.
-    images[0].dispatchEvent(new Event('load'));
-    await fixture.whenStable();
-
-    expect(el.querySelector('.projects__stage--loading')).toBeNull();
-    expect(el.querySelector('.projects__real-layer--preparing')).toBeNull();
-
-    const cards = el.querySelectorAll('article.polaroid-frame');
-    expect(cards.length).toBe(2);
-    expect(cards[0].textContent).toContain('ORIZON');
-    expect(mockGsapAnimation.deskEntrance).toHaveBeenCalledTimes(1);
-  });
-
-  it('renders data URI project images without NG02952 on async load transition without user interaction', async () => {
-    const { fixture, loadingSignal, projectsSignal } = setup();
-    const el = fixture.nativeElement as HTMLElement;
     const dataUri = 'data:image/webp;base64,UklGRh4AAABXRUJQVlA4TBEAAAAvAAAAAAfQ//73v/+BiOh/AAA=';
+    setProjects([{ ...MOCK_PROJECTS[0], image: dataUri }, MOCK_PROJECTS[1]]);
+    const [first, second] = el.querySelectorAll<HTMLImageElement>('img.projects__preload');
+    expect(first.getAttribute('src')).toBe(dataUri);
+    expect(first.getAttribute('fetchpriority')).toBe('high');
+    expect(second.getAttribute('loading')).toBe('eager');
 
-    await Promise.resolve().then(() => {
-      projectsSignal.set([
-        { ...MOCK_PROJECTS[0], image: dataUri },
-        MOCK_PROJECTS[1]
-      ]);
-      loadingSignal.set(false);
-    });
-
+    let resolveDecode!: () => void;
+    decodedImage(first, new Promise<void>(resolve => resolveDecode = resolve));
+    decodedImage(second);
     await fixture.whenStable();
 
     expect(el.querySelector('.projects__stage--loading')).toBeTruthy();
+    expect(el.querySelector('app-flex-carousel')).toBeNull();
+    expect(el.querySelector('.polaroid-frame__cta')).toBeNull();
 
-    const images = el.querySelectorAll('img.polaroid-frame__photo');
-    expect(images.length).toBe(2);
-    expect(images[0].getAttribute('src')).toBe(dataUri);
-    expect(images[0].getAttribute('loading')).toBe('eager');
-    expect(images[0].getAttribute('fetchpriority')).toBe('high');
-    expect(images[1].getAttribute('src')).toBe('/assets/projects/kodex.webp');
+    resolveDecode();
+    await Promise.resolve();
+    await fixture.whenStable();
+    expect(el.querySelector('.projects__stage--loading')).toBeNull();
+    expect(el.querySelector('button[aria-label="Abrir ORIZON"] img')?.getAttribute('src')).toBe(dataUri);
+    expect(el.querySelector('.projects__caption-title')?.textContent).toBe('ORIZON');
+  });
 
-    images[0].dispatchEvent(new Event('load'));
+  it('presents an explicit preview fallback for failed and missing images', async () => {
+    const { fixture, el, setProjects } = setup();
+    setProjects([MOCK_PROJECTS[0], { ...MOCK_PROJECTS[1], image: '' }]);
+
+    el.querySelector('img.projects__preload')?.dispatchEvent(new Event('error'));
     await fixture.whenStable();
 
     expect(el.querySelector('.projects__stage--loading')).toBeNull();
-
-    const cards = el.querySelectorAll('article.polaroid-frame');
-    expect(cards.length).toBe(2);
-    expect(cards[0].classList.contains('polaroid-frame--active')).toBe(true);
-    expect(cards[0].textContent).toContain('ORIZON');
-    expect(cards[1].classList.contains('polaroid-frame--right')).toBe(true);
-    expect(cards[1].textContent).toContain('KODEX');
+    expect(el.querySelector('button[aria-label="Abrir ORIZON"]')?.textContent).toContain('Vista previa no disponible');
+    expect(el.querySelector('button[aria-label="Abrir ORIZON"]')).toBeTruthy();
   });
 
-  it('dismisses skeleton and shows fallback when the first card image fails to load', async () => {
-    const { fixture, loadingSignal, projectsSignal, mockGsapAnimation } = setup();
-    const el = fixture.nativeElement as HTMLElement;
-
-    projectsSignal.set(MOCK_PROJECTS);
-    loadingSignal.set(false);
-    await fixture.whenStable();
-
-    expect(el.querySelector('.projects__stage--loading')).toBeTruthy();
-
-    const firstImg = el.querySelector('.polaroid-frame--active img.polaroid-frame__photo') as HTMLImageElement;
-    firstImg.dispatchEvent(new Event('error'));
-    await fixture.whenStable();
-
-    expect(el.querySelector('.projects__stage--loading')).toBeNull();
-    expect(el.querySelector('.polaroid-frame--active .polaroid-frame__photo-fallback')).toBeTruthy();
-    expect(el.textContent).toContain('Vista previa no disponible');
-    expect(mockGsapAnimation.deskEntrance).toHaveBeenCalledTimes(1);
-  });
-
-  it('dismisses skeleton after timeout so a stalled image cannot cause an infinite skeleton', async () => {
+  it('resolves a stalled preview to a fallback after the timeout', () => {
     vi.useFakeTimers();
-    const { fixture, loadingSignal, projectsSignal } = setup();
-    const el = fixture.nativeElement as HTMLElement;
+    const { fixture, el, setProjects } = setup();
+    setProjects([MOCK_PROJECTS[0]]);
 
-    projectsSignal.set(MOCK_PROJECTS);
-    loadingSignal.set(false);
+    vi.advanceTimersByTime(PREVIEW_TIMEOUT_MS - 1);
     fixture.detectChanges();
-
-    expect(el.querySelector('.projects__stage--loading')).toBeTruthy();
-
-    vi.advanceTimersByTime(FIRST_CARD_READY_TIMEOUT_MS - 1);
-    fixture.detectChanges();
-    expect(el.querySelector('.projects__stage--loading')).toBeTruthy();
+    expect(el.querySelector('app-flex-carousel')).toBeNull();
 
     vi.advanceTimersByTime(1);
     fixture.detectChanges();
     expect(el.querySelector('.projects__stage--loading')).toBeNull();
-    expect(el.querySelector('.polaroid-frame--active .polaroid-frame__photo-fallback')).toBeTruthy();
+    expect(el.querySelector('button[aria-label="Abrir ORIZON"]')?.textContent).toContain('Vista previa no disponible');
   });
 
-  it('skips GSAP deskEntrance when prefers-reduced-motion is active', async () => {
-    const { fixture, loadingSignal, projectsSignal, mockGsapAnimation } = setup({
-      reducedMotion: true
-    });
-    const el = fixture.nativeElement as HTMLElement;
-
-    projectsSignal.set(MOCK_PROJECTS);
-    loadingSignal.set(false);
+  it('wraps selection, exposes captions and opens the current slug without WebGL', async () => {
+    const { fixture, el, openProject, setProjects } = setup();
+    setProjects(MOCK_PROJECTS.map(project => ({ ...project, image: '' })));
     await fixture.whenStable();
 
-    const firstImg = el.querySelector('.polaroid-frame--active img.polaroid-frame__photo') as HTMLImageElement;
-    firstImg.dispatchEvent(new Event('load'));
+    const region = el.querySelector('.flex-carousel')!;
+    region.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true, cancelable: true }));
     await fixture.whenStable();
+    expect(el.querySelector('.projects__caption-title')?.textContent).toBe('KODEX');
+    expect(el.querySelector('.projects__caption-text')?.textContent).toBe('Editor de arquitectura');
+    expect(el.querySelector('.projects__caption-meta')?.textContent).toContain('PRJ-02 • 2025');
 
-    expect(el.querySelector('.projects__stage--loading')).toBeNull();
-    expect(el.querySelector('.projects__real-layer--preparing')).toBeNull();
-    expect(mockGsapAnimation.deskEntrance).not.toHaveBeenCalled();
+    region.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
+    expect(openProject).toHaveBeenCalledExactlyOnceWith('kodex');
   });
 
-  it('renders error and empty fallbacks when loading finishes without projects', async () => {
-    const { fixture, loadingSignal, errorSignal } = setup();
-    const el = fixture.nativeElement as HTMLElement;
+  it('opens the lateral project on the first click without changing the centered caption', async () => {
+    const { fixture, el, openProject, setProjects } = setup();
+    setProjects(MOCK_PROJECTS.map(project => ({ ...project, image: '' })));
+    await fixture.whenStable();
 
-    errorSignal.set('No se pudo conectar con el catálogo de proyectos.');
-    loadingSignal.set(false);
+    expect(el.querySelector('.projects__caption-title')?.textContent).toBe('ORIZON');
+    expect(el.querySelector('.projects__caption button')).toBeNull();
+    el.querySelector<HTMLButtonElement>('button[aria-label="Abrir KODEX"]')?.click();
+
+    expect(openProject).toHaveBeenCalledExactlyOnceWith('kodex');
+    expect(el.querySelector('.projects__caption-title')?.textContent).toBe('ORIZON');
+  });
+
+  it('renders the static previews and links for the deployed project catalog', async () => {
+    const { fixture, el, setProjects } = setup();
+    fixture.componentRef.setInput('staticView', true);
+    setProjects([...MOCK_PROJECTS, { ...MOCK_PROJECTS[0], slug: 'added-after-build' }]);
+    await fixture.whenStable();
+
+    expect(el.querySelector('app-flex-carousel, .projects__stage--loading')).toBeNull();
+    expect(el.querySelectorAll('img[data-ssr-img][loading="lazy"]')).toHaveLength(3);
+    expect(Array.from(el.querySelectorAll('a'), link => link.getAttribute('href')))
+      .toEqual(['/projects/orizon/', '/projects/kodex/']);
+  });
+
+  it('renders error and empty states when the catalog returns no projects', async () => {
+    const { fixture, el, error, loading } = setup();
+    error.set('No se pudo conectar con el catálogo de proyectos.');
+    loading.set(false);
     await fixture.whenStable();
 
     expect(el.textContent).toContain('Catálogo no disponible');
     expect(el.textContent).toContain('No se pudo conectar con el catálogo de proyectos.');
 
-    errorSignal.set(null);
+    error.set(null);
     await fixture.whenStable();
-
-    expect(el.textContent).toContain('Sin proyectos');
-    expect(el.textContent).toContain('No hay proyectos disponibles para mostrar.');
-  });
-
-  it('renders semantic project content visible without aria-hidden or loading skeleton when isActive is false (SSR/no-JS)', async () => {
-    const { fixture, loadingSignal, projectsSignal, mockGsapAnimation } = setup();
-    fixture.componentRef.setInput('isActive', false);
-    projectsSignal.set(MOCK_PROJECTS);
-    loadingSignal.set(false);
-    await fixture.whenStable();
-
-    const el = fixture.nativeElement as HTMLElement;
-    const realLayer = el.querySelector('.projects__real-layer');
-    expect(realLayer).toBeTruthy();
-    expect(realLayer?.getAttribute('aria-hidden')).toBeNull();
-    expect(realLayer?.classList.contains('projects__real-layer--preparing')).toBe(false);
-    expect(el.querySelector('.projects__loading-layer')).toBeNull();
-
-    const images = el.querySelectorAll('img.polaroid-frame__photo');
-    expect(images.length).toBe(2);
-    expect(images[0].getAttribute('loading')).toBe('lazy');
-    expect(Array.from(el.querySelectorAll('a.polaroid-frame__cta'), link => link.getAttribute('href')))
-      .toEqual(['/projects/orizon/', '/projects/kodex/']);
-    expect(el.textContent).toContain('ORIZON');
-    expect(el.textContent).toContain('KODEX');
-    expect(mockGsapAnimation.deskEntrance).not.toHaveBeenCalled();
-  });
-
-  it('renders deterministic empty fallback without skeleton when hydrated from empty TransferState', async () => {
-    const { fixture, loadingSignal, projectsSignal } = setup();
-    fixture.componentRef.setInput('isActive', false);
-    projectsSignal.set([]);
-    loadingSignal.set(false);
-    await fixture.whenStable();
-
-    const el = fixture.nativeElement as HTMLElement;
-    expect(el.querySelector('.projects__loading-layer')).toBeNull();
-    expect(el.querySelector('.projects__status')).toBeTruthy();
     expect(el.textContent).toContain('Sin proyectos');
   });
 });

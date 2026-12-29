@@ -1,7 +1,8 @@
 @reference "../../../../styles.css";
 
 .hero {
-  @apply relative w-full min-h-[calc(100dvh-4.5rem)] flex items-center overflow-hidden bg-background-light dark:bg-background-dark;
+  @apply relative w-full min-h-dvh flex items-center overflow-hidden bg-background-light dark:bg-background-dark;
+  padding-block-start: calc(var(--top-nav-height, 0rem) + var(--hero-top-gutter, 2rem));
 }
 
 /* Background Artwork Layer (Escenario) - Ultra Smooth Masked Fade */
@@ -37,22 +38,84 @@
 
 /* Foreground Character Layer (Cuerpo) - Desktop Full Scale */
 .hero__artwork--body {
-  @apply absolute top-0 right-0 w-full lg:w-[76%] xl:w-[72%] 2xl:w-[68%] h-full pointer-events-none z-5 overflow-hidden;
+  @apply absolute right-0 w-full lg:w-[76%] xl:w-[72%] 2xl:w-[68%] pointer-events-none z-5 overflow-hidden;
+  top: var(--top-nav-height, 0rem);
+  height: calc(100% - var(--top-nav-height, 0rem));
   transform: translateZ(0);
   backface-visibility: hidden;
 }
 
-.hero__artwork-image--body {
-  @apply w-full h-full object-cover object-right md:object-right-top;
+.hero__character {
+  position: absolute;
+  inset: 0;
+  container-type: size;
   transform: scale(1.15) translateZ(0);
   transform-origin: 85% 80%;
   backface-visibility: hidden;
-  mix-blend-mode: normal;
+}
+
+/* Fit the original 2752 × 1536 transparent canvas before placing the portrait frames. */
+.hero__character-canvas {
+  --canvas-width: max(100cqw, 100cqh * 43 / 24);
+  --canvas-x: 100%;
+  --canvas-y: 0%;
+  position: absolute;
+  width: var(--canvas-width);
+  aspect-ratio: 43 / 24;
+  left: var(--canvas-x);
+  top: var(--canvas-y);
+  translate: calc(-1 * var(--canvas-x)) calc(-1 * var(--canvas-y));
+  overflow: hidden;
+}
+
+.hero__character-frame {
+  /* Register the torso and the visible vertical span in the original canvas. */
+  position: absolute;
+  left: calc(944 / 2752 * 100%);
+  top: calc(194 / 1536 * 100%);
+  width: calc(1024 / 2752 * 1342 / 1520 * 100%);
+  height: auto;
+  opacity: 0;
+}
+
+.hero__character-canvas:not(.hero__character-canvas--animated) .hero__character-frame:not(.hero__character-poster) {
+  visibility: hidden;
+}
+
+.hero__character-canvas:not(.hero__character-canvas--animated) .hero__character-poster {
+  /* A pending WAAPI effect must not dim the decoded poster. */
+  opacity: 1 !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero__character-frame:not(.hero__character-poster) { visibility: hidden; }
+  .hero__character-poster { opacity: 1 !important; }
+}
+
+@media (width > 1024px) {
+  .hero__character {
+    transform-origin: 85% bottom;
+  }
+
+  .hero__character-canvas {
+    --canvas-y: 100%;
+    top: calc(var(--canvas-y) - 4px);
+  }
 }
 
 /* Left and bottom gradient overlay to blend seamlessly */
 .hero__artwork-overlay {
   @apply absolute inset-0 z-1;
+}
+
+.hero__artwork-overlay::before,
+.hero__artwork-overlay::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+.hero__artwork-overlay::before {
   background: linear-gradient(
     to right,
     var(--color-background-light) 0%,
@@ -69,7 +132,8 @@
   );
 }
 
-:host-context(.dark) .hero__artwork-overlay {
+.hero__artwork-overlay::after {
+  opacity: 0;
   background: linear-gradient(
     to right,
     #1a1a1a 0%,
@@ -84,6 +148,16 @@
     rgba(26, 26, 26, 0.75) 8%,
     transparent 18%
   );
+}
+
+:host-context(.dark) .hero__artwork-overlay::before { opacity: 0; }
+:host-context(.dark) .hero__artwork-overlay::after { opacity: 1; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero { transition: background-color .5s cubic-bezier(.4, 0, .2, 1); }
+
+  .hero__artwork-overlay::before,
+  .hero__artwork-overlay::after { transition: opacity .55s cubic-bezier(.4, 0, .2, 1); }
 }
 
 .hero__error-glow {
@@ -200,24 +274,75 @@
   transform: translate(2px, -2px);
 }
 
+@media (min-width: 105rem) and (min-height: 45rem) and (min-aspect-ratio: 16/9) {
+  .hero__container {
+    max-width: none;
+    padding-inline: clamp(4.5rem, 5vw, 9rem);
+  }
+
+  .hero__intro {
+    /* Leave room for the foreground on shorter and taller wide displays. */
+    width: clamp(37rem, calc(100vw - 125dvh), 46rem);
+    max-width: 100%;
+    padding-block: 0;
+    gap: clamp(1.6rem, 1.7vw, 2.1rem);
+  }
+
+  .hero__intro > * { margin-block: 0; }
+
+  .hero__title {
+    font-size: clamp(2.1rem, 2.2vw, 2.65rem);
+    line-height: 1.1;
+  }
+
+  .hero__name {
+    font-size: clamp(4.15rem, calc((100vw - 125dvh) * 0.121), 5.25rem);
+    line-height: 1.03;
+  }
+
+  .hero__bio { max-width: 100%; gap: 0.65rem; }
+
+  .hero__role {
+    font-size: clamp(1.25rem, 1.18vw, 1.45rem);
+    line-height: 1.4;
+  }
+
+  .hero__summary {
+    max-width: clamp(32rem, calc(100vw - 125dvh - 1rem), 100%);
+    font-size: clamp(1.08rem, 1.02vw, 1.25rem);
+    line-height: 1.58;
+  }
+
+  .hero__cta { padding-block-start: 0.15rem; }
+
+  .hero__cta-link {
+    font-size: 1.2rem;
+    padding-inline: 1.7rem;
+  }
+}
+
 /* Tablet Portrait Specific Rules (iPad Air / Mini: 768px - 1024px) */
 @media (min-width: 769px) and (max-width: 1024px) {
   .hero {
-    @apply min-h-[calc(100dvh-4.5rem)] py-8 px-6;
+    @apply pb-8 px-6;
   }
 
   .hero__artwork--body {
     width: 60%;
-    height: 90%;
+    height: calc((100% - var(--top-nav-height, 0rem)) * 0.9);
     right: 0;
     bottom: 0;
     top: auto;
   }
 
-  .hero__artwork-image--body {
-    object-fit: cover;
-    object-position: 52% bottom;
+  .hero__character {
     transform: none;
+  }
+
+  .hero__character-canvas {
+    --canvas-x: 52%;
+    --canvas-y: 100%;
+    top: calc(var(--canvas-y) - 4px);
   }
 
   .hero__intro {
@@ -243,9 +368,11 @@
 /* Mobile View: Centered Typography with Character Floating in Background */
 @media (max-width: 768px) {
   .hero {
-    height: calc(100dvh - 4rem);
-    max-height: calc(100dvh - 4rem);
-    @apply w-full flex flex-col justify-end items-center pt-2 pb-4 px-3.5 relative overflow-hidden;
+    height: 100dvh;
+    max-height: 100dvh;
+    @apply w-full flex flex-col justify-end items-center pb-4 px-3.5 relative overflow-hidden;
+    --hero-top-gutter: 0.5rem;
+    padding-block-end: calc(1rem + var(--gift-widget-clearance, 0px));
     touch-action: pan-x pan-y;
   }
 
@@ -254,7 +381,7 @@
     display: block;
     position: absolute;
     width: 100%;
-    height: 100%;
+    height: calc(100% - var(--top-nav-height, 0rem));
     bottom: 0;
     top: auto;
     left: 50%;
@@ -265,24 +392,37 @@
     overflow: hidden;
   }
 
-  .hero__artwork-image--body {
-    object-fit: contain;
-    object-position: center bottom;
-    transform: scale(3.45);
+  .hero__character {
+    --character-scale: 3.6;
+    --character-lift: clamp(18px, 5dvh, 48px);
+    --character-shift-x: -4%;
+    transform: translate(var(--character-shift-x), calc(-1 * var(--character-lift)))
+      scale(var(--character-scale));
     transform-origin: center bottom;
   }
 
-  /* Standard height phones (e.g. iPhone 14/15 Pro 393x852, iPhone 13/12) */
+  .hero__character-canvas {
+    /* Keep the 1342px-tall artwork below the top edge when parallax lifts it. */
+    --canvas-width: min(
+      100cqw,
+      (100cqh - var(--character-lift) - 56px) * 2752 / 1342 / var(--character-scale)
+    );
+    --canvas-x: 50%;
+    --canvas-y: 100%;
+  }
+
   @media (max-height: 875px) {
-    .hero__artwork-image--body {
-      transform: scale(3.05);
+    .hero__character {
+      --character-scale: 3.25;
+      --character-shift-x: -2%;
     }
   }
 
-  /* Compact / small height phones (e.g. iPhone SE, screens <= 750px) */
   @media (max-height: 750px) {
-    .hero__artwork-image--body {
-      transform: scale(2.65);
+    .hero__character {
+      --character-scale: 2.85;
+      --character-lift: clamp(12px, 4dvh, 30px);
+      --character-shift-x: 0%;
     }
   }
 
@@ -298,6 +438,10 @@
   }
 
   .hero__artwork-overlay {
+    z-index: 2;
+  }
+
+  .hero__artwork-overlay::before {
     background: linear-gradient(
       to bottom,
       rgba(240, 240, 245, 0) 0%,
@@ -306,10 +450,9 @@
       rgba(240, 240, 245, 0.96) 72%,
       var(--color-background-light) 100%
     );
-    z-index: 2;
   }
 
-  :host-context(.dark) .hero__artwork-overlay {
+  .hero__artwork-overlay::after {
     background: linear-gradient(
       to bottom,
       rgba(15, 15, 20, 0) 0%,
@@ -318,7 +461,6 @@
       rgba(15, 15, 20, 0.95) 72%,
       #0f0f14 100%
     );
-    z-index: 2;
   }
 
   .hero__error-glow {

@@ -4,25 +4,34 @@
     <img
       alt="Cosmic storm and floating rocks background"
       class="hero__artwork-image hero__artwork-image--bg"
-      ngSrc="assets/shared/hero-escenario.webp"
-      ngSrcset="800w, 1440w, 2752w"
-      sizes="(min-width: 1024px) 80vw, (min-width: 768px) 85vw, 100vw"
+      data-initial-hero-image
+      ngSrc="assets/shared/escenario.webp"
       fill
       priority
+      disableOptimizedSrcset
     />
     <div class="hero__artwork-overlay"></div>
   </div>
 
-  <!-- Layer 2: Foreground Character (Cuerpo - Desktop/Tablet) -->
+  <!-- Layer 2: Foreground character -->
   <div class="hero__artwork hero__artwork--body">
-    <img
-      alt="Anime character floating in foreground"
-      class="hero__artwork-image hero__artwork-image--body"
-      ngSrc="assets/shared/cuerpo_Sin_fondo.webp"
-      ngSrcset="800w, 1440w, 2752w"
-      sizes="(min-width: 1280px) 72vw, (min-width: 1024px) 76vw, (min-width: 769px) 60vw, 100vw"
-      fill
-    />
+    <div class="hero__character" aria-hidden="true">
+      <div class="hero__character-canvas">
+        @for (frame of characterFrames; track frame) {
+          <img
+            class="hero__character-frame"
+            [class.hero__character-poster]="$first"
+            [attr.src]="$first ? frame : null"
+            [attr.data-frame-src]="$first ? null : frame"
+            [width]="characterWidth"
+            [height]="characterHeight"
+            alt=""
+            decoding="async"
+            fetchpriority="low"
+          />
+        }
+      </div>
+    </div>
     <div class="hero__error-glow">ERROR_04</div>
   </div>
 
@@ -34,7 +43,8 @@
       <div class="hero__headline">
         <h1 class="hero__title">
           HOLA, MI NOMBRE ES
-          <span class="hero__name">KEVIN SÁNCHEZ</span>
+          <span appFuzzyText class="hero__name" text="KEVIN SÁNCHEZ" [enabled]="!initialSketchVisible()"
+            [fuzzRange]="10" [baseIntensity]="0.14" [hoverIntensity]="0.4"></span>
         </h1>
       </div>
 

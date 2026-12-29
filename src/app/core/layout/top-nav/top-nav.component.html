@@ -2,7 +2,7 @@
 <nav class="top-nav" aria-label="Navegación principal">
   <div class="top-nav__container">
     <div class="top-nav__row">
-      <a href="#inicio" class="top-nav__brand" (click)="navigateTo('inicio', $event)">
+      <a href="/#inicio" class="top-nav__brand" (click)="navigateTo('inicio', $event)">
         <div class="top-nav__logo">
           <img
             alt="Logo Kevin"
@@ -22,37 +22,36 @@
       </a>
       <div class="top-nav__links">
         <a
-          href="#inicio"
+          href="/#inicio"
           class="top-nav__link"
           [class.top-nav__link--active]="activeSection() === 'inicio'"
+          [attr.aria-current]="activeSection() === 'inicio' ? 'page' : null"
           (click)="navigateTo('inicio', $event)"
         >
           <span class="top-nav__link-num">01</span>
           <span>Inicio</span>
         </a>
         <a
-          href="#sobre-mi"
+          href="/#sobre-mi"
           class="top-nav__link"
           [class.top-nav__link--active]="activeSection() === 'sobre-mi'"
+          [attr.aria-current]="activeSection() === 'sobre-mi' ? 'page' : null"
           (click)="navigateTo('sobre-mi', $event)"
         >
           <span class="top-nav__link-num">02</span>
           <span>Sobre Mí</span>
         </a>
         <a
-          href="#proyectos"
+          href="/#proyectos"
           class="top-nav__link"
           [class.top-nav__link--active]="activeSection() === 'proyectos'"
+          [attr.aria-current]="activeSection() === 'proyectos' ? 'page' : null"
           (click)="navigateTo('proyectos', $event)"
         >
           <span class="top-nav__link-num">03</span>
           <span>Proyectos</span>
         </a>
-        <a
-          href="#contacto"
-          class="top-nav__link top-nav__link--nojs"
-          (click)="openContact($event)"
-        >
+        <a href="/#contacto" class="top-nav__link top-nav__link--nojs">
           <span class="top-nav__link-num">04</span>
           <span>Contacto</span>
         </a>
@@ -66,9 +65,9 @@
             class="top-nav__cv-btn"
             title="Ver Currículum Vitae (PDF)"
           >
-            <span class="material-symbols-outlined top-nav__cv-icon">description</span>
+            <span class="material-symbols-outlined top-nav__cv-icon" aria-hidden="true">description</span>
             <span class="top-nav__cv-text">CV</span>
-            <span class="material-symbols-outlined top-nav__cv-arrow">arrow_outward</span>
+            <span class="material-symbols-outlined top-nav__cv-arrow" aria-hidden="true">arrow_outward</span>
           </a>
         }
         <button
@@ -81,37 +80,44 @@
         </button>
         <button
           class="top-nav__mobile-toggle"
+          #mobileToggle
           type="button"
+          [attr.aria-expanded]="isMenuOpen()"
+          aria-controls="mobile-navigation"
           [attr.aria-label]="isMenuOpen() ? 'Cerrar menu' : 'Abrir menu'"
           (click)="toggleMenu()"
         >
           <span class="material-symbols-outlined top-nav__toggle-icon">{{ isMenuOpen() ? 'close' : 'menu' }}</span>
         </button>
       </div>
+
     </div>
   </div>
   @if (isMenuOpen()) {
-    <div class="top-nav__panel">
+    <div id="mobile-navigation" class="top-nav__panel">
       <a
-        href="#inicio"
+        href="/#inicio"
         class="top-nav__panel-link"
         [class.top-nav__panel-link--active]="activeSection() === 'inicio'"
+        [attr.aria-current]="activeSection() === 'inicio' ? 'page' : null"
         (click)="navigateTo('inicio', $event)"
       >
         Inicio
       </a>
       <a
-        href="#sobre-mi"
+        href="/#sobre-mi"
         class="top-nav__panel-link"
         [class.top-nav__panel-link--active]="activeSection() === 'sobre-mi'"
+        [attr.aria-current]="activeSection() === 'sobre-mi' ? 'page' : null"
         (click)="navigateTo('sobre-mi', $event)"
       >
         Sobre Mí
       </a>
       <a
-        href="#proyectos"
+        href="/#proyectos"
         class="top-nav__panel-link"
         [class.top-nav__panel-link--active]="activeSection() === 'proyectos'"
+        [attr.aria-current]="activeSection() === 'proyectos' ? 'page' : null"
         (click)="navigateTo('proyectos', $event)"
       >
         Proyectos
@@ -124,7 +130,7 @@
           class="top-nav__panel-link top-nav__panel-link--cv"
           (click)="closeMenu()"
         >
-          <span class="material-symbols-outlined">description</span>
+          <span class="material-symbols-outlined" aria-hidden="true">description</span>
           <span>VER CV (PDF)</span>
         </a>
       }
