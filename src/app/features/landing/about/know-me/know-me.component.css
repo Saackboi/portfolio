@@ -1,43 +1,73 @@
 .know-me__layout {
   display: grid;
-  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) min(34vw, 24rem);
   align-items: center;
-  gap: clamp(1.75rem, 4vw, 3.5rem);
+  gap: clamp(1.75rem, 2.5vw, 2.5rem);
+  max-width: 79rem;
   margin-inline: auto;
-  max-width: 66rem;
 }
 
 .know-me__dossier {
-  --ink: #231e1b;
+  --ink: #211b17;
   --paper: #f5ecdc;
-  --paper-edge: #fbf6eb;
-  --frame: #201a17;
-  --backing: #331d1d;
-  --pencil: #9c3036;
-  --marker: #cbefaf;
-  --texture-opacity: 0.24;
-
+  --insert: #ede1c8;
+  --frame: #221a17;
+  --file-red: #bb2535;
+  --pencil: #8d3440;
+  --marker: #c5e9aa;
+  --texture-opacity: 0.26;
+  --binding: clamp(1.8rem, 4vw, 3.15rem);
+  --sheet-inset: clamp(1.1rem, 2.4vw, 2.1rem);
   min-width: 0;
-  width: 100%;
 }
 
 :host-context(.dark) .know-me__dossier {
-  --ink: #f6edde;
-  --paper: #211e23;
-  --paper-edge: #2b262e;
-  --frame: #c2aa97;
-  --backing: #b1313d;
-  --pencil: #ff747a;
-  --marker: #304838;
-  --texture-opacity: 0.09;
+  --ink: #f6eddd;
+  --paper: #262126;
+  --insert: #342c35;
+  --frame: #dbc3a9;
+  --file-red: #a81e32;
+  --pencil: #ff858c;
+  --marker: #36543d;
+  --texture-opacity: 0.10;
 }
 
 .know-me__panel {
-  border: 2px solid var(--frame);
-  background: var(--paper);
-  box-shadow: 5px 5px 0 var(--backing), 10px 14px 22px #0004;
+  position: relative;
+  isolation: isolate;
+  transition: translate 180ms ease;
+}
+
+.know-me__panel::before,
+.know-me__panel::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  border: 2px solid #24191b;
+}
+
+.know-me__panel::before {
+  inset: 0 0 -0.65rem;
+  translate: 0.68rem 0.15rem;
+  rotate: 1deg;
+  background: var(--file-red);
+  box-shadow: 0.5rem 0.85rem 1.25rem #100b0880;
+}
+
+.know-me__panel::after {
+  inset: 0 0 -0.35rem;
+  translate: 0.2rem 0.1rem;
+  rotate: -0.5deg;
+  background: #d4bf9f;
+}
+
+.know-me__front {
+  position: relative;
   color: var(--ink);
-  transition: translate 180ms ease, box-shadow 180ms ease;
+  background: var(--paper);
+  border: 2px solid var(--frame);
+  box-shadow: 0 3px 4px #150d0d55;
 }
 
 .know-me__header {
@@ -46,40 +76,39 @@
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 0.45rem 0.75rem;
-  padding: 0.65rem clamp(0.85rem, 2.35vw, 1.85rem);
-  background: #191616;
-  border-bottom: 3px solid var(--color-primary);
-  color: #f9ebd9;
+  padding: 0.65rem max(0.75rem, var(--sheet-inset)) 0.6rem 0.7rem;
+  background: #191516;
+  border-bottom: 2px solid #131010;
+  color: #fff2e1;
 }
 
 .know-me__file {
   display: inline-flex;
   align-items: center;
-  gap: 0.55rem;
-  font: 400 0.82rem/1.2 var(--font-body);
-  letter-spacing: 0.05em;
+  gap: 0.45rem;
+  padding: 0.43rem 0.92rem 0.38rem 0.6rem;
+  background: var(--file-red);
+  clip-path: polygon(0 0, calc(100% - 0.55rem) 0, 100% 0.55rem, 100% 100%, 0 100%);
+  font: 400 0.9rem/1.1 var(--font-body);
 }
 
-.know-me__file .material-symbols-outlined {
-  color: var(--color-secondary);
-  font-size: 1.18rem;
-}
+.know-me__file .material-symbols-outlined { font-size: 1.2rem; }
 
 .know-me__stamp {
-  display: inline-block;
-  padding: 0.22rem 0.55rem;
-  border: 1px dashed currentColor;
-  color: var(--color-secondary);
-  font: 400 0.75rem/1 var(--font-display);
-  letter-spacing: 0.085em;
+  padding: 0.34rem 0.65rem 0.3rem;
+  color: #10271a;
+  background: var(--color-secondary);
+  border: 1px dashed #193723;
+  box-shadow: 2px 3px 0 #0f2217;
+  font: 400 0.87rem/1 var(--font-display);
+  letter-spacing: 0.08em;
   rotate: -5deg;
 }
 
 .know-me__sheet {
   position: relative;
   isolation: isolate;
-  padding: clamp(1.2rem, 2.8vw, 2rem) clamp(0.95rem, 3.1vw, 2.5rem) 1.25rem;
-  background: linear-gradient(115deg, var(--paper-edge), var(--paper) 75%);
+  padding: 0.6rem var(--sheet-inset) clamp(1rem, 2.2vw, 1.6rem) calc(var(--binding) + var(--sheet-inset));
 }
 
 .know-me__sheet::before {
@@ -87,7 +116,7 @@
   position: absolute;
   z-index: -1;
   inset: 0;
-  background: url('/assets/backgrounds/bg-paper-fibers.webp') center / 21rem auto repeat;
+  background: url('/assets/backgrounds/bg-paper-fibers.webp') center / 23rem auto repeat;
   mix-blend-mode: multiply;
   opacity: var(--texture-opacity);
   pointer-events: none;
@@ -95,79 +124,127 @@
 
 :host-context(.dark) .know-me__sheet::before { mix-blend-mode: screen; }
 
-.know-me__title {
+.know-me__sheet::after {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--binding);
+  background: var(--insert);
+  border-right: 2px solid var(--pencil);
+  pointer-events: none;
+}
+
+.know-me__binding {
+  position: absolute;
+  inset: 14% auto 14% calc(var(--binding) / 2);
+  z-index: 1;
+  display: grid;
+  align-content: space-between;
+  translate: -50% 0;
+  pointer-events: none;
+}
+
+.know-me__binding i {
+  width: clamp(0.45rem, 1.15vw, 0.75rem);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #22191a;
+  box-shadow: 0 1px 0 #fff9, inset 0 2px 2px #000;
+}
+
+.know-me__masthead {
   position: relative;
   isolation: isolate;
-  width: fit-content;
-  max-width: 100%;
-  margin: 0 0 1rem;
-  font: 400 clamp(2.15rem, 4.3vw, 3.3rem)/1.02 var(--font-display);
-  letter-spacing: -0.045em;
+  width: max-content;
+  max-width: calc(100% + 0.65rem);
+  margin: 0.1rem 0 0.9rem -0.42rem;
+  padding: 0.5rem clamp(0.7rem, 2.2vw, 1.35rem) 0.63rem;
+  color: #211718;
   rotate: -2deg;
 }
 
-.know-me__title::after {
+.know-me__masthead::before,
+.know-me__masthead::after {
   content: '';
   position: absolute;
   z-index: -1;
-  inset: auto 5% 0 1%;
-  height: 0.25em;
+  pointer-events: none;
+}
+
+.know-me__masthead::before {
+  inset: 12% -0.45rem 0 -0.15rem;
   background: var(--color-primary);
-  opacity: 0.75;
-  clip-path: polygon(2% 33%, 98% 0, 100% 54%, 92% 65%, 94% 81%, 45% 83%, 0 100%);
+  clip-path: polygon(1% 0, 100% 5%, 98% 96%, 12% 92%, 5% 100%, 0 85%);
+  rotate: 3deg;
+}
+
+.know-me__masthead::after {
+  inset: -0.65rem -0.8rem -0.6rem;
+  background: url('/assets/backgrounds/torn-paper-strip.webp') center / 100% 100% no-repeat;
+  filter: drop-shadow(1px 4px 1px #20151166);
+}
+
+.know-me__title {
+  position: relative;
+  margin: 0;
+  font: 400 clamp(2.35rem, 4.8vw, 4.55rem)/1.08 var(--font-display);
+  letter-spacing: -0.055em;
 }
 
 .know-me__body {
   display: grid;
-  gap: 0.72rem;
-  font: 400 clamp(0.92rem, 1.35vw, 1rem)/1.56 system-ui, sans-serif;
+  gap: 0.85rem;
+  font: 400 clamp(0.99rem, 1.38vw, 1.115rem)/1.56 system-ui, sans-serif;
 }
 
 .know-me__body p { margin: 0; }
 
 .know-me__body .know-me__lead {
-  font-size: 1.08em;
-  font-weight: 620;
+  font-size: 1.18em;
+  line-height: 1.35;
+  font-weight: 650;
 }
 
-.know-me__role { white-space: nowrap; }
+.know-me__role { display: inline-block; }
 
 .know-me__body strong {
-  font-weight: 730;
-  background: linear-gradient(transparent 50%, var(--marker) 50%, var(--marker) 92%, transparent 92%);
+  font-weight: 740;
+  box-shadow: inset 0 -0.4em var(--marker);
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
 }
 
 .know-me__education {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
-  align-items: start;
-  gap: 0.55rem;
-  margin: 1.15rem 0 0;
-  padding-top: 0.85rem;
-  border-top: 1px dashed var(--pencil);
-  font: 400 0.86rem/1.45 system-ui, sans-serif;
+  align-items: center;
+  gap: 0.65rem;
+  margin: 1.12rem 0 0;
+  padding: 0.6rem 0.68rem;
+  border: 1px dashed var(--pencil);
+  background: var(--insert);
+  font: 400 0.91rem/1.42 system-ui, sans-serif;
 }
 
 .know-me__education .material-symbols-outlined {
   color: var(--pencil);
-  font-size: 1.15rem;
+  font-size: 1.35rem;
 }
 
 .know-me__orizon-btn {
   display: grid;
-  grid-template-columns: 2.4rem minmax(0, 1fr) auto;
+  grid-template-columns: 2.75rem minmax(0, 1fr) 2.35rem;
   align-items: center;
-  gap: 0.75rem;
-  width: calc(100% - clamp(0.75rem, 3vw, 2rem));
-  margin: 0.65rem 0 0 auto;
-  padding: 0.43rem 0.8rem;
+  gap: 0.7rem;
+  margin: 0.92rem 0 0 calc(var(--binding) * 0.65);
+  padding: 0.43rem 0.65rem;
   border: 2px solid var(--frame);
-  border-left: 5px solid var(--color-secondary);
-  background: #1b211b;
+  border-left: 6px solid var(--color-secondary);
+  background: #1d2720;
   color: #f4f8e9;
-  box-shadow: 4px 4px 0 var(--backing);
+  box-shadow: 5px 5px 0 #151b16;
   text-decoration: none;
-  transition: background-color 160ms ease, translate 160ms ease, box-shadow 160ms ease;
+  transition: background-color 160ms ease, translate 160ms ease;
 }
 
 .know-me__orizon-btn:focus-visible {
@@ -176,16 +253,8 @@
 }
 
 @media (hover: hover) {
-  .know-me__panel:hover {
-    box-shadow: 5px 7px 0 var(--backing), 10px 17px 24px #0004;
-    translate: 0 -2px;
-  }
-
-  .know-me__orizon-btn:hover {
-    background: #263b2b;
-    box-shadow: 5px 6px 0 var(--backing);
-    translate: 0 -2px;
-  }
+  .know-me__panel:hover { translate: 0 -2px; }
+  .know-me__orizon-btn:hover { background: #263b2b; translate: 0 -2px; }
 }
 
 .know-me__orizon-logo-box {
@@ -205,16 +274,23 @@
 .know-me__orizon-text { display: grid; gap: 0.15rem; }
 
 .know-me__orizon-title {
-  font: 700 1rem/1.05 Georgia, serif;
+  font: 700 1.12rem/1.05 Georgia, serif;
   letter-spacing: 0.065em;
 }
 
 .know-me__orizon-slogan {
   color: #c3e5c0;
-  font: 400 0.73rem/1.15 system-ui, sans-serif;
+  font: 400 0.8rem/1.15 system-ui, sans-serif;
 }
 
-.know-me__orizon-arrow { color: var(--color-secondary); font-size: 1.3rem; }
+.know-me__orizon-arrow {
+  display: grid;
+  place-items: center;
+  align-self: stretch;
+  border-left: 1px dashed #86a78b;
+  color: var(--color-secondary);
+  font-size: 1.4rem;
+}
 
 .know-me__profile {
   justify-self: center;
@@ -222,16 +298,21 @@
   width: min(100%, 24rem);
 }
 
-@media (max-width: 1024px) {
+@media (max-width: 880px) {
   .know-me__layout {
     grid-template-columns: minmax(0, 1fr);
-    max-width: 36rem;
+    max-width: 42rem;
     gap: 2.5rem;
   }
 }
 
 @media (max-width: 480px) {
-  .know-me__panel { box-shadow: 3px 4px 0 var(--backing), 6px 9px 16px #0004; }
+  .know-me__dossier { --binding: 0.92rem; --sheet-inset: 0.9rem; }
+  .know-me__panel::before { translate: 0.35rem 0.1rem; rotate: 0.5deg; }
+  .know-me__header { gap: 0.35rem; }
+  .know-me__file { font-size: 0.78rem; }
+  .know-me__stamp { font-size: 0.71rem; }
+  .know-me__title { font-size: clamp(1.95rem, 9vw, 2.85rem); }
 }
 
 @media (prefers-reduced-motion: reduce) {
