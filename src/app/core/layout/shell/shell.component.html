@@ -4,9 +4,9 @@
 }
 <main [inert]="isGiftFocusing()" [class.pt-16]="!isDetailRoute()" [class.md:pt-18]="!isDetailRoute()" class="bg-[#1a1a1a] h-dvh max-h-dvh overflow-hidden flex flex-col">
   <!-- Feature routes render here. -->
-  <router-outlet (activate)="onRouteActivate()" />
+  <router-outlet (activate)="onRouteActivate()" (attach)="onRouteActivate()" />
 </main>
 @if (showGiftBox) {
-  <app-gift-box class="gift-widget" postcardSrc="assets/shared/Koji_Postal_Navidad.png"
+  <app-gift-box class="gift-widget" [renderScene]="!initialSketchVisible()" postcardSrc="assets/shared/Koji_Postal_Navidad.png"
     postcardAlt="Koji con gorro navideño entre regalos y cintas en la nieve" (focusing)="isGiftFocusing.set($event)" />
 }

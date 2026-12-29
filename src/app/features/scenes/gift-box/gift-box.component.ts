@@ -32,6 +32,7 @@ export class GiftBoxComponent {
   readonly boxColor = input('#c8102e');
   readonly ribbonColor = input('#f5c518');
   readonly openOnClick = input(true);
+  readonly renderScene = input(true);
   readonly label = input('Abrir el regalo');
   readonly focusing = output<boolean>();
 
@@ -59,7 +60,7 @@ export class GiftBoxComponent {
     afterNextRender(() => this.browserReady.set(true));
 
     effect(onCleanup => {
-      if (!this.browserReady() || !this.sceneEnabled()) return;
+      if (!this.browserReady() || !this.sceneEnabled() || !this.renderScene()) return;
       const appearance = { theme: this.theme(), boxColor: this.boxColor(), ribbonColor: this.ribbonColor() };
       const host = this.sceneHost().nativeElement;
       this.ready.set(false);

@@ -3,8 +3,10 @@ import {
   ChangeDetectionStrategy,
   Component,
   ElementRef,
+  Injector,
   OnDestroy,
   PLATFORM_ID,
+  effect,
   inject
 } from '@angular/core';
 import { IMAGE_LOADER, ImageLoaderConfig, NgOptimizedImage, isPlatformBrowser } from '@angular/common';
@@ -40,6 +42,7 @@ export class HeroComponent implements AfterViewInit, OnDestroy {
   private readonly gsapAnimation = inject(GsapAnimationService);
   private readonly host = inject(ElementRef<HTMLElement>);
   private readonly platformId = inject(PLATFORM_ID);
+  private readonly injector = inject(Injector);
 
   private cleanupParallax?: () => void;
   private cleanupCharacter?: () => void;
@@ -106,7 +109,8 @@ export class HeroComponent implements AfterViewInit, OnDestroy {
     };
 
     const loadFrames = async () => {
-      if (startedLoading || !backgroundLoaded || !inViewport || doc.hidden || motion.matches) return;
+      if (startedLoading || !backgroundLoaded || !inViewport || doc.hidden || motion.matches ||
+          this.gsapAnimation.initialSketchVisible()) return;
       startedLoading = true;
 
       try {
@@ -155,10 +159,14 @@ export class HeroComponent implements AfterViewInit, OnDestroy {
     background.addEventListener('load', onBackgroundLoad, { once: true });
     motion.addEventListener('change', sync);
     doc.addEventListener('visibilitychange', sync);
+    const startup = effect(() => {
+      if (!this.gsapAnimation.initialSketchVisible()) sync();
+    }, { injector: this.injector });
     sync();
 
     return () => {
       destroyed = true;
+      startup.destroy();
       observer?.disconnect();
       background.removeEventListener('load', onBackgroundLoad);
       motion.removeEventListener('change', sync);

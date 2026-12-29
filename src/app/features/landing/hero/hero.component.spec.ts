@@ -13,6 +13,7 @@ describe('HeroComponent', () => {
 
   async function setup(options?: { reducedMotion?: boolean }) {
     const mockGsapAnimation = {
+      initialSketchVisible: () => false,
       isReducedMotion: vi.fn(() => options?.reducedMotion ?? false),
       heroEntrance: vi.fn(),
       setupParallax: vi.fn(() => vi.fn()),

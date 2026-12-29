@@ -1,4 +1,5 @@
-import { Injectable, NgZone, inject } from '@angular/core';
+import { Injectable, NgZone, inject, signal } from '@angular/core';
+import { DOCUMENT } from '@angular/common';
 import gsap from 'gsap';
 import type { ModalMotion } from '../animations/modal.animation';
 import {
@@ -7,6 +8,7 @@ import {
   animateCarouselSlide,
   animateDeskEntrance,
   animateHeroEntrance,
+  animateInitialSketchExit,
   animateModalClose,
   animateModalOpen,
   animateProjectZoom,
@@ -23,7 +25,21 @@ export type { ParallaxLayer };
 @Injectable({ providedIn: 'root' })
 export class GsapAnimationService {
   private readonly ngZone = inject(NgZone);
+  private readonly document = inject(DOCUMENT);
   private readonly scopes = new WeakMap<HTMLElement, gsap.Context>();
+  private readonly sketchVisible = signal(!!this.document.getElementById('initial-loading-sketch'));
+  readonly initialSketchVisible = this.sketchVisible.asReadonly();
+
+  finishInitialSketch(): void {
+    if (!this.sketchVisible()) return;
+    const view = this.document.defaultView;
+    if (!view?.requestAnimationFrame) {
+      this.sketchVisible.set(false);
+      return;
+    }
+    // Give the revealed route a frame before starting optional frame sequences and the gift renderer.
+    this.ngZone.runOutsideAngular(() => view.requestAnimationFrame(() => this.sketchVisible.set(false)));
+  }
 
   stop(scope: HTMLElement): void {
     this.ngZone.runOutsideAngular(() => {
@@ -59,6 +75,11 @@ export class GsapAnimationService {
 
   heroEntrance(container: HTMLElement): void {
     this.animate(container, () => animateHeroEntrance(container));
+  }
+
+  initialSketchExit(sketch: HTMLElement, onComplete: () => void): void {
+    const done = () => this.ngZone.run(onComplete);
+    if (!this.animate(sketch, () => animateInitialSketchExit(sketch, done))) done();
   }
 
   aboutEntrance(container: HTMLElement): void {
