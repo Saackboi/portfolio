@@ -1,11 +1,13 @@
 @reference "../../../styles.css";
 
 :host {
-  @apply block w-full min-h-[calc(100dvh-4.5rem)] bg-background-light dark:bg-background-dark;
+  @apply block w-full min-h-dvh bg-background-light dark:bg-background-dark;
+  /* The stage paints under the nav while its sections keep their content below it. */
+  margin-block-start: calc(-1 * var(--top-nav-height, 0rem));
 }
 
 .game-viewport {
-  @apply relative w-full h-[calc(100dvh-4rem)] md:min-h-[calc(100dvh-4.5rem)] max-h-[calc(100dvh-4rem)] md:max-h-none flex flex-col overflow-hidden bg-background-light dark:bg-background-dark;
+  @apply relative w-full h-dvh flex flex-col overflow-hidden bg-background-light dark:bg-background-dark;
 }
 
 .screen-view {
